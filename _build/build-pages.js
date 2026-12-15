@@ -256,6 +256,8 @@ function cleanUrls(html, file) {
     .replace(/href="index\.html"/g, 'href="/"')
     .replace(/href="campaigns\.html"/g, 'href="/campaigns/"')
     .replace(/href="#campaigns"/g, 'href="/campaigns/"')
+    // hidden anti-spam field (bots fill it, people never see it)
+    .replace(/(<form\b[^>]*>)/g, '$1<div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>')
     .replace(/href="([a-z0-9-]+)\.html(?:#[\w-]*)?"/g, 'href="/$1"')
     .replace("</title>", `</title>\n<link rel="canonical" href="https://handgoodness.org${pageUrl(file)}">\n<meta property="og:url" content="https://handgoodness.org${pageUrl(file)}">`);
 }

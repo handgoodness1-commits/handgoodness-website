@@ -9,10 +9,9 @@
      Settings — edit here
      ------------------------------------------------------------------ */
   var CONFIG = {
-    apiBase: "https://api.handgoodness.org/v1",   // Laravel API (dashboard)
-    fileBase: "https://api.handgoodness.org",     // where /uploads/... files live
-    // Live content + form submission only work on hosts the API allows (CORS).
-    liveHosts: ["handgoodness.org"],
+    // Google Apps Script web app that receives the forms (see _build/google-apps-script/README.md).
+    // Leave empty until it is deployed: forms then offer WhatsApp / email instead.
+    formsEndpoint: "",
     whatsapp: "972567090719",
     email: "handgoodness1@gmail.com",
     ensany: "https://handgoodness.ensany.com/show/8689/campaign"
@@ -20,7 +19,6 @@
 
   var DATA = window.HG_DATA || { campaigns: [], gallery: [], partners: [], reviews: [], settings: {} };
   var root = document.documentElement;
-  var isLiveHost = CONFIG.liveHosts.indexOf(location.hostname) !== -1;
 
   /* ------------------------------------------------------------------
      Helpers
@@ -263,86 +261,38 @@
   }
 
   /* ------------------------------------------------------------------
-     Live data (dashboard API) — only on the organisation's domain
+     Forms backend (Google Apps Script → Google Sheet + email)
      ------------------------------------------------------------------ */
-  function fileUrl(p) {
-    if (!p) return null;
-    if (typeof p === "object") p = p.image_path || p.imagePath || p.path || p.url;
-    if (!p) return null;
-    if (/^https?:\/\//.test(p)) return p;
-    if (p.indexOf("/uploads/") === 0) return CONFIG.fileBase + p;
-    return null;
+  // POST as text/plain so the browser sends it without a CORS preflight.
+  function sendForm(type, data) {
+    if (!CONFIG.formsEndpoint || !window.fetch) return Promise.reject(new Error("forms endpoint not configured"));
+    var payload = Object.assign({ type: type, page: location.pathname, lang: lang() }, data);
+    return fetch(CONFIG.formsEndpoint, { method: "POST", body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res || !res.ok) throw new Error((res && res.error) || "submit failed"); return res; });
   }
-  function g(o, a, b) { return o[a] != null ? o[a] : o[b]; }
-  var isTestStage = function (t) { return /^tests?t?$/i.test(String(t || "").trim()); };
-  var normalise = {
-    campaign: function (c) {
-      return {
-        id: c.id, type: g(c, "campaign_type", "campaignType") || "ongoing",
-        cover: fileUrl(g(c, "cover_image", "coverImage")),
-        title: { ar: g(c, "title_ar", "titleAr"), en: g(c, "title_en", "titleEn") },
-        desc: { ar: g(c, "description_ar", "descriptionAr"), en: g(c, "description_en", "descriptionEn") },
-        long: { ar: g(c, "long_description_ar", "longDescriptionAr"), en: g(c, "long_description_en", "longDescriptionEn") },
-        cta: { ar: g(c, "cta_text_ar", "ctaTextAr") || "", en: g(c, "cta_text_en", "ctaTextEn") || "" },
-        goal: +g(c, "goal_amount", "goalAmount") || 0, raised: +g(c, "raised_amount", "raisedAmount") || 0,
-        beneficiaries: +c.beneficiaries || 0, volunteers: +c.volunteers || 0,
-        start: g(c, "start_date", "startDate"), end: g(c, "end_date", "endDate"),
-        location: { ar: g(c, "location_ar", "locationAr") || c.location || "", en: c.location || "" },
-        gallery: (g(c, "gallery_images", "galleryImages") || []).map(fileUrl).filter(Boolean),
-        stages: (c.stages || []).filter(function (s) { return !isTestStage(g(s, "title_en", "titleEn")); }).map(function (s) {
-          return {
-            title: { ar: g(s, "title_ar", "titleAr"), en: g(s, "title_en", "titleEn") },
-            desc: { ar: g(s, "description_ar", "descriptionAr"), en: g(s, "description_en", "descriptionEn") },
-            goal: +g(s, "goal_amount", "goalAmount") || 0, target: +g(s, "beneficiaries_target", "beneficiariesTarget") || 0,
-            images: (s.images || []).map(fileUrl).filter(Boolean)
-          };
-        })
-      };
-    },
-    gallery: function (x) {
-      var type = g(x, "media_type", "mediaType");
-      return {
-        id: x.id, type: type, src: type === "VIDEO" ? x.url : fileUrl(x.url),
-        title: { ar: g(x, "title_ar", "titleAr") || g(x, "title_en", "titleEn") || "", en: g(x, "title_en", "titleEn") || g(x, "title_ar", "titleAr") || "" },
-        desc: { ar: g(x, "description_ar", "descriptionAr") || "", en: g(x, "description_en", "descriptionEn") || "" }
-      };
-    },
-    partner: function (p) {
-      return { name: { ar: g(p, "name_ar", "nameAr"), en: g(p, "name_en", "nameEn") }, url: g(p, "website_url", "websiteUrl") || "", logo: fileUrl(g(p, "logo_path", "logoPath")) };
-    },
-    review: function (r) {
-      // only public fields are kept
-      return { name: g(r, "full_name", "fullName"), countryCode: g(r, "country_code", "countryCode"), country: g(r, "country_name", "countryName"), content: r.content, image: fileUrl(r.image) };
-    }
-  };
-  function api(path, opts) {
-    opts = opts || {};
-    var ctrl = "AbortController" in window ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 8000) : null;
-    var init = { method: opts.method || "GET", headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined };
-    if (opts.json) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
-    if (opts.form) init.body = opts.form;
-    return fetch(CONFIG.apiBase + path, init).then(function (r) {
-      if (timer) clearTimeout(timer);
-      return r.json().catch(function () { return {}; }).then(function (body) {
-        if (!r.ok) { var e = new Error(body && body.message ? body.message : "HTTP " + r.status); e.status = r.status; throw e; }
-        return body;
-      });
+  // File → { name, type, data(base64) } for the script
+  function fileToPayload(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return resolve(null);
+      var fr = new FileReader();
+      fr.onload = function () { resolve({ name: file.name, type: file.type, data: String(fr.result).split(",")[1] || "" }); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsDataURL(file);
     });
   }
-  function list(b) { return Array.isArray(b) ? b : (b && Array.isArray(b.data) ? b.data : []); }
-  function loadLive() {
-    if (!isLiveHost || !window.fetch) return Promise.resolve(false);
-    var jobs = {
-      campaigns: api("/campaign?limit=100&isActive=true&forPublic=true").then(function (b) { return list(b).map(normalise.campaign); }),
-      gallery: api("/gallery?limit=100").then(function (b) { return list(b).map(normalise.gallery); }),
-      partners: api("/partners").then(function (b) { return list(b).map(normalise.partner); }),
-      reviews: api("/reviews?limit=50").then(function (b) { return list(b).map(normalise.review); })
-    };
-    var keys = Object.keys(jobs);
-    return Promise.all(keys.map(function (k) {
-      return jobs[k].then(function (v) { if (v && v.length) DATA[k] = v; return true; }, function () { return false; });
-    })).then(function (ok) { return ok.some(Boolean); });
+  function honeypot(form) { var h = form && form.querySelector('input[name="website"]'); return h ? h.value : ""; }
+  // Reviews ticked as published in the sheet replace the snapshot in data.js
+  function loadReviews() {
+    if (!CONFIG.formsEndpoint || !window.fetch) return Promise.resolve(false);
+    return fetch(CONFIG.formsEndpoint + "?action=reviews")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.reviews) || !res.reviews.length) return false;
+        DATA.reviews = res.reviews.concat(DATA.reviews || []);
+        return true;
+      })
+      .catch(function () { return false; });
   }
 
   /* ------------------------------------------------------------------
@@ -681,11 +631,12 @@
       var body = {
         full_name: v("v-name"), email: v("v-email"), phone: v("v-phone"),
         country_code: code, country_name: countryName(code, "en"),
-        address: v("v-address") || null, about: v("v-about"), why_join: v("v-why"), how_help: v("v-how")
+        address: v("v-address") || "", about: v("v-about"), why_join: v("v-why"), how_help: v("v-how"),
+        country: countryName(code, "ar") + " / " + countryName(code, "en"), website: honeypot(form)
       };
       var btn = $("button[type=submit]", form), box = $("#volunteer-alert");
       busy(btn, true);
-      api("/volunteer-application", { method: "POST", json: body }).then(function () {
+      sendForm("volunteer", body).then(function () {
         form.hidden = true; $("#volunteer-success").hidden = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
       }).catch(function () {
@@ -696,12 +647,6 @@
     if (again) again.addEventListener("click", function () { form.reset(); form.hidden = false; $("#volunteer-success").hidden = true; });
   }
 
-  /* Public file upload (receipt / review photo) */
-  function uploadPublic(file) {
-    var fd = new FormData();
-    fd.append("file", file);
-    return api("/public/file/upload", { method: "POST", form: fd, timeout: 30000 }).then(function (r) { return r.path || (r.data && r.data.path); });
-  }
   function initDropzone(zone, input, opts) {
     if (!zone || !input) return;
     var label = $(".dz-label", zone);
@@ -738,13 +683,12 @@
       var code = v("r-country");
       var btn = $("button[type=submit]", form), box = $("#review-alert");
       busy(btn, true);
-      var up = zone && zone._file ? uploadPublic(zone._file) : Promise.resolve(null);
-      up.then(function (path) {
-        return api("/reviews", { method: "POST", json: {
-          full_name: v("r-name"), email: v("r-email") || null,
-          country_code: code || null, country_name: code ? countryName(code, "en") : null,
-          content: v("r-content"), image: path || null
-        } });
+      fileToPayload(zone && zone._file).then(function (photo) {
+        return sendForm("review", {
+          full_name: v("r-name"), email: v("r-email") || "",
+          country_code: code || "", country: code ? countryName(code, "en") : "",
+          content: v("r-content"), image: photo, website: honeypot(form)
+        });
       }).then(function () {
         form.hidden = true; $("#review-success").hidden = false;
       }).catch(function () {
@@ -766,7 +710,7 @@
         if (!EMAIL_RE.test(email)) { msg.innerHTML = L("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); return; }
         var btn = $("button[type=submit]", form);
         busy(btn, true);
-        api("/newsletter/subscribe", { method: "POST", json: { email: email, name: name.trim() || undefined, locale: lang() } }).then(function () {
+        sendForm("newsletter", { email: email, name: name.trim(), locale: lang(), website: honeypot(form) }).then(function () {
           form.reset();
           msg.innerHTML = icon("check-circle") + " " + L("تم الاشتراك. شكراً لك!", "You're subscribed. Thank you!");
         }).catch(function () {
@@ -919,23 +863,26 @@
         if (!zone._file) { fieldError(form, "receipt", tr("يرجى رفع إيصال الدفع (صورة أو PDF).", "Please upload a payment receipt (image or PDF).")); ok = false; }
         if (!ok) { focusFirstError(form); return; }
         var zakat = $("#d-zakat").checked, c = donate.current();
+        var m = METHODS.filter(function (x) { return x.id === donate.method; })[0];
         var body = {
-          campaign_id: zakat ? null : (c ? c.id : null), payment_method: donate.method,
-          amount: amount + " USD", full_name: v("d-name"), email: v("d-email"),
-          phone: v("d-phone") || undefined, country: countryName(v("d-country"), "en"), is_zakat: zakat
+          campaign: c ? c.title.ar + " / " + c.title.en : "", campaign_id: c ? c.id : "",
+          payment_method: m ? m.name[0] + " / " + m.name[1] : donate.method,
+          amount: amount, full_name: v("d-name"), email: v("d-email"),
+          phone: v("d-phone") || "", country: countryName(v("d-country"), "en"), is_zakat: zakat,
+          website: honeypot(form)
         };
         var btn = $("button[type=submit]", form);
         busy(btn, true);
-        uploadPublic(zone._file).then(function (path) {
-          body.receipt_image_path = path;
-          return api("/donation", { method: "POST", json: body });
+        fileToPayload(zone._file).then(function (receipt) {
+          body.receipt = receipt;
+          return sendForm("donation", body);
         }).then(function () {
           form.closest(".donate-main").hidden = true;
           $("#donate-success").hidden = false;
           $("#donate-success-summary").innerHTML = $("#d-summary").innerHTML;
           window.scrollTo({ top: 0, behavior: "smooth" });
         }).catch(function () {
-          var text = "تبرع — Donation\n" + body.full_name + "\n" + body.email + "\n" + (c ? c.title.en : "") + (zakat ? " (Zakat)" : "") + "\n" + body.amount + " — " + body.payment_method + "\n\n" + tr("سأرفق إيصال الدفع هنا.", "I will attach the payment receipt here.");
+          var text = "تبرع — Donation\n" + body.full_name + "\n" + body.email + "\n" + (c ? c.title.en : "") + (zakat ? " (Zakat)" : "") + "\n$" + body.amount + " USD — " + body.payment_method + "\n\n" + tr("سأرفق إيصال الدفع هنا.", "I will attach the payment receipt here.");
           showAlert(box, fallbackHtml(text) + "<br>" + L("لا تنسَ إرفاق صورة الإيصال في المحادثة.", "Please attach the receipt image in the chat."));
         }).then(function () { busy(btn, false); });
       });
@@ -963,7 +910,7 @@
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });
-    loadLive().then(function (changed) { if (changed) renderPage(); });
+    loadReviews().then(function (changed) { if (changed) renderPage(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

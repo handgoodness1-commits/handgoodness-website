@@ -710,3 +710,6 @@ html[data-theme="dark"] .notfound .big { -webkit-text-stroke: 0; }
   .quick-link .ql-icon { width: 32px; height: 32px; }
   .quick-link small, .quick-link .ql-arrow { display: none; }
 }
+
+/* anti-spam honeypot field */
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
