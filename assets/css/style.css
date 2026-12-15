@@ -734,3 +734,130 @@ html[data-theme="dark"] .notfound .big { -webkit-text-stroke: 0; }
 /* anti-spam honeypot field */
 /* Honeypot: hidden in place (an off-screen offset widens RTL pages on phones) */
 .hp { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+
+
+/* ==========================================================================
+   Theme contrast layer
+   1) Yellow surfaces always carry black text (both themes).
+   2) Light theme: the brand-black blocks (announce bar, heroes, dark
+      sections, footer) turn light with black text, so switching theme
+      visibly inverts the whole page. Dark theme keeps them black.
+   ========================================================================== */
+
+/* 1) Yellow surfaces: lock text tokens to ink in every theme */
+.bg-brand, .cta-panel.brand, .stats-band {
+  --text: var(--ink); --text-2: #2b2a12; --muted: #3c3a12; --accent: var(--ink);
+  --line: rgb(18 18 18 / .15); --line-strong: rgb(18 18 18 / .3);
+  color: var(--ink);
+}
+.bg-brand h1, .bg-brand h2, .bg-brand h3, .bg-brand h4,
+.cta-panel.brand h1, .cta-panel.brand h2, .cta-panel.brand h3, .cta-panel.brand h4,
+.bg-brand .lead, .cta-panel.brand .lead, .bg-brand .alt-title, .cta-panel.brand .alt-title { color: inherit; }
+.bg-brand .lead, .cta-panel.brand .lead, .bg-brand p, .cta-panel.brand p { color: var(--text-2); }
+.bg-brand a:not(.btn), .cta-panel.brand a:not(.btn) { color: var(--ink); }
+.bg-brand .link-arrow, .cta-panel.brand .link-arrow { border-bottom-color: var(--ink); }
+.bg-brand .eyebrow::before, .cta-panel.brand .eyebrow::before { background: var(--ink); }
+html[data-theme="dark"] .bg-brand .hl, html[data-theme="dark"] .cta-panel.brand .hl { color: var(--ink); }
+
+/* Dark blocks keep light text tokens while they are dark */
+.bg-ink, .cta-panel.ink { --text: #f5f4ec; --text-2: #d8d7cc; --muted: #b5b4a8; }
+.bg-ink h1, .bg-ink h2, .bg-ink h3, .bg-ink h4, .cta-panel.ink h2, .cta-panel.ink h3 { color: var(--text); }
+.bg-ink .card, .cta-panel.ink .card { --text: #121212; --text-2: #3a3a36; --muted: #64635b; }
+html[data-theme="dark"] .bg-ink .card, html[data-theme="dark"] .cta-panel.ink .card { --text: #f5f4ec; --text-2: #d6d5cb; --muted: #a3a296; }
+
+/* 2) Light theme inversion */
+html:not([data-theme="dark"]) {
+  --wash-strong: rgb(255 255 255 / .94);
+  --wash-mid: rgb(255 255 255 / .8);
+  --wash-soft: rgb(255 255 255 / .55);
+}
+
+/* Announcement bar */
+html:not([data-theme="dark"]) .announce { background: var(--bg-soft); color: var(--text); border-bottom: 1px solid var(--line); }
+html:not([data-theme="dark"]) .announce a { color: var(--text); text-decoration-color: var(--ink); }
+html:not([data-theme="dark"]) .announce .dot { box-shadow: 0 0 0 4px rgb(18 18 18 / .08); outline: 1px solid rgb(18 18 18 / .25); }
+html:not([data-theme="dark"]) .announce-close { color: var(--muted); }
+html:not([data-theme="dark"]) .announce-close:hover { color: var(--text); }
+
+/* Dark sections + dark CTA panel */
+html:not([data-theme="dark"]) .bg-ink,
+html:not([data-theme="dark"]) .cta-panel.ink {
+  background: var(--bg-soft); color: var(--text);
+  --text: #121212; --text-2: #3a3a36; --muted: #64635b; --line: #e6e4d8;
+}
+html:not([data-theme="dark"]) .cta-panel.ink { border: 1px solid var(--line); }
+html:not([data-theme="dark"]) .bg-ink .lead { color: var(--text-2); }
+html:not([data-theme="dark"]) .bg-ink .hl { background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); color: inherit; }
+html:not([data-theme="dark"]) .bg-ink .brand-mark img { filter: var(--logo-filter); }
+html:not([data-theme="dark"]) .bg-ink .social a { border-color: var(--line-strong); color: var(--text); }
+html:not([data-theme="dark"]) .cta-panel.ink .deco { filter: brightness(0); opacity: .06; }
+
+/* Photo heroes: white wash instead of black, black text */
+html:not([data-theme="dark"]) .hero,
+html:not([data-theme="dark"]) .page-hero,
+html:not([data-theme="dark"]) .detail-hero,
+html:not([data-theme="dark"]) .video-band { background: var(--bg-soft); color: var(--text); }
+html:not([data-theme="dark"]) .hero::before {
+  background:
+    linear-gradient(to top, var(--wash-strong) 0%, var(--wash-mid) 45%, var(--wash-soft) 100%),
+    linear-gradient(to left, var(--wash-mid), transparent 60%);
+}
+html:not([data-theme="dark"])[dir="ltr"] .hero::before {
+  background:
+    linear-gradient(to top, var(--wash-strong) 0%, var(--wash-mid) 45%, var(--wash-soft) 100%),
+    linear-gradient(to right, var(--wash-mid), transparent 60%);
+}
+html:not([data-theme="dark"]) .page-hero.has-img::before { background: linear-gradient(to top, var(--wash-strong), var(--wash-mid)); }
+html:not([data-theme="dark"]) .detail-hero::before { background: linear-gradient(to top, var(--wash-strong) 10%, var(--wash-mid) 60%, var(--wash-soft)); }
+html:not([data-theme="dark"]) .video-band::before { background: linear-gradient(var(--wash-mid), var(--wash-strong)); }
+
+html:not([data-theme="dark"]) .hero h1, html:not([data-theme="dark"]) .page-hero h1,
+html:not([data-theme="dark"]) .detail-hero h1, html:not([data-theme="dark"]) .video-band h2 { color: var(--text); }
+html:not([data-theme="dark"]) .hero h1 .hl,
+html:not([data-theme="dark"]) .page-hero .hl { background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); color: inherit; }
+html:not([data-theme="dark"]) .hero .lead, html:not([data-theme="dark"]) .page-hero .lead,
+html:not([data-theme="dark"]) .detail-hero p, html:not([data-theme="dark"]) .video-band p { color: var(--text-2); }
+html:not([data-theme="dark"]) .page-hero .alt-title, html:not([data-theme="dark"]) .page-hero .eyebrow { color: var(--muted); }
+html:not([data-theme="dark"]) .back-link { color: var(--text-2); }
+html:not([data-theme="dark"]) .back-link:hover { color: var(--text); }
+html:not([data-theme="dark"]) .hero-tag { background: rgb(255 255 255 / .7); border-color: rgb(18 18 18 / .15); color: var(--text); }
+html:not([data-theme="dark"]) .hero-tag::before { background: var(--ink); }
+html:not([data-theme="dark"]) .hero-values { color: var(--text-2); }
+html:not([data-theme="dark"]) .hero-values .i { color: var(--text); }
+html:not([data-theme="dark"]) .feature-card { background: rgb(255 255 255 / .82); border-color: var(--line); color: var(--text); box-shadow: var(--shadow); }
+html:not([data-theme="dark"]) .feature-card h3 { color: var(--text); }
+html:not([data-theme="dark"]) .feature-card .label { color: var(--text-2); }
+html:not([data-theme="dark"]) .feature-card .dots span { background: rgb(18 18 18 / .12); }
+html:not([data-theme="dark"]) .feature-card .dots span.on::after { background: var(--ink); }
+html:not([data-theme="dark"]) .btn-ghost-light { --btn-bg: rgb(255 255 255 / .6); --btn-fg: var(--ink); --btn-bd: rgb(18 18 18 / .35); }
+html:not([data-theme="dark"]) .btn-ghost-light:hover { --btn-bg: #fff; --btn-bd: var(--ink); }
+
+/* Footer */
+html:not([data-theme="dark"]) .site-footer { background: var(--bg-soft); color: var(--text-2); border-top: 1px solid var(--line); }
+html:not([data-theme="dark"]) .site-footer .brand-ar,
+html:not([data-theme="dark"]) .site-footer h4,
+html:not([data-theme="dark"]) .footer-contact a { color: var(--text); }
+html:not([data-theme="dark"]) .site-footer .brand-en,
+html:not([data-theme="dark"]) .footer-note,
+html:not([data-theme="dark"]) .footer-bottom { color: var(--muted); }
+html:not([data-theme="dark"]) .site-footer .brand-mark img { filter: var(--logo-filter); }
+html:not([data-theme="dark"]) .footer-contact .i { color: var(--text); }
+html:not([data-theme="dark"]) .footer-bottom { border-top-color: var(--line); }
+html:not([data-theme="dark"]) .site-footer a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+html:not([data-theme="dark"]) .site-footer .social a { border-color: var(--line-strong); color: var(--text); }
+html:not([data-theme="dark"]) .site-footer .social a:hover { color: var(--ink); text-decoration: none; }
+
+
+/* Dark feature cards (were inline styles) */
+.card.card-ink, .bg-ink .card.card-ink {
+  background: var(--ink-2); border-color: #2e2e2b; color: var(--text);
+  --text: #f5f4ec; --text-2: #d8d7cc; --muted: #b5b4a8;
+}
+.card.card-ink h3, .card.card-ink h4 { color: var(--text); }
+html:not([data-theme="dark"]) .card.card-ink,
+html:not([data-theme="dark"]) .bg-ink .card.card-ink {
+  background: var(--surface); border-color: var(--line);
+  --text: #121212; --text-2: #3a3a36; --muted: #64635b;
+}
+.footer-strong { color: #fff; }
+html:not([data-theme="dark"]) .footer-strong { color: var(--text); }

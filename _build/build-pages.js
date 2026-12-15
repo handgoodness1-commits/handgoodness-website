@@ -151,7 +151,7 @@ const footer = `<footer class="site-footer">
           <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
         </a>
         <div style="margin-top:1.4rem">
-          <p style="color:#fff;font-weight:600">${L("مؤسسة هاند چودنس (يد الخير) غير ربحية", "Hand of Goodness")}</p>
+          <p class="footer-strong" style="font-weight:600">${L("مؤسسة هاند چودنس (يد الخير) غير ربحية", "Hand of Goodness")}</p>
           <p>${L("تأسست في يوليو 2024", "Founded July 2024")}</p>
           <p>${L("مؤسسة مسجلة رسميًا لدى الدوائر الحكومية في رام الله", "Registered with the Government of Ramallah")}</p>
           <p>${L("نطاق العمل: غزة، فلسطين.", "Operating in Gaza, Palestine")}</p>
@@ -408,8 +408,8 @@ ${stats}
     ${secHead({ eyebrow: ["أثر عطائكم", "Your impact"], title: ["أثر عطائكم", "What Your Support Makes Possible"] })}
     <div class="grid grid-3">
       ${impact.map(([ic, ta, te, da, de]) => `<div class="card hover reveal"><div class="icon-box">${I(ic)}</div><h3>${L(ta, te)}</h3>${P(da, de)}</div>`).join("\n      ")}
-      <div class="card reveal" style="background:var(--ink);color:#f5f4ec;border-color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem">
-        <p style="color:#f5f4ec;font-size:1.1rem;font-weight:500">${L("نلتزم بتقديم مساعداتنا بأقصى درجات المسؤولية، واضعين سلامة الإنسان وكرامته فوق كل اعتبار.", "Support is delivered responsibly, with care for safety and dignity.")}</p>
+      <div class="card card-ink reveal" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem">
+        <p style="color:var(--text);font-size:1.1rem;font-weight:500">${L("نلتزم بتقديم مساعداتنا بأقصى درجات المسؤولية، واضعين سلامة الإنسان وكرامته فوق كل اعتبار.", "Support is delivered responsibly, with care for safety and dignity.")}</p>
         <a class="btn btn-primary" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
       </div>
     </div>
@@ -496,8 +496,8 @@ ${stats}
 <section class="section bg-ink" id="join">
   <div class="container split">
     <div class="reveal">
-      <span class="eyebrow" style="color:#cfcec4">${I("sparkles")} ${L("انضم إلى الحركة", "Join the movement")}</span>
-      <h2 style="color:#fff">${L('كن <span class="hl">متطوعًا</span> معنا', 'Become a <span class="hl">volunteer</span> with us')}</h2>
+      <span class="eyebrow">${I("sparkles")} ${L("انضم إلى الحركة", "Join the movement")}</span>
+      <h2>${L('كن <span class="hl">متطوعًا</span> معنا', 'Become a <span class="hl">volunteer</span> with us')}</h2>
       ${ALT("كن متطوعًا معنا", "Become a volunteer with us")}
       ${P("امنحنا وقتك ومهاراتك وقلبك لقضية تمسّ الحياة. حدّثنا قليلًا عنك وكيف تودّ المساعدة — وسيتواصل فريقنا معك عبر البريد أو واتساب لمناقشة طلبك.", "Lend your time, skills, and heart to a cause that touches lives. Tell us a little about you and how you would like to help — our team will reach out by email or WhatsApp to chat about your application.", "lead")}
       <ul class="check-list" style="margin:1.6rem 0 2rem">
@@ -510,12 +510,12 @@ ${stats}
         <a class="link-arrow" href="about.html">${L("تعرّف علينا أكثر", "Learn more about us")}</a>
       </div>
     </div>
-    <div class="card reveal" style="background:#1d1d1b;border-color:#2e2e2b;color:#f5f4ec">
-      <div class="member-head" style="margin-bottom:1.4rem"><div class="icon-box" style="margin:0">${I("hand-heart")}</div><div><p style="margin:0;color:#b5b4a8;font-size:.9rem">${L("كيف يعمل ذلك", "How it works")}</p><h3 style="margin:0;color:#fff">${L("ثلاث خطوات بسيطة", "Three simple steps")}</h3></div></div>
+    <div class="card card-ink reveal">
+      <div class="member-head" style="margin-bottom:1.4rem"><div class="icon-box" style="margin:0">${I("hand-heart")}</div><div><p style="margin:0;color:var(--muted);font-size:.9rem">${L("كيف يعمل ذلك", "How it works")}</p><h3 style="margin:0">${L("ثلاث خطوات بسيطة", "Three simple steps")}</h3></div></div>
       <ol class="steps">
-        <li class="step"><span class="n">1</span><div><h4 style="color:#fff">${L("املأ النموذج", "Fill out the form")}</h4><p>${L("أخبرنا من أنت وما خلفيتك وكيف تودّ المساعدة.", "Share who you are, your background, and how you'd like to help.")}</p></div></li>
-        <li class="step"><span class="n">2</span><div><h4 style="color:#fff">${L("نحن نتواصل معك", "We get in touch")}</h4><p>${L("سيتواصل فريقنا معك عبر البريد أو واتساب لمعرفة المزيد.", "Our team will reach out by email or WhatsApp to learn more.")}</p></div></li>
-        <li class="step"><span class="n">3</span><div><h4 style="color:#fff">${L("ابدأ صنع الأثر", "Start making impact")}</h4><p>${L("بعد انضمامك، ستشارك في مهامنا وفريقنا.", "Once onboarded, you'll join our missions and our team.")}</p></div></li>
+        <li class="step"><span class="n">1</span><div><h4>${L("املأ النموذج", "Fill out the form")}</h4><p>${L("أخبرنا من أنت وما خلفيتك وكيف تودّ المساعدة.", "Share who you are, your background, and how you'd like to help.")}</p></div></li>
+        <li class="step"><span class="n">2</span><div><h4>${L("نحن نتواصل معك", "We get in touch")}</h4><p>${L("سيتواصل فريقنا معك عبر البريد أو واتساب لمعرفة المزيد.", "Our team will reach out by email or WhatsApp to learn more.")}</p></div></li>
+        <li class="step"><span class="n">3</span><div><h4>${L("ابدأ صنع الأثر", "Start making impact")}</h4><p>${L("بعد انضمامك، ستشارك في مهامنا وفريقنا.", "Once onboarded, you'll join our missions and our team.")}</p></div></li>
       </ol>
     </div>
   </div>
@@ -607,7 +607,7 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
 <section class="video-band">
   <img src="assets/img/photos/gaza-team-volunteers.jpg" alt="" loading="lazy">
   <div class="container reveal">
-    <span class="eyebrow" style="color:#cfcec4">${L("Our Mission", "رسالتنا")}</span>
+    <span class="eyebrow">${L("Our Mission", "رسالتنا")}</span>
     <h2>${L("رسالتنا", "Our Mission")}</h2>
     ${P("تتمثل رسالتنا في إحياء الأمل وصون كرامة الأطفال والعائلات في غزة، من خلال تقديم الدعم الإنساني، والتعليم، ومبادرات الإغاثة، وترميم المآوي، مرتكزين في ذلك على أسمى قيم الشفافية، والرعاية، والاحترام.", "Our mission is to restore hope and dignity to children and families in Gaza through humanitarian support, education, relief efforts, and home restoration delivered with care, transparency, and respect.")}
     ${P("هذه الرسالة هي البوصلة التي توجه خطانا ومنهجية عملنا، لنضمن أن كل يدٍ نمدها هي يد تسمو بالإنسان، وتعزز صمود المجتمع في وجه التحديات.", "This mission guides both our actions and our approach, ensuring that assistance uplifts individuals and strengthens community resilience.")}
