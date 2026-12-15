@@ -194,6 +194,35 @@ const footer = `<footer class="site-footer">
 </footer>
 <a class="wa-float" href="https://wa.me/972567090719" target="_blank" rel="noopener" ${attr("aria-label", "تواصل عبر واتساب", "Chat on WhatsApp")}>${WA_SVG}</a>`;
 
+/* ---------------- head: previews, security, cache-busting ---------------- */
+const crypto = require("crypto");
+const THEME_JS = "\n/* Apply saved language & theme before paint (prevents flashing) */\n(function(){var d=document.documentElement,t,l;try{t=localStorage.getItem(\"hg-theme\");l=localStorage.getItem(\"hg-lang\");}catch(e){}\nvar q=new URLSearchParams(location.search).get(\"lang\");if(q===\"ar\"||q===\"en\")l=q;\nif(t!==\"light\"&&t!==\"dark\")t=window.matchMedia&&matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\";\nl=l===\"en\"?\"en\":\"ar\";d.setAttribute(\"data-theme\",t);d.setAttribute(\"data-lang\",l);d.lang=l;d.dir=l===\"ar\"?\"rtl\":\"ltr\";\nvar n=d.getAttribute(\"data-title-\"+l);if(n)document.title=n;d.classList.remove(\"no-js\");})();\n";
+const THEME_HASH = "sha256-" + crypto.createHash("sha256").update(THEME_JS, "utf8").digest("base64");
+// Content-Security-Policy: only this site's own scripts + the theme snippet above; forms go to Google Apps Script only.
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' '${THEME_HASH}'`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com",
+  "font-src 'self'",
+  "media-src 'self'",
+  "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+// ?v=<content hash> so browsers fetch the new file after every change
+const ver = (rel) => crypto.createHash("sha1").update(fs.readFileSync(path.join(OUT, rel))).digest("hex").slice(0, 8);
+// link-preview cover per page (assets/img/og/<name>.jpg, 1200x630)
+function ogName(file) {
+  if (file === "index.html" || file === "404.html") return "home";
+  if (file === "campaigns/index.html") return "campaigns";
+  if (file.startsWith("campaigns/")) return "campaign-" + file.slice(10, -5);
+  return file.replace(/\.html$/, "");
+}
+
 function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, scripts = true, bodyAttrs = "" }) {
   const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-lang="ar" data-theme="light" class="no-js" data-title-ar="${titleAr}" data-title-en="${titleEn}">
@@ -207,23 +236,27 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <meta property="og:site_name" content="Hand of Goodness — هاند چودنس">
 <meta property="og:title" content="${titleAr}">
 <meta property="og:description" content="${descAr}">
-<meta property="og:image" content="https://handgoodness.org/assets/img/photos/bread-distribution.jpg">
+<meta property="og:image" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
+<meta property="og:image:secure_url" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${titleAr}">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${titleAr}">
+<meta name="twitter:description" content="${descAr}">
+<meta name="twitter:image" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" type="image/png" href="assets/img/brand/logo.png">
 <link rel="apple-touch-icon" href="assets/img/brand/logo.png">
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
-<script>
-/* Apply saved language & theme before paint (prevents flashing) */
-(function(){var d=document.documentElement,t,l;try{t=localStorage.getItem("hg-theme");l=localStorage.getItem("hg-lang");}catch(e){}
-var q=new URLSearchParams(location.search).get("lang");if(q==="ar"||q==="en")l=q;
-if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-l=l==="en"?"en":"ar";d.setAttribute("data-theme",t);d.setAttribute("data-lang",l);d.lang=l;d.dir=l==="ar"?"rtl":"ltr";
-var n=d.getAttribute("data-title-"+l);if(n)document.title=n;d.classList.remove("no-js");})();
-</script>
-<link rel="stylesheet" href="assets/css/style.css">
+<script>${THEME_JS}</script>
+<link rel="stylesheet" href="assets/css/style.css?v=${ver("assets/css/style.css")}">
 </head>
 <body data-page="${page}"${bodyAttrs}>
 ${SPRITE}
@@ -233,8 +266,8 @@ ${header(active)}
 ${body}
 </main>
 ${footer}
-${scripts ? `<script src="assets/js/data.js" defer></script>
-<script src="assets/js/app.js" defer></script>` : ""}
+${scripts ? `<script src="assets/js/data.js?v=${ver("assets/js/data.js")}" defer></script>
+<script src="assets/js/app.js?v=${ver("assets/js/app.js")}" defer></script>` : ""}
 </body>
 </html>
 `;
@@ -352,7 +385,8 @@ ${stats}
 <section class="quick-links-band" ${attr("aria-label", "صفحات الموقع", "Site pages")}>
   <div class="container">
     <nav class="quick-links">
-      ${QUICK.map(([href, ic, ta, te, da, de]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span><span class="ql-text"><strong>${L(ta, te)}</strong><small>${L(da, de)}</small></span>${I("arrow-right", "flip ql-arrow")}</a>`).join("\n      ")}
+      <span class="ql-label">${L("تصفّح الموقع", "Explore")}</span>
+      ${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span>${L(ta, te)}</a>`).join("\n      ")}
     </nav>
   </div>
 </section>
@@ -655,7 +689,7 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
       <h3>${L("الاعتماد الرسمي", "Official Approval")}</h3>
       <p class="muted">${L("دولة فلسطين – وزارة الداخلية", "State of Palestine – Ministry of Interior")}</p>
       <button type="button" class="g-item" style="aspect-ratio:auto;width:100%" data-lightbox="assets/img/photos/approuve.jpg" ${attr("aria-label", "عرض وثيقة الاعتماد الرسمي", "View official approval document")}>
-        <img src="assets/img/photos/approuve.jpg" alt="" loading="lazy">
+        <img src="assets/img/photos/approuve.jpg" alt="" width="1350" height="1800" loading="lazy">
       </button>
     </div>
   </div>

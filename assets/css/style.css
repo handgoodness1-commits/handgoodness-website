@@ -705,30 +705,33 @@ html[data-theme="dark"] .notfound .big { -webkit-text-stroke: 0; }
 .h3{font-size:clamp(1.2rem,2vw,1.45rem)}
 
 
-/* ---------- Homepage quick links (one small box per page) ---------- */
-.quick-links-band { padding: clamp(1.5rem, 3vw, 2.25rem) 0; background: var(--bg); border-bottom: 1px solid var(--line); }
-.quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-.quick-links > .quick-link { flex: 1 1 200px; max-width: 290px; }
+/* ---------- Homepage quick links: one small pill per page ---------- */
+.quick-links-band { padding: .9rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.quick-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+.ql-label { font-size: .9rem; font-weight: 500; color: var(--muted); margin-inline-end: .35rem; }
 .quick-link {
-  display: flex; align-items: center; gap: .75rem; padding: .8rem .95rem;
-  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
-  color: var(--text); text-decoration: none; min-width: 0;
-  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .35rem 1rem .35rem .45rem;
+  border: 1px solid var(--line); border-radius: 999px; background: transparent;
+  color: var(--text); font-size: .95rem; font-weight: 500; white-space: nowrap; text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
 }
-.quick-link:hover, .quick-link:focus-visible { border-color: var(--brand-strong); background: var(--bg-soft); transform: translateY(-2px); }
-.quick-link .ql-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--ink); }
-.quick-link .ql-icon .i { width: 19px; height: 19px; }
-.quick-link .ql-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.quick-link strong { font-size: .97rem; font-weight: 600; }
-.quick-link small { font-size: .8rem; color: var(--muted); }
-.quick-link .ql-arrow { margin-inline-start: auto; flex: none; width: 16px; height: 16px; color: var(--muted); transition: color .2s ease; }
-.quick-link:hover .ql-arrow { color: var(--text); }
-@media (max-width: 560px) {
-  .quick-links { gap: .55rem; }
-  .quick-links > .quick-link { flex: 1 1 calc(50% - .55rem); max-width: none; }
-  .quick-link { padding: .65rem .7rem; gap: .55rem; }
-  .quick-link .ql-icon { width: 32px; height: 32px; }
-  .quick-link small, .quick-link .ql-arrow { display: none; }
+html[dir="ltr"] .quick-link { padding: .35rem .45rem .35rem 1rem; }
+.quick-link:hover { border-color: var(--line-strong); background: var(--bg-soft); }
+.quick-link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.quick-link .ql-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--ink); }
+.quick-link .ql-icon .i { width: 15px; height: 15px; }
+@media (max-width: 700px) {
+  /* phones: one quiet row that scrolls sideways instead of a block of boxes */
+  .quick-links-band { padding: .7rem 0; }
+  .quick-links {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
+  .quick-links::-webkit-scrollbar { display: none; }
+  .ql-label { display: none; }
+  .quick-link { flex: none; font-size: .9rem; }
 }
 
 /* anti-spam honeypot field */
