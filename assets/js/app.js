@@ -1,0 +1,970 @@
+/* ==========================================================================
+   Hand of Goodness — site script
+   Language (AR/EN) · theme (light/dark) · content rendering · forms
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+     Settings — edit here
+     ------------------------------------------------------------------ */
+  var CONFIG = {
+    apiBase: "https://api.handgoodness.org/v1",   // Laravel API (dashboard)
+    fileBase: "https://api.handgoodness.org",     // where /uploads/... files live
+    // Live content + form submission only work on hosts the API allows (CORS).
+    liveHosts: ["handgoodness.org"],
+    whatsapp: "972567090719",
+    email: "handgoodness1@gmail.com",
+    ensany: "https://handgoodness.ensany.com/show/8689/campaign"
+  };
+
+  var DATA = window.HG_DATA || { campaigns: [], gallery: [], partners: [], reviews: [], settings: {} };
+  var root = document.documentElement;
+  var isLiveHost = CONFIG.liveHosts.indexOf(location.hostname) !== -1;
+
+  /* ------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------ */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function lang() { return root.getAttribute("data-lang") === "en" ? "en" : "ar"; }
+  function tr(ar, en) { return lang() === "en" ? en : ar; }
+  /* Bilingual inline text: both languages in the DOM, CSS shows the active one */
+  function L(ar, en) {
+    ar = ar == null || ar === "" ? en : ar;
+    en = en == null || en === "" ? ar : en;
+    if (ar === en) return esc(ar);
+    return '<span data-l="ar">' + esc(ar) + '</span><span data-l="en">' + esc(en) + "</span>";
+  }
+  function LT(o) { return o ? L(o.ar, o.en) : ""; }
+  function icon(name, cls) {
+    return '<svg class="i ' + (cls || "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
+  function money(n) {
+    return "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+  function fmtDate(s) {
+    if (!s) return "";
+    var d = new Date(s);
+    if (isNaN(d)) return "";
+    var o = { year: "numeric", month: "long", day: "numeric" };
+    return L(d.toLocaleDateString("ar", o), d.toLocaleDateString("en-GB", o));
+  }
+  function initial(name) { return esc(((name || "?").trim()[0] || "?").toUpperCase()); }
+  function flag(code) {
+    if (!code || code.length !== 2) return "";
+    var A = 0x1f1e6;
+    return String.fromCodePoint.apply(null, code.toUpperCase().split("").map(function (c) { return A + c.charCodeAt(0) - 65; }));
+  }
+  function param(name) { return new URLSearchParams(location.search).get(name); }
+  function wa(text) { return "https://wa.me/" + CONFIG.whatsapp + (text ? "?text=" + encodeURIComponent(text) : ""); }
+
+  /* YouTube */
+  function ytId(url) {
+    if (!url) return "";
+    var m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : "";
+  }
+  function ytThumb(url) { var id = ytId(url); return id ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : ""; }
+  function ytEmbed(url) { var id = ytId(url); return id ? "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0" : ""; }
+
+  /* ------------------------------------------------------------------
+     Theme
+     ------------------------------------------------------------------ */
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("hg-theme", t); } catch (e) {}
+    var m = $('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#0e0e0d" : "#ffffff");
+    $$(".theme-toggle").forEach(function (b) {
+      b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Language
+     ------------------------------------------------------------------ */
+  var ATTRS = ["placeholder", "aria-label", "alt", "title", "content"];
+  function applyLangAttrs(scope) {
+    var l = lang();
+    ATTRS.forEach(function (a) {
+      $$("[data-" + l + "-" + a + "]", scope).forEach(function (el) {
+        el.setAttribute(a, el.getAttribute("data-" + l + "-" + a));
+      });
+    });
+  }
+  function setLang(l, silent) {
+    root.setAttribute("data-lang", l);
+    root.setAttribute("lang", l);
+    root.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+    try { localStorage.setItem("hg-lang", l); } catch (e) {}
+    var t = root.getAttribute("data-title-" + l);
+    if (t) document.title = t;
+    applyLangAttrs(document);
+    if (!silent) document.dispatchEvent(new CustomEvent("hg:lang"));
+  }
+
+  /* ------------------------------------------------------------------
+     Header, menu, announcement
+     ------------------------------------------------------------------ */
+  function initChrome() {
+    $$(".theme-toggle").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+    });
+    $$(".lang-toggle").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(lang() === "ar" ? "en" : "ar"); });
+    });
+
+    var header = $(".site-header");
+    var onScroll = function () { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    var toggle = $(".menu-toggle"), nav = $(".mobile-nav");
+    if (toggle && nav) {
+      var setMenu = function (open) {
+        nav.classList.toggle("is-open", open);
+        document.body.classList.toggle("menu-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.innerHTML = icon(open ? "x" : "menu");
+      };
+      toggle.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
+      $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+      window.addEventListener("resize", function () { if (window.innerWidth > 1080) setMenu(false); });
+    }
+
+    var ann = $(".announce");
+    if (ann) {
+      try { if (sessionStorage.getItem("hg-announce") === "0") ann.classList.add("is-hidden"); } catch (e) {}
+      var c = $(".announce-close", ann);
+      if (c) c.addEventListener("click", function () {
+        ann.classList.add("is-hidden");
+        try { sessionStorage.setItem("hg-announce", "0"); } catch (e) {}
+      });
+    }
+    $$("[data-lightbox]").forEach(function (b) {
+      b.addEventListener("click", function () { lbOpen([{ type: "IMAGE", src: b.getAttribute("data-lightbox") }], 0); });
+    });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-campaign]");
+      if (a) { try { sessionStorage.setItem("hg-donate-campaign", a.getAttribute("data-campaign")); } catch (err) {} }
+    });
+    var skip = $(".skip-link");
+    if (skip) skip.addEventListener("click", function (e) {
+      e.preventDefault();
+      var m = $("#main"); m.setAttribute("tabindex", "-1"); m.focus();
+    });
+    var y = $("#year");
+    if (y) y.textContent = new Date().getFullYear();
+  }
+
+  /* ------------------------------------------------------------------
+     Reveal on scroll + counters
+     ------------------------------------------------------------------ */
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("is-in");
+      if (en.target.hasAttribute("data-count")) countUp(en.target);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
+
+  function observe(scope) {
+    $$(".reveal:not(.is-in), [data-count]:not(.counted)", scope).forEach(function (el) {
+      if (io) io.observe(el); else { el.classList.add("is-in"); if (el.hasAttribute("data-count")) countUp(el); }
+    });
+  }
+  function countUp(el) {
+    el.classList.add("counted");
+    var target = parseFloat(el.getAttribute("data-count")) || 0;
+    var prefix = el.getAttribute("data-prefix") || "", suffix = el.getAttribute("data-suffix") || "";
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || target < 10) { el.textContent = prefix + target.toLocaleString("en-US") + suffix; return; }
+    var start = null, dur = 1400;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / dur), v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = prefix + v.toLocaleString("en-US") + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ------------------------------------------------------------------
+     Lightbox
+     ------------------------------------------------------------------ */
+  var LB = { items: [], index: 0, el: null, last: null };
+  function lbBuild() {
+    if (LB.el) return;
+    var d = document.createElement("div");
+    d.className = "lightbox";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.innerHTML =
+      '<button class="lb-btn lb-close" type="button" data-ar-aria-label="إغلاق" data-en-aria-label="Close" aria-label="Close">' + icon("x") + "</button>" +
+      '<button class="lb-btn lb-prev" type="button" data-ar-aria-label="السابق" data-en-aria-label="Previous" aria-label="Previous">' + icon("chevron-left", "flip") + "</button>" +
+      '<button class="lb-btn lb-next" type="button" data-ar-aria-label="التالي" data-en-aria-label="Next" aria-label="Next">' + icon("chevron-right", "flip") + "</button>" +
+      '<div class="lb-stage"></div><div class="lb-count"></div>';
+    document.body.appendChild(d);
+    applyLangAttrs(d);
+    LB.el = d;
+    $(".lb-close", d).addEventListener("click", lbClose);
+    $(".lb-prev", d).addEventListener("click", function () { lbGo(-1); });
+    $(".lb-next", d).addEventListener("click", function () { lbGo(1); });
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.classList.contains("lb-stage")) lbClose(); });
+    document.addEventListener("keydown", function (e) {
+      if (!d.classList.contains("is-open")) return;
+      var rtl = root.dir === "rtl";
+      if (e.key === "Escape") lbClose();
+      if (e.key === "ArrowRight") lbGo(rtl ? -1 : 1);
+      if (e.key === "ArrowLeft") lbGo(rtl ? 1 : -1);
+    });
+  }
+  function lbOpen(items, index) {
+    lbBuild();
+    LB.items = items; LB.index = index || 0; LB.last = document.activeElement;
+    LB.el.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    lbRender();
+    $(".lb-close", LB.el).focus();
+  }
+  function lbClose() {
+    if (!LB.el) return;
+    LB.el.classList.remove("is-open");
+    $(".lb-stage", LB.el).innerHTML = "";
+    document.body.style.overflow = "";
+    if (LB.last && LB.last.focus) LB.last.focus();
+  }
+  function lbGo(d) {
+    var n = LB.items.length;
+    LB.index = (LB.index + d + n) % n;
+    lbRender();
+  }
+  function lbRender() {
+    var it = LB.items[LB.index], stage = $(".lb-stage", LB.el);
+    var multi = LB.items.length > 1;
+    $(".lb-prev", LB.el).style.display = multi ? "" : "none";
+    $(".lb-next", LB.el).style.display = multi ? "" : "none";
+    $(".lb-count", LB.el).textContent = multi ? (LB.index + 1) + " / " + LB.items.length : "";
+    if (it.type === "VIDEO") {
+      stage.innerHTML = '<div class="lb-video"><iframe src="' + esc(ytEmbed(it.src)) + '" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+    } else {
+      stage.innerHTML = '<div><img src="' + esc(it.src) + '" alt="">' + (it.caption ? '<p class="lb-caption">' + it.caption + "</p>" : "") + "</div>";
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Live data (dashboard API) — only on the organisation's domain
+     ------------------------------------------------------------------ */
+  function fileUrl(p) {
+    if (!p) return null;
+    if (typeof p === "object") p = p.image_path || p.imagePath || p.path || p.url;
+    if (!p) return null;
+    if (/^https?:\/\//.test(p)) return p;
+    if (p.indexOf("/uploads/") === 0) return CONFIG.fileBase + p;
+    return null;
+  }
+  function g(o, a, b) { return o[a] != null ? o[a] : o[b]; }
+  var isTestStage = function (t) { return /^tests?t?$/i.test(String(t || "").trim()); };
+  var normalise = {
+    campaign: function (c) {
+      return {
+        id: c.id, type: g(c, "campaign_type", "campaignType") || "ongoing",
+        cover: fileUrl(g(c, "cover_image", "coverImage")),
+        title: { ar: g(c, "title_ar", "titleAr"), en: g(c, "title_en", "titleEn") },
+        desc: { ar: g(c, "description_ar", "descriptionAr"), en: g(c, "description_en", "descriptionEn") },
+        long: { ar: g(c, "long_description_ar", "longDescriptionAr"), en: g(c, "long_description_en", "longDescriptionEn") },
+        cta: { ar: g(c, "cta_text_ar", "ctaTextAr") || "", en: g(c, "cta_text_en", "ctaTextEn") || "" },
+        goal: +g(c, "goal_amount", "goalAmount") || 0, raised: +g(c, "raised_amount", "raisedAmount") || 0,
+        beneficiaries: +c.beneficiaries || 0, volunteers: +c.volunteers || 0,
+        start: g(c, "start_date", "startDate"), end: g(c, "end_date", "endDate"),
+        location: { ar: g(c, "location_ar", "locationAr") || c.location || "", en: c.location || "" },
+        gallery: (g(c, "gallery_images", "galleryImages") || []).map(fileUrl).filter(Boolean),
+        stages: (c.stages || []).filter(function (s) { return !isTestStage(g(s, "title_en", "titleEn")); }).map(function (s) {
+          return {
+            title: { ar: g(s, "title_ar", "titleAr"), en: g(s, "title_en", "titleEn") },
+            desc: { ar: g(s, "description_ar", "descriptionAr"), en: g(s, "description_en", "descriptionEn") },
+            goal: +g(s, "goal_amount", "goalAmount") || 0, target: +g(s, "beneficiaries_target", "beneficiariesTarget") || 0,
+            images: (s.images || []).map(fileUrl).filter(Boolean)
+          };
+        })
+      };
+    },
+    gallery: function (x) {
+      var type = g(x, "media_type", "mediaType");
+      return {
+        id: x.id, type: type, src: type === "VIDEO" ? x.url : fileUrl(x.url),
+        title: { ar: g(x, "title_ar", "titleAr") || g(x, "title_en", "titleEn") || "", en: g(x, "title_en", "titleEn") || g(x, "title_ar", "titleAr") || "" },
+        desc: { ar: g(x, "description_ar", "descriptionAr") || "", en: g(x, "description_en", "descriptionEn") || "" }
+      };
+    },
+    partner: function (p) {
+      return { name: { ar: g(p, "name_ar", "nameAr"), en: g(p, "name_en", "nameEn") }, url: g(p, "website_url", "websiteUrl") || "", logo: fileUrl(g(p, "logo_path", "logoPath")) };
+    },
+    review: function (r) {
+      // only public fields are kept
+      return { name: g(r, "full_name", "fullName"), countryCode: g(r, "country_code", "countryCode"), country: g(r, "country_name", "countryName"), content: r.content, image: fileUrl(r.image) };
+    }
+  };
+  function api(path, opts) {
+    opts = opts || {};
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 8000) : null;
+    var init = { method: opts.method || "GET", headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined };
+    if (opts.json) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
+    if (opts.form) init.body = opts.form;
+    return fetch(CONFIG.apiBase + path, init).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) { var e = new Error(body && body.message ? body.message : "HTTP " + r.status); e.status = r.status; throw e; }
+        return body;
+      });
+    });
+  }
+  function list(b) { return Array.isArray(b) ? b : (b && Array.isArray(b.data) ? b.data : []); }
+  function loadLive() {
+    if (!isLiveHost || !window.fetch) return Promise.resolve(false);
+    var jobs = {
+      campaigns: api("/campaign?limit=100&isActive=true&forPublic=true").then(function (b) { return list(b).map(normalise.campaign); }),
+      gallery: api("/gallery?limit=100").then(function (b) { return list(b).map(normalise.gallery); }),
+      partners: api("/partners").then(function (b) { return list(b).map(normalise.partner); }),
+      reviews: api("/reviews?limit=50").then(function (b) { return list(b).map(normalise.review); })
+    };
+    var keys = Object.keys(jobs);
+    return Promise.all(keys.map(function (k) {
+      return jobs[k].then(function (v) { if (v && v.length) DATA[k] = v; return true; }, function () { return false; });
+    })).then(function (ok) { return ok.some(Boolean); });
+  }
+
+  /* ------------------------------------------------------------------
+     Components
+     ------------------------------------------------------------------ */
+  // Homepage spotlight: the four flagship programmes, with their own titles and photos
+  var FEATURED = [
+    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "القسائم الشرائية", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
+    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "سقيا الماء", img: "/assets/img/photos/water-distribution.jpg" },
+    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "الترفيه والدعم النفسي", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
+    { keys: ["isharat amal", "إشارة أمل"], titleAr: "التمكين الاقتصادي", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
+  ];
+  function featuredCampaigns() {
+    var out = [];
+    FEATURED.forEach(function (f) {
+      var c = DATA.campaigns.filter(function (x) {
+        var t = ((x.title.ar || "") + " " + (x.title.en || "")).toLowerCase();
+        return f.keys.some(function (k) { return t.indexOf(k.toLowerCase()) !== -1; });
+      })[0];
+      if (c) out.push(Object.assign({}, c, { title: { ar: f.titleAr, en: c.title.en }, cover: f.img }));
+    });
+    return out.length ? out : DATA.campaigns.slice(0, 4);
+  }
+  function slugify(t) {
+    // short, readable slug: main part of the English title (before "(", ":", "–"), max 40 chars on a word boundary
+    var s = String(t || "").split(/[(:\u2013\u2014]| - /)[0].toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    while (s.length > 40 && s.indexOf("-") > 0) s = s.slice(0, s.lastIndexOf("-"));
+    return s;
+  }
+  function campaignSlug(c) { return slugify(c.title && c.title.en) || c.id; }
+  function campaignUrl(c) { return "/campaigns/" + campaignSlug(c); }
+  // Donate buttons keep clean URLs: the chosen campaign is passed via sessionStorage
+  function donateLink(c, cls, inner) {
+    return '<a class="' + cls + '" href="/donate" data-campaign="' + esc(c.id) + '">' + inner + "</a>";
+  }
+
+  function funding(c, compact) {
+    if (c.type === "urgent" && c.goal > 0) {
+      var p = Math.min(100, Math.round((c.raised / c.goal) * 100));
+      return '<div class="funding"><div class="row"><span>' + L("تقدم التبرعات", "Donation progress") + "</span><strong>" + p + "%</strong></div>" +
+        '<div class="progress" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + p + '%"></span></div>' +
+        '<div class="row"><span>' + L("تم جمعه", "Raised") + ": <strong>" + money(c.raised) + "</strong></span><span>" + L("الهدف", "Goal") + ": <strong>" + money(c.goal) + "</strong></span></div></div>";
+    }
+    if (c.raised > 0) {
+      return '<span class="raised-pill">' + icon("heart") + L("تم جمعه لهذه الحملة", "Raised for this campaign") + ": <strong>" + money(c.raised) + "</strong></span>";
+    }
+    return compact ? "" : '<span class="raised-pill">' + icon("heart") + L("مستمرة — كل تبرع يصنع فرقًا", "Ongoing — every contribution counts") + "</span>";
+  }
+
+  function campaignCard(c) {
+    var urgent = c.type === "urgent";
+    var cta = c.cta && (c.cta.ar || c.cta.en) ? LT(c.cta) : L("تبرع", "Donate");
+    var meta = "";
+    if (c.beneficiaries > 0) meta += "<span>" + icon("users") + c.beneficiaries.toLocaleString("en-US") + "+ " + L("مستفيد", "beneficiaries") + "</span>";
+    if (urgent && c.end) meta += "<span>" + icon("calendar") + L("ينتهي في", "Ends") + " " + fmtDate(c.end) + "</span>";
+    if (!urgent && c.stages && c.stages.length) meta += "<span>" + icon("layers") + c.stages.length + " " + L("مراحل", "phases") + "</span>";
+    return '<article class="card hover campaign-card reveal">' +
+      '<div class="thumb">' + (c.cover ? '<img src="' + esc(c.cover) + '" alt="" loading="lazy" decoding="async">' : "") +
+      '<div class="badges"><span class="badge dark">' + icon("heart") + L("حملة إنسانية", "Humanitarian project") + "</span>" +
+      (urgent ? '<span class="badge urgent">' + L("عاجل", "Urgent") + "</span>" : "") + "</div></div>" +
+      '<div class="body"><h3><a href="' + campaignUrl(c) + '">' + LT(c.title) + "</a></h3>" +
+      '<p class="desc">' + LT(c.desc) + "</p>" +
+      (meta ? '<div class="meta">' + meta + "</div>" : "") + funding(c, true) +
+      '<div class="actions"><a class="btn btn-outline btn-sm" href="' + campaignUrl(c) + '">' + L("التفاصيل", "Details") + "</a>" +
+      donateLink(c, "btn btn-primary btn-sm", icon("heart") + cta) + "</div></div></article>";
+  }
+
+  function reviewCard(r) {
+    var av = r.image ? '<img src="' + esc(r.image) + '" alt="">' : initial(r.name);
+    var stars = "";
+    for (var i = 0; i < 5; i++) stars += icon("star", "i-fill");
+    return '<article class="card review-card reveal">' + icon("quote", "q i-fill") +
+      '<blockquote dir="auto">“' + esc(r.content) + "”</blockquote>" +
+      '<div class="stars" aria-label="5/5">' + stars + "</div>" +
+      '<div class="who"><div class="avatar">' + av + '</div><div><div class="name" dir="auto">' + esc(r.name) + "</div>" +
+      (r.country ? '<div class="country">' + (flag(r.countryCode) ? flag(r.countryCode) + " " : "") + esc(r.country) + "</div>" : "") +
+      "</div></div></article>";
+  }
+
+  function partnerCard(p) {
+    var name = LT(p.name);
+    var logo = p.logo ? '<span class="logo-wrap"><img src="' + esc(p.logo) + '" alt="" loading="lazy"></span>' : '<span class="initial">' + initial(p.name.en) + "</span>";
+    var inner = logo + '<span class="pname">' + name + "</span>";
+    return p.url ? '<a class="partner reveal" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>" : '<div class="partner reveal">' + inner + "</div>";
+  }
+
+  function galleryItem(x, i) {
+    var isVid = x.type === "VIDEO";
+    var src = isVid ? ytThumb(x.src) : x.src;
+    var t = x.title && (x.title.ar || x.title.en) ? LT(x.title) : "";
+    return '<button type="button" class="g-item reveal" data-index="' + i + '" aria-label="' + (isVid ? "Play video" : "Open image") + '">' +
+      (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : "") +
+      (isVid ? '<span class="play">' + icon("play", "i-fill") + '</span><span class="badge dark g-badge">' + icon("film") + L("فيديو", "Video") + "</span>" : "") +
+      (t ? '<span class="g-cap">' + t + "</span>" : "") + "</button>";
+  }
+
+  function renderGallery(container, items, filter, limit) {
+    var shown = items.filter(function (x) { return filter === "ALL" || x.type === filter; });
+    if (limit) shown = shown.slice(0, limit);
+    if (!shown.length) { container.innerHTML = '<p class="empty">' + L("لا توجد عناصر في المعرض", "No gallery items available") + "</p>"; return; }
+    container.innerHTML = shown.map(galleryItem).join("");
+    $$(".g-item", container).forEach(function (b) {
+      b.addEventListener("click", function () {
+        lbOpen(shown.map(function (x) {
+          return { type: x.type, src: x.src, caption: x.title && (x.title.ar || x.title.en) ? LT(x.title) : "" };
+        }), +b.getAttribute("data-index"));
+      });
+    });
+    observe(container);
+  }
+  function initFilters(bar, onChange) {
+    if (!bar) return;
+    $$(".chip", bar).forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        $$(".chip", bar).forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+        chip.setAttribute("aria-pressed", "true");
+        onChange(chip.getAttribute("data-filter"));
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Pages
+     ------------------------------------------------------------------ */
+  var state = { galleryFilter: "ALL", homeGalleryFilter: "ALL" };
+  var featureTimer = null;
+
+  var pages = {
+    home: function () {
+      var feat = $("#hero-feature");
+      if (feat && DATA.campaigns.length) {
+        var list = DATA.campaigns, i = 0, h = $("h3", feat), a = $("a", feat), dots = $(".dots", feat);
+        dots.innerHTML = list.slice(0, 6).map(function () { return "<span></span>"; }).join("");
+        var show = function () {
+          var c = list[i % list.length];
+          h.innerHTML = LT(c.title);
+          a.setAttribute("href", campaignUrl(c));
+          $$("span", dots).forEach(function (d, k) { d.className = k === (i % Math.min(6, list.length)) ? "on" : ""; });
+        };
+        show();
+        clearInterval(featureTimer);
+        featureTimer = setInterval(function () { i = (i + 1) % Math.min(6, list.length); show(); }, 5000);
+      }
+      var hc = $("#home-campaigns");
+      if (hc) { hc.innerHTML = featuredCampaigns().map(campaignCard).join(""); observe(hc); }
+      var hp = $("#home-partners");
+      if (hp) { hp.innerHTML = DATA.partners.map(partnerCard).join(""); observe(hp); }
+      var hr = $("#home-reviews");
+      if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("لا توجد آراء بعد — كن أول من يشارك تجربته.", "No reviews yet — be the first to share your experience.") + "</p>"; observe(hr); }
+      var hg = $("#home-gallery");
+      if (hg) {
+        var draw = function () { renderGallery(hg, DATA.gallery, state.homeGalleryFilter, 8); };
+        if (!hg.dataset.ready) { hg.dataset.ready = "1"; initFilters($("#home-gallery-filters"), function (f) { state.homeGalleryFilter = f; draw(); }); }
+        draw();
+      }
+    },
+
+    campaigns: function () {
+      var gEl = $("#campaigns-grid");
+      if (gEl) { gEl.innerHTML = DATA.campaigns.length ? DATA.campaigns.map(campaignCard).join("") : '<p class="empty">' + L("لا توجد حملات متاحة حالياً", "No campaigns available at the moment") + "</p>"; observe(gEl); }
+      var n = $("#stat-campaigns");
+      if (n) { n.setAttribute("data-count", DATA.campaigns.length); n.textContent = DATA.campaigns.length; }
+    },
+
+    campaign: function () {
+      var rootEl = $("#campaign-root");
+      if (!rootEl) return;
+      var id = document.body.getAttribute("data-campaign-id");
+      var slug = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop() || "");
+      var c = DATA.campaigns.filter(function (x) { return x.id === id; })[0] ||
+              DATA.campaigns.filter(function (x) { return campaignSlug(x) === slug; })[0];
+      var is404 = document.body.getAttribute("data-page") === "404";
+      if (is404) {
+        if (!c) return;                      // a genuine 404: keep the not-found message
+        var nf = $("#notfound"); if (nf) nf.hidden = true;
+      }
+      if (!c) {
+        rootEl.innerHTML = '<section class="section"><div class="container center"><h1>' + L("الحملة غير موجودة", "Campaign not found") + '</h1><p class="lead">' +
+          L("ربما انتهت هذه الحملة أو تغيّر رابطها.", "This campaign may have ended or its link has changed.") +
+          '</p><div class="btn-row center"><a class="btn btn-primary" href="/campaigns/">' + L("العودة للحملات", "Back to campaigns") + "</a></div></div></section>";
+        return;
+      }
+      root.setAttribute("data-title-ar", c.title.ar + " | هاند چودنس");
+      root.setAttribute("data-title-en", c.title.en + " | Hand of Goodness");
+      document.title = root.getAttribute("data-title-" + lang());
+
+      var showProgress = c.type === "urgent" && c.goal > 0;
+      var info = "";
+      if (c.beneficiaries > 0) info += "<li>" + icon("users") + "<span><strong>" + c.beneficiaries.toLocaleString("en-US") + "+</strong> " + L("مستفيد", "beneficiaries") + "</span></li>";
+      if (c.start) info += "<li>" + icon("calendar") + "<span>" + L("البداية", "Started") + ": " + fmtDate(c.start) + "</span></li>";
+      if (c.type === "urgent" && c.end) info += "<li>" + icon("calendar") + "<span>" + L("الانتهاء", "Ends") + ": " + fmtDate(c.end) + "</span></li>";
+      if (c.location && (c.location.ar || c.location.en)) info += "<li>" + icon("map-pin") + "<span>" + L("الموقع", "Location") + ": " + LT(c.location) + "</span></li>";
+      if (c.volunteers > 0) info += "<li>" + icon("user-check") + "<span>" + c.volunteers + " " + L("متطوع", "volunteers") + "</span></li>";
+
+      var stages = "";
+      if (c.stages && c.stages.length) {
+        stages = '<div class="card reveal"><h2 class="h3">' + icon("layers") + " " + L("مراحل الحملة", "Campaign stages") + "</h2>" +
+          c.stages.map(function (s, i) {
+            return '<div class="stage"><div class="stage-head"><span class="n">' + (i + 1) + "</span><h3>" + LT(s.title) + "</h3></div>" +
+              (s.desc && (s.desc.ar || s.desc.en) ? "<p>" + LT(s.desc) + "</p>" : "") +
+              '<p class="muted">' + (s.goal > 0 ? L("هدف المرحلة", "Stage goal") + ": <strong>" + money(s.goal) + "</strong> " : "") +
+              (s.target > 0 ? " · " + L("الهدف: عائلات / أشخاص", "Target families / people") + ": <strong>" + s.target + "</strong>" : "") + "</p>" +
+              (s.images.length ? '<div class="thumbs" data-set="stage-' + i + '">' + s.images.map(function (src, k) { return '<button type="button" data-k="' + k + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join("") + "</div>" : "") +
+              "</div>";
+          }).join("") + "</div>";
+      }
+      var gallery = c.gallery && c.gallery.length ? '<div class="card reveal"><h2 class="h3">' + L("معرض الصور", "Gallery") + '</h2><div class="thumbs" data-set="gallery">' +
+        c.gallery.map(function (src, k) { return '<button type="button" data-k="' + k + '" aria-label="Open image"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join("") + "</div></div>" : "";
+      var others = DATA.campaigns.filter(function (x) { return x.id !== c.id; }).slice(0, 3);
+      var s = DATA.settings || {};
+      var cta = c.cta && (c.cta.ar || c.cta.en) ? LT(c.cta) : L("تبرع الآن", "Donate now");
+
+      rootEl.innerHTML =
+        '<section class="detail-hero">' + (c.cover ? '<img src="' + esc(c.cover) + '" alt="">' : "") +
+        '<div class="container"><a class="back-link" href="/campaigns/">' + icon("arrow-left", "flip") + L("العودة للحملات", "Back to campaigns") + "</a>" +
+        (c.type === "urgent" ? '<div><span class="badge urgent">' + L("حملة عاجلة", "Urgent campaign") + "</span></div>" : '<div><span class="badge">' + L("حملة مستمرة", "Ongoing campaign") + "</span></div>") +
+        "<h1>" + LT(c.title) + "</h1><p>" + LT(c.desc) + "</p></div></section>" +
+        '<section class="section-tight"><div class="container detail-layout"><div class="stack">' +
+        (c.long && (c.long.ar || c.long.en) ? '<div class="card reveal"><h2 class="h3">' + L("عن هذه الحملة", "About this campaign") + '</h2><div class="prose">' + LT(c.long) + "</div></div>" : "") +
+        stages + gallery + "</div>" +
+        '<aside class="stack summary"><div class="card"><h2 class="h3">' + (showProgress ? L("تقدم الحملة", "Campaign progress") : L("ادعم هذه الحملة", "Support this campaign")) + "</h2>" +
+        '<p class="muted">' + (showProgress ? L("ساعدنا في الوصول لهدفنا", "Help us reach our goal") : L("كل مساهمة تصل إلى العائلات مباشرة عبر فرقنا الميدانية.", "Every contribution reaches families directly through our field teams.")) + "</p>" +
+        funding(c) + (info ? '<ul class="info-list">' + info + "</ul>" : "") +
+        donateLink(c, "btn btn-primary btn-lg btn-block", icon("heart") + cta) +
+        '<div class="trust">' + icon("shield") + "<span>" + L("100% من التبرعات تذهب لإغاثة غزة", "100% of donations go to Gaza relief") + "</span></div></div>" +
+        '<div class="card"><h2 class="h3">' + L("تواصل معنا", "Get in touch") + '</h2><ul class="info-list">' +
+        (s.whatsapp ? '<li>' + icon("message-circle") + '<a class="ltr" href="' + wa() + '" target="_blank" rel="noopener">' + esc(s.whatsapp) + "</a></li>" : "") +
+        (s.email ? "<li>" + icon("mail") + '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a></li>" : "") +
+        (s.location ? "<li>" + icon("map-pin") + "<span>" + LT(s.location) + "</span></li>" : "") + "</ul></div></aside></div></section>" +
+        (others.length ? '<section class="section bg-soft"><div class="container"><div class="sec-head"><span class="eyebrow">' + L("استمر في العطاء", "Keep giving") + "</span><h2>" + L("حملات أخرى", "Other campaigns") + '</h2><p class="lead">' + L("استكشف مبادراتنا الإنسانية الأخرى", "Explore our other humanitarian initiatives") + '</p></div><div class="grid grid-3">' +
+          others.map(campaignCard).join("") + '</div><div class="btn-row center" style="margin-top:2rem"><a class="btn btn-outline btn-lg" href="/campaigns/">' + L("عرض جميع الحملات", "View all campaigns") + icon("arrow-right", "flip") + "</a></div></div></section>" : "");
+
+      $$(".thumbs", rootEl).forEach(function (set) {
+        var srcs = $$("img", set).map(function (im) { return { type: "IMAGE", src: im.getAttribute("src") }; });
+        $$("button", set).forEach(function (b) { b.addEventListener("click", function () { lbOpen(srcs, +b.getAttribute("data-k")); }); });
+      });
+      observe(rootEl);
+    },
+
+    gallery: function () {
+      var gEl = $("#gallery-grid");
+      if (!gEl) return;
+      var counts = { ALL: DATA.gallery.length, IMAGE: 0, VIDEO: 0 };
+      DATA.gallery.forEach(function (x) { counts[x.type] = (counts[x.type] || 0) + 1; });
+      $$("[data-count-of]").forEach(function (el) { el.textContent = counts[el.getAttribute("data-count-of")] || 0; });
+      var draw = function () { renderGallery(gEl, DATA.gallery, state.galleryFilter); };
+      if (!gEl.dataset.ready) { gEl.dataset.ready = "1"; initFilters($("#gallery-filters"), function (f) { state.galleryFilter = f; draw(); }); }
+      draw();
+    },
+
+    reviews: function () {
+      var el = $("#reviews-list");
+      if (!el) return;
+      el.innerHTML = DATA.reviews.length ? DATA.reviews.map(reviewCard).join("") : '<p class="empty">' + L("لا توجد آراء بعد — كن أول من يشارك تجربته.", "No reviews yet — be the first to share your experience.") + "</p>";
+      observe(el);
+    },
+
+    donate: function () { donate.renderCampaigns(); },
+
+    "404": function () { if (/^\/campaigns\/[^/]+/.test(location.pathname)) pages.campaign(); }
+  };
+
+  /* ------------------------------------------------------------------
+     Countries (Intl, localised)
+     ------------------------------------------------------------------ */
+  var ISO = "AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI CV KH CM CA KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IT JM JP JE JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW".split(" ");
+  function countryName(code, l) {
+    try { return new Intl.DisplayNames([l], { type: "region" }).of(code); } catch (e) { return code; }
+  }
+  function fillCountries(sel) {
+    if (!sel) return;
+    var l = lang(), cur = sel.value;
+    var opts = ISO.map(function (c) { return { c: c, n: countryName(c, l) }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, l); });
+    sel.innerHTML = '<option value="">' + esc(tr("اختر بلدك", "Select your country")) + "</option>" +
+      opts.map(function (o) { return '<option value="' + o.c + '">' + esc(o.n) + "</option>"; }).join("");
+    sel.value = cur;
+  }
+
+  /* ------------------------------------------------------------------
+     Form helpers
+     ------------------------------------------------------------------ */
+  function fieldError(form, name, msg) {
+    var f = form.querySelector('[data-field="' + name + '"]');
+    if (!f) return;
+    f.classList.toggle("has-error", !!msg);
+    var e = $(".error", f);
+    if (e) e.textContent = msg || "";
+  }
+  function clearErrors(form) { $$(".field.has-error", form).forEach(function (f) { f.classList.remove("has-error"); }); }
+  function focusFirstError(form) {
+    var f = $(".field.has-error", form);
+    if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); var i = $("input,select,textarea", f); if (i) i.focus({ preventScroll: true }); }
+  }
+  function busy(btn, on) {
+    if (!btn) return;
+    if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + L("جارٍ الإرسال...", "Submitting..."); }
+    else { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
+  }
+  function showAlert(box, html, kind) {
+    if (!box) return;
+    box.innerHTML = '<div class="alert ' + (kind || "error") + '">' + icon(kind === "info" ? "check-circle" : "alert-circle") + "<div>" + html + "</div></div>";
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function fallbackHtml(waText) {
+    return L("تعذّر الإرسال الآن. يمكنك إرسال بياناتك إلينا مباشرة عبر واتساب أو البريد الإلكتروني:", "We couldn't submit right now. You can send your details to us directly by WhatsApp or email:") +
+      ' <a class="link-arrow" href="' + wa(waText) + '" target="_blank" rel="noopener">WhatsApp</a> · <a class="link-arrow" href="mailto:' + CONFIG.email + '">' + CONFIG.email + "</a>";
+  }
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var MSG = {
+    required: function () { return tr("هذا الحقل مطلوب.", "This field is required."); },
+    email: function () { return tr("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); },
+    min: function (n) { return tr("الرجاء كتابة " + n + " حرفًا على الأقل.", "Please write at least " + n + " characters."); },
+    country: function () { return tr("الرجاء اختيار بلدك.", "Please select your country."); }
+  };
+
+  /* Volunteer */
+  function initVolunteer() {
+    var form = $("#volunteer-form");
+    if (!form) return;
+    fillCountries($("#v-country"));
+    document.addEventListener("hg:lang", function () { fillCountries($("#v-country")); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors(form);
+      var v = function (id) { return ($("#" + id).value || "").trim(); };
+      var ok = true;
+      if (!v("v-name")) { fieldError(form, "name", MSG.required()); ok = false; }
+      if (!v("v-email")) { fieldError(form, "email", MSG.required()); ok = false; }
+      else if (!EMAIL_RE.test(v("v-email"))) { fieldError(form, "email", MSG.email()); ok = false; }
+      if (!v("v-phone")) { fieldError(form, "phone", MSG.required()); ok = false; }
+      if (!v("v-country")) { fieldError(form, "country", MSG.country()); ok = false; }
+      ["about", "why", "how"].forEach(function (k) { if (v("v-" + k).length < 20) { fieldError(form, k, MSG.min(20)); ok = false; } });
+      if (!ok) { focusFirstError(form); return; }
+      var code = v("v-country");
+      var body = {
+        full_name: v("v-name"), email: v("v-email"), phone: v("v-phone"),
+        country_code: code, country_name: countryName(code, "en"),
+        address: v("v-address") || null, about: v("v-about"), why_join: v("v-why"), how_help: v("v-how")
+      };
+      var btn = $("button[type=submit]", form), box = $("#volunteer-alert");
+      busy(btn, true);
+      api("/volunteer-application", { method: "POST", json: body }).then(function () {
+        form.hidden = true; $("#volunteer-success").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }).catch(function () {
+        showAlert(box, fallbackHtml("طلب تطوع — Volunteer application\n" + body.full_name + "\n" + body.email + "\n" + body.phone + "\n" + body.country_name + "\n\n" + body.about + "\n\n" + body.why_join + "\n\n" + body.how_help));
+      }).then(function () { busy(btn, false); });
+    });
+    var again = $("#volunteer-again");
+    if (again) again.addEventListener("click", function () { form.reset(); form.hidden = false; $("#volunteer-success").hidden = true; });
+  }
+
+  /* Public file upload (receipt / review photo) */
+  function uploadPublic(file) {
+    var fd = new FormData();
+    fd.append("file", file);
+    return api("/public/file/upload", { method: "POST", form: fd, timeout: 30000 }).then(function (r) { return r.path || (r.data && r.data.path); });
+  }
+  function initDropzone(zone, input, opts) {
+    if (!zone || !input) return;
+    var label = $(".dz-label", zone);
+    var setFile = function (f) {
+      if (!f) return;
+      if (opts.maxMB && f.size > opts.maxMB * 1024 * 1024) { alert(tr("حجم الملف كبير جدًا (الحد " + opts.maxMB + " ميغابايت).", "File is too large (max " + opts.maxMB + " MB).")); input.value = ""; return; }
+      zone.classList.add("has-file");
+      if (label) label.innerHTML = icon("check-circle") + " " + esc(f.name);
+      zone._file = f;
+    };
+    input.addEventListener("change", function () { setFile(input.files[0]); });
+    ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-drag"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("is-drag"); }); });
+    zone.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+  }
+
+  /* Reviews */
+  function initReviewForm() {
+    var form = $("#review-form");
+    if (!form) return;
+    fillCountries($("#r-country"));
+    document.addEventListener("hg:lang", function () { fillCountries($("#r-country")); });
+    var zone = $("#r-photo-zone");
+    initDropzone(zone, $("#r-photo"), { maxMB: 3 });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors(form);
+      var v = function (id) { return ($("#" + id).value || "").trim(); };
+      var ok = true;
+      if (!v("r-name")) { fieldError(form, "name", MSG.required()); ok = false; }
+      if (v("r-email") && !EMAIL_RE.test(v("r-email"))) { fieldError(form, "email", MSG.email()); ok = false; }
+      if (v("r-content").length < 10) { fieldError(form, "content", MSG.min(10)); ok = false; }
+      if (!ok) { focusFirstError(form); return; }
+      var code = v("r-country");
+      var btn = $("button[type=submit]", form), box = $("#review-alert");
+      busy(btn, true);
+      var up = zone && zone._file ? uploadPublic(zone._file) : Promise.resolve(null);
+      up.then(function (path) {
+        return api("/reviews", { method: "POST", json: {
+          full_name: v("r-name"), email: v("r-email") || null,
+          country_code: code || null, country_name: code ? countryName(code, "en") : null,
+          content: v("r-content"), image: path || null
+        } });
+      }).then(function () {
+        form.hidden = true; $("#review-success").hidden = false;
+      }).catch(function () {
+        showAlert(box, fallbackHtml("رأي — Review\n" + v("r-name") + "\n\n" + v("r-content")));
+      }).then(function () { busy(btn, false); });
+    });
+    var again = $("#review-again");
+    if (again) again.addEventListener("click", function () { form.reset(); if (zone) { zone.classList.remove("has-file"); zone._file = null; } form.hidden = false; $("#review-success").hidden = true; });
+  }
+
+  /* Newsletter */
+  function initNewsletter() {
+    $$(".newsletter-form").forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var email = ($("input[type=email]", form).value || "").trim();
+        var name = ($("input[name=name]", form) || {}).value || "";
+        var msg = $(".msg", form);
+        if (!EMAIL_RE.test(email)) { msg.innerHTML = L("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); return; }
+        var btn = $("button[type=submit]", form);
+        busy(btn, true);
+        api("/newsletter/subscribe", { method: "POST", json: { email: email, name: name.trim() || undefined, locale: lang() } }).then(function () {
+          form.reset();
+          msg.innerHTML = icon("check-circle") + " " + L("تم الاشتراك. شكراً لك!", "You're subscribed. Thank you!");
+        }).catch(function () {
+          msg.innerHTML = L("حدث خطأ. حاول مرة أخرى.", "Something went wrong. Please try again.");
+        }).then(function () { busy(btn, false); });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Donate
+     ------------------------------------------------------------------ */
+  var WA_NUM = "+972 567090719";
+  var METHODS = [
+    { id: "palestine-bank", icon: "building", name: ["بنك فلسطين", "Bank of Palestine"], title: ["تفاصيل بنك فلسطين", "Bank of Palestine details"],
+      fields: [[["اسم البنك", "Bank name"], "Bank of Palestine"], [["اسم صاحب الحساب", "Account holder name"], "Dina Nader Suliman Abo Amra"], [["آيبان", "IBAN"], "PS60PALS044813278520013100000"], [["رمز السويفت / BIC", "SWIFT / BIC"], "PALSPS22"]] },
+    { id: "credit-card", icon: "credit-card", name: ["بطاقة ائتمان/خصم", "Credit/Debit card"], title: ["الدفع بالبطاقة", "Card payment"],
+      link: { url: CONFIG.ensany, label: ["تبرع مباشرة عبر منصة إنساني", "Donate directly through Ensany"], note: ["سيتم تحويلك إلى صفحة حملة هاند چودنس على منصة إنساني.", "You will be redirected to Hand of Goodness' campaign page on Ensany."] } },
+    { id: "crypto", icon: "bitcoin", name: ["العملة المشفرة", "Cryptocurrency"], title: ["محافظ العملات المشفرة", "Cryptocurrency wallets"],
+      fields: [[["USDT (TRC20)", "USDT (TRC20)"], "TQbvB2eUViPurYsV1LaybznGkhNzCcfZLa"]] },
+    { id: "paypal", icon: "dollar", name: ["باي بال", "PayPal"], title: ["تفاصيل باي بال", "PayPal details"],
+      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام بيانات حساب باي بال.", "Feel free to send us a message on WhatsApp to receive our PayPal account details."] },
+    { id: "vodafone", icon: "smartphone", name: ["فودافون كاش", "Vodafone Cash"], title: ["فودافون كاش", "Vodafone Cash"],
+      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام تفاصيل حساب فودافون.", "Feel free to send us a message on WhatsApp to receive our Vodafone account details."] },
+    { id: "jawwal", icon: "smartphone", name: ["جوال باي", "Jawwal Pay"], title: ["تفاصيل جوال باي", "Jawwal Pay details"],
+      fields: [[["جوال باي", "Jawwal Pay"], "0595192331"]] },
+    { id: "arab-bank", icon: "building", name: ["البنك العربي", "Arab Bank"], title: ["تحويل البنك العربي", "Arab Bank transfer"],
+      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام التفاصيل البنكية المناسبة لبلدك.", "Feel free to contact us via WhatsApp to receive bank details suitable for your country."] },
+    { id: "international", icon: "globe", name: ["بنك دولي", "International bank"], title: ["تحويل بنكي دولي", "International wire transfer"],
+      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام معلومات عن طرق الدفع المناسبة لبلدك.", "Feel free to contact us via WhatsApp to receive information on payment options for your country."] },
+    { id: "ccp", icon: "wallet", name: ["حساب بريدي (CCP)", "CCP (Algeria Post)"], title: ["حساب بريدي (CCP)", "CCP (Algeria Post)"],
+      wa: ["راسلنا على واتساب لاستلام إحداثيات الدفع عبر CCP.", "Send us a message on WhatsApp to receive CCP payment coordinates."] },
+    { id: "baridimob", icon: "smartphone", name: ["بريدي موب", "Baridi Mob"], title: ["بريدي موب (Baridi Mob)", "Baridi Mob (بريدي موب)"],
+      wa: ["راسلنا على واتساب لاستلام تفاصيل الدفع عبر بريدي موب.", "Send us a message on WhatsApp to receive Baridi Mob payment details."] },
+    { id: "sadapay", icon: "banknote", name: ["ساداباي", "SadaPay"], title: ["ساداباي (SadaPay)", "SadaPay"],
+      fields: [[["الخدمة", "Service"], "SadaPay"], [["رقم ساداباي", "SadaPay number"], "03346321234"], [["صاحب الحساب", "Account holder"], "Muhammad Essa Zeeshan"]] }
+  ];
+  var donate = {
+    method: null,
+    renderCampaigns: function () {
+      var sel = $("#d-campaign");
+      if (!sel) return;
+      var stored = null; try { stored = sessionStorage.getItem("hg-donate-campaign"); } catch (e) {}
+      var cur = sel.value || stored || param("campaign") || (DATA.campaigns[0] && DATA.campaigns[0].id) || "";
+      sel.innerHTML = DATA.campaigns.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(tr(c.title.ar, c.title.en)) + "</option>"; }).join("");
+      if (cur) sel.value = cur;
+      if (!sel.value && DATA.campaigns[0]) sel.value = DATA.campaigns[0].id;
+      donate.preview();
+    },
+    current: function () {
+      var id = ($("#d-campaign") || {}).value;
+      return DATA.campaigns.filter(function (c) { return c.id === id; })[0];
+    },
+    preview: function () {
+      var c = donate.current(), box = $("#d-preview");
+      if (!box) return;
+      box.innerHTML = c ? (c.cover ? '<img src="' + esc(c.cover) + '" alt="">' : "") + "<div><h4>" + LT(c.title) + "</h4><p>" + LT(c.desc) + "</p>" + (funding(c, true) ? '<div style="margin-top:.5rem">' + funding(c, true) + "</div>" : "") + "</div>" : "";
+      donate.summary();
+    },
+    renderMethods: function () {
+      var grid = $("#d-methods");
+      if (!grid) return;
+      grid.innerHTML = METHODS.map(function (m) {
+        return '<button type="button" class="method" aria-pressed="false" data-id="' + m.id + '"><span class="mi">' + icon(m.icon) + "</span>" + L(m.name[0], m.name[1]) + "</button>";
+      }).join("");
+      $$(".method", grid).forEach(function (b) {
+        b.addEventListener("click", function () {
+          $$(".method", grid).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          donate.method = b.getAttribute("data-id");
+          donate.details();
+          donate.summary();
+          var d = $("#d-details");
+          setTimeout(function () { d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+        });
+      });
+    },
+    details: function () {
+      var m = METHODS.filter(function (x) { return x.id === donate.method; })[0], box = $("#d-details");
+      if (!box) return;
+      if (!m) { box.innerHTML = ""; return; }
+      var html = '<div class="pay-details"><h3>' + icon(m.icon) + L(m.title[0], m.title[1]) + "</h3>";
+      if (m.fields) {
+        html += '<p class="muted">' + L("انسخ التفاصيل أدناه لإكمال الدفع", "Copy the details below to complete your payment") + "</p>";
+        m.fields.forEach(function (f) {
+          html += '<div class="kv"><div><div class="k">' + L(f[0][0], f[0][1]) + '</div><div class="v">' + esc(f[1]) + "</div></div>" +
+            '<button type="button" class="copy-btn" data-copy="' + esc(f[1]) + '" data-ar-aria-label="نسخ" data-en-aria-label="Copy" aria-label="Copy">' + icon("copy") + "</button></div>";
+        });
+      }
+      if (m.wa) {
+        html += "<p>" + L(m.wa[0], m.wa[1]) + '</p><div class="kv"><div><div class="k">' + L("واتساب", "WhatsApp") + '</div><div class="v">' + WA_NUM + "</div></div>" +
+          '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحبًا، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("message-circle") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
+      }
+      if (m.link) {
+        html += '<p class="muted">' + L(m.link.note[0], m.link.note[1]) + '</p><a class="btn btn-dark" href="' + esc(m.link.url) + '" target="_blank" rel="noopener">' + L(m.link.label[0], m.link.label[1]) + icon("external") + "</a>";
+      }
+      html += '<div class="alert info" style="margin-top:1rem">' + icon("alert-circle") + "<div><strong>" + L("مهم:", "Important:") + "</strong> " +
+        L("بعد إتمام الدفع، يرجى ملء النموذج أدناه ورفع إيصال الدفع.", "After completing your payment, please fill out the form below and upload your receipt.") + "</div></div></div>";
+      box.innerHTML = html;
+      applyLangAttrs(box);
+      $$(".copy-btn", box).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var val = b.getAttribute("data-copy");
+          var done = function () { b.classList.add("copied"); b.innerHTML = icon("check"); setTimeout(function () { b.classList.remove("copied"); b.innerHTML = icon("copy"); }, 1800); };
+          if (navigator.clipboard) navigator.clipboard.writeText(val).then(done, function () {});
+          else { var t = document.createElement("textarea"); t.value = val; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
+        });
+      });
+    },
+    summary: function () {
+      var s = $("#d-summary");
+      if (!s) return;
+      var c = donate.current(), m = METHODS.filter(function (x) { return x.id === donate.method; })[0];
+      var amt = parseFloat(String(($("#d-amount") || {}).value || "").replace(",", "."));
+      var zakat = ($("#d-zakat") || {}).checked;
+      s.innerHTML =
+        '<div class="row"><span>' + L("الحملة", "Campaign") + "</span><span>" + (zakat ? L("زكاة", "Zakat") : c ? LT(c.title) : "—") + "</span></div>" +
+        '<div class="row"><span>' + L("طريقة الدفع", "Payment method") + "</span><span>" + (m ? L(m.name[0], m.name[1]) : L("غير محدد", "Not selected")) + "</span></div>" +
+        '<div class="row"><span>' + L("المبلغ", "Amount") + "</span><span>" + (amt > 0 ? money(amt) : "—") + "</span></div>" +
+        '<div class="row"><span>' + L("العملة", "Currency") + "</span><span>" + L("دولار أمريكي (USD)", "USD") + "</span></div>";
+    },
+    init: function () {
+      var form = $("#donate-form");
+      if (!form) return;
+      donate.renderMethods();
+      donate.renderCampaigns();
+      fillCountries($("#d-country"));
+      document.addEventListener("hg:lang", function () { fillCountries($("#d-country")); donate.renderCampaigns(); });
+      $("#d-campaign").addEventListener("change", donate.preview);
+      ["#d-amount", "#d-zakat"].forEach(function (s) { var el = $(s); if (el) { el.addEventListener("input", donate.summary); el.addEventListener("change", donate.summary); } });
+      var zone = $("#d-receipt-zone");
+      initDropzone(zone, $("#d-receipt"), { maxMB: 10 });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearErrors(form);
+        var box = $("#donate-alert");
+        box.innerHTML = "";
+        var v = function (id) { return ($("#" + id).value || "").trim(); };
+        if (!donate.method) {
+          showAlert(box, L("يرجى اختيار طريقة الدفع (الخطوة 2) — انقر أحد الرموز أعلاه.", "Please select a payment method (step 2) — tap one of the icons."));
+          $("#step-2").scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        var ok = true;
+        var amount = parseFloat(v("d-amount").replace(/,/g, "."));
+        if (!v("d-name")) { fieldError(form, "name", tr("يرجى إدخال الاسم الكامل.", "Please enter your full name.")); ok = false; }
+        if (!EMAIL_RE.test(v("d-email"))) { fieldError(form, "email", tr("يرجى إدخال بريد إلكتروني صالح.", "Please enter a valid email address.")); ok = false; }
+        if (!v("d-country")) { fieldError(form, "country", tr("يرجى اختيار بلدك.", "Please select your country.")); ok = false; }
+        if (!(amount > 0)) { fieldError(form, "amount", tr("يرجى إدخال مبلغ أكبر من الصفر.", "Please enter a donation amount greater than zero.")); ok = false; }
+        if (!zone._file) { fieldError(form, "receipt", tr("يرجى رفع إيصال الدفع (صورة أو PDF).", "Please upload a payment receipt (image or PDF).")); ok = false; }
+        if (!ok) { focusFirstError(form); return; }
+        var zakat = $("#d-zakat").checked, c = donate.current();
+        var body = {
+          campaign_id: zakat ? null : (c ? c.id : null), payment_method: donate.method,
+          amount: amount + " USD", full_name: v("d-name"), email: v("d-email"),
+          phone: v("d-phone") || undefined, country: countryName(v("d-country"), "en"), is_zakat: zakat
+        };
+        var btn = $("button[type=submit]", form);
+        busy(btn, true);
+        uploadPublic(zone._file).then(function (path) {
+          body.receipt_image_path = path;
+          return api("/donation", { method: "POST", json: body });
+        }).then(function () {
+          form.closest(".donate-main").hidden = true;
+          $("#donate-success").hidden = false;
+          $("#donate-success-summary").innerHTML = $("#d-summary").innerHTML;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }).catch(function () {
+          var text = "تبرع — Donation\n" + body.full_name + "\n" + body.email + "\n" + (c ? c.title.en : "") + (zakat ? " (Zakat)" : "") + "\n" + body.amount + " — " + body.payment_method + "\n\n" + tr("سأرفق إيصال الدفع هنا.", "I will attach the payment receipt here.");
+          showAlert(box, fallbackHtml(text) + "<br>" + L("لا تنسَ إرفاق صورة الإيصال في المحادثة.", "Please attach the receipt image in the chat."));
+        }).then(function () { busy(btn, false); });
+      });
+    }
+  };
+
+  /* ------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------ */
+  function renderPage() {
+    var p = document.body.getAttribute("data-page");
+    if (pages[p]) pages[p]();
+  }
+  function boot() {
+    root.classList.remove("no-js");
+    setLang(lang(), true);
+    setTheme(root.getAttribute("data-theme") || "light");
+    initChrome();
+    donate.init();
+    renderPage();
+    initVolunteer();
+    initReviewForm();
+    initNewsletter();
+    observe(document);
+    document.addEventListener("hg:lang", function () {
+      // donate selects and countries are refreshed by their own listeners
+    });
+    loadLive().then(function (changed) { if (changed) renderPage(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
