@@ -11,7 +11,7 @@
   var CONFIG = {
     // Google Apps Script web app that receives the forms (see _build/google-apps-script/README.md).
     // Leave empty until it is deployed: forms then offer WhatsApp / email instead.
-    formsEndpoint: "",
+    formsEndpoint: "https://script.google.com/macros/s/AKfycbxxwlPa4Q6CWeoxWbmIZLKm8vQF1wX1PPT-jnv8V8Q9irR3Sup2VqN0oBX_iTblvslGyg/exec",
     whatsapp: "972567090719",
     email: "handgoodness1@gmail.com",
     ensany: "https://handgoodness.ensany.com/show/8689/campaign"
