@@ -87,6 +87,7 @@ body {
   color: var(--text); background: var(--bg);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   transition: background-color .3s var(--ease), color .3s var(--ease);
+  overflow-x: clip; /* safety net: nothing may widen the page sideways */
 }
 html[data-lang="en"] body { line-height: 1.65; }
 img, video, svg, iframe { display: block; max-width: 100%; }
@@ -250,6 +251,16 @@ html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
   .tool-btn { min-width: 40px; height: 40px; padding: 0 .55rem; }
   .header-donate { width: 40px; min-height: 40px; }
 }
+@media (max-width: 360px) {
+  /* very small phones: keep logo + 4 buttons inside the screen */
+  .header-bar { gap: .5rem; }
+  .brand { gap: .45rem; }
+  .brand-mark { width: 30px; }
+  .brand-ar { font-size: 1rem; }
+  .brand-en { display: none; }
+  .header-tools { gap: .25rem; }
+  .tool-btn, .header-donate { min-width: 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; }
+}
 body.menu-open { overflow: hidden; }
 
 /* ---------- Hero ---------- */
@@ -392,6 +403,13 @@ html[data-theme="dark"] .icon-box.ink { background: var(--surface-2); }
 .campaign-card .meta span { display: inline-flex; align-items: center; gap: .35rem; }
 .campaign-card .actions { margin-top: auto; padding-top: .6rem; display: flex; gap: .6rem; position: relative; z-index: 1; }
 .campaign-card .actions .btn { flex: 1; min-height: 44px; padding-inline: .9rem; }
+@media (max-width: 560px) {
+  /* long labels wrap instead of pushing out of their card */
+  .btn { white-space: normal; }
+  .campaign-card .actions { flex-wrap: wrap; }
+  .campaign-card .actions .btn { flex: 1 1 auto; }
+  .step-head > * { min-width: 0; }
+}
 
 .funding { display: grid; gap: .5rem; font-size: .92rem; }
 .funding .row { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); }
@@ -485,7 +503,7 @@ html[dir="rtl"] .g-item .play .i { margin-inline-start: 0; margin-inline-end: 4p
 
 /* ---------- Action / CTA blocks ---------- */
 .cta-panel { border-radius: var(--radius-lg); padding: clamp(2rem, 5vw, 3.5rem); position: relative; overflow: hidden; isolation: isolate; }
-.cta-panel.brand { background: var(--brand); color: var(--ink); }
+.cta-panel.brand { display: block; gap: 0; background: var(--brand); color: var(--ink); } /* not the logo's .brand flex row */
 .cta-panel.brand .muted { color: #3c3a12; }
 .cta-panel.ink { background: var(--ink); color: #f5f4ec; }
 html[data-theme="dark"] .cta-panel.ink { background: var(--surface); border: 1px solid var(--line); }
@@ -553,7 +571,8 @@ html[data-theme="dark"] .alert.info { background: rgb(244 228 0 / .1); color: va
 
 /* ---------- Donate ---------- */
 .donate-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2rem; align-items: start; }
-@media (max-width: 1000px) { .donate-layout { grid-template-columns: 1fr; } }
+@media (min-width: 1001px) { .reviews-layout { grid-template-columns: minmax(0, 1fr) 420px; } }
+@media (max-width: 1000px) { .donate-layout { grid-template-columns: minmax(0, 1fr); } }
 .donate-step { margin-bottom: 1.5rem; }
 .step-head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
 .step-head .n { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--brand); display: grid; place-items: center; font-weight: 700; flex: none; }
@@ -588,6 +607,7 @@ html[data-theme="dark"] .trust { background: rgb(244 228 0 / .1); color: var(--t
 html[data-theme="dark"] .trust .i { color: var(--brand); }
 .campaign-preview { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; padding: .8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-soft); }
 .campaign-preview img { width: 96px; height: 76px; object-fit: cover; border-radius: 10px; flex: none; }
+.campaign-preview > div { min-width: 0; overflow-wrap: anywhere; }
 .campaign-preview h4 { margin: 0 0 .2rem; font-size: 1rem; }
 .campaign-preview p { margin: 0; font-size: .88rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -712,4 +732,5 @@ html[data-theme="dark"] .notfound .big { -webkit-text-stroke: 0; }
 }
 
 /* anti-spam honeypot field */
-.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+/* Honeypot: hidden in place (an off-screen offset widens RTL pages on phones) */
+.hp { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }

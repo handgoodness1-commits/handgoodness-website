@@ -964,7 +964,7 @@ ${pageHero({ eyebrow: ["آراء", "Testimonials"], title: ["جميع الآرا
   lead: ["قصص حقيقية من أشخاص رافقونا في طريقنا. هل ترغب في مشاركة قصّتك؟ استخدم النموذج في هذه الصفحة.", "Real stories from people who have walked with us. Want to share yours? Use the form on this page."] })}
 <section class="section-tight">
   <div class="container">
-    <div class="donate-layout" style="grid-template-columns:minmax(0,1fr) 420px">
+    <div class="donate-layout reviews-layout">
       <div class="grid grid-2" id="reviews-list" style="align-content:start"></div>
       <aside class="summary" id="share">
         <div class="card success-box" id="review-success" hidden>
