@@ -1125,3 +1125,24 @@ html:not(.no-js) :is(.campaign-card .thumb, .g-item, .thumbs button):has(> img:n
   background-size: 200% 100%; background-repeat: no-repeat; animation: imgShimmer 1.3s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { html:not(.no-js) :is(.campaign-card .thumb, .g-item, .thumbs button):has(> img:not(.is-loaded)) { animation: none; } }
+
+/* ==================================================================
+   UX pass 10: photo share, printable campaign
+   ================================================================== */
+.lb-share { top: 1rem; inset-inline-start: 1rem; }
+.lb-toast { position: absolute; bottom: 3rem; left: 50%; transform: translate(-50%, 8px); padding: .5rem 1rem; border-radius: 999px; background: var(--brand); color: var(--ink); font-weight: 700; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
+.lb-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.lightbox.lb-zoomed .lb-share { opacity: 0; pointer-events: none; }
+
+@media print {
+  body[data-page="campaign"] :is(.sticky-donate, .to-top, .net-notice, .share-card, .camp-pager, .crumbs, .bg-soft, .detail-hero > img, .trust) { display: none !important; }
+  body[data-page="campaign"] .detail-hero { background: none !important; color: #000 !important; padding: 0 0 1rem !important; min-height: 0 !important; }
+  body[data-page="campaign"] .detail-hero :is(h1, p) { color: #000 !important; text-shadow: none !important; }
+  body[data-page="campaign"] .detail-hero .container::after { content: attr(data-print-url); display: block; margin-top: .6rem; font-size: 11pt; color: #444; direction: ltr; text-align: start; }
+  body[data-page="campaign"] .detail-layout { display: block !important; }
+  body[data-page="campaign"] .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; background: #fff !important; color: #000 !important; margin-bottom: 10pt; }
+  body[data-page="campaign"] .card * { color: #000 !important; }
+  body[data-page="campaign"] .thumbs { grid-template-columns: repeat(3, 1fr); }
+  body[data-page="campaign"] .thumbs img { opacity: 1 !important; }
+  body[data-page="campaign"] .reveal { opacity: 1 !important; transform: none !important; }
+}

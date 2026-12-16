@@ -74,9 +74,9 @@
   /* ------------------------------------------------------------------
      Theme
      ------------------------------------------------------------------ */
-  function setTheme(t) {
+  function setTheme(t, remember) {
     root.setAttribute("data-theme", t);
-    try { localStorage.setItem("hg-theme", t); } catch (e) {}
+    if (remember) { try { localStorage.setItem("hg-theme", t); } catch (e) {} }
     var m = $('meta[name="theme-color"]');
     if (m) m.setAttribute("content", t === "dark" ? "#0e0e0d" : "#ffffff");
     $$(".theme-toggle").forEach(function (b) {
@@ -115,16 +115,18 @@
       b.addEventListener("click", function () {
         var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
         var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!document.startViewTransition || still || document.visibilityState !== "visible") { setTheme(next); return; }
+        if (!document.startViewTransition || still || document.visibilityState !== "visible") { setTheme(next, true); return; }
         var r = b.getBoundingClientRect();
         root.style.setProperty("--vt-x", Math.round(r.left + r.width / 2) + "px");
         root.style.setProperty("--vt-y", Math.round(r.top + r.height / 2) + "px");
         root.classList.add("theme-vt");
         var applied = false, end = function () { root.classList.remove("theme-vt"); };
-        var t = document.startViewTransition(function () { applied = true; setTheme(next); });
+        var t = document.startViewTransition(function () { applied = true; setTheme(next, true); });
         t.finished.then(end, end);
+        if (t.ready) t.ready.catch(function () {});
+        if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
         // never leave the visitor waiting: if the animation cannot start, switch at once
-        setTimeout(function () { if (!applied) { setTheme(next); end(); if (t.skipTransition) t.skipTransition(); } }, 400);
+        setTimeout(function () { if (!applied) { setTheme(next, true); end(); if (t.skipTransition) t.skipTransition(); } }, 400);
       });
     });
     $$(".lang-toggle").forEach(function (b) {
@@ -252,6 +254,8 @@
   }
   // A tiny tap on phones that support it (Android) when something was copied
   function buzz() {
+    var ua = navigator.userActivation;
+    if (ua && !ua.hasBeenActive) return;   // only right after a real tap
     try { if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(12); } catch (e) {}
   }
 
@@ -269,11 +273,23 @@
       '<button class="lb-btn lb-close" type="button" data-ar-aria-label="إغلاق" data-en-aria-label="Close" aria-label="Close">' + icon("x") + "</button>" +
       '<button class="lb-btn lb-prev" type="button" data-ar-aria-label="السابق" data-en-aria-label="Previous" aria-label="Previous">' + icon("chevron-left", "flip") + "</button>" +
       '<button class="lb-btn lb-next" type="button" data-ar-aria-label="التالي" data-en-aria-label="Next" aria-label="Next">' + icon("chevron-right", "flip") + "</button>" +
-      '<div class="lb-stage"></div><div class="lb-count"></div>';
+      '<button class="lb-btn lb-share" type="button" data-ar-aria-label="مشاركة هذه الصورة" data-en-aria-label="Share this photo" aria-label="Share">' + icon("share") + "</button>" +
+      '<div class="lb-stage"></div><div class="lb-count"></div><div class="lb-toast" role="status"></div>';
     document.body.appendChild(d);
     applyLangAttrs(d);
     LB.el = d;
     $(".lb-close", d).addEventListener("click", lbClose);
+    $(".lb-share", d).addEventListener("click", function () {
+      var it = LB.items[LB.index]; if (!it || it.gi == null) return;
+      var url = location.origin + "/gallery?item=" + (it.gi + 1);
+      var toast = $(".lb-toast", d);
+      var said = function (m) { buzz(); toast.textContent = m; toast.classList.add("is-on"); setTimeout(function () { toast.classList.remove("is-on"); }, 1800); };
+      var copy = function () {
+        var fb = function () { var t = document.createElement("textarea"); t.value = url; t.style.position = "fixed"; t.style.opacity = "0"; d.appendChild(t); t.select(); try { document.execCommand("copy"); said(tr("تم نسخ رابط الصورة ✓", "Photo link copied ✓")); } catch (e) {} t.remove(); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { said(tr("تم نسخ رابط الصورة ✓", "Photo link copied ✓")); }, fb); else fb();
+      };
+      if (navigator.share) navigator.share({ title: document.title, url: url }).catch(function () {}); else copy();
+    });
     // phones: swipe sideways for the next / previous photo, swipe down to close
     var tx = 0, ty = 0;
     d.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
@@ -376,6 +392,7 @@
       if (nb && nb.type !== "VIDEO" && nb.src) { var pre = new Image(); pre.decoding = "async"; pre.src = nb.src; }
     });
     var multi = LB.items.length > 1;
+    $(".lb-share", LB.el).style.display = it.gi == null ? "none" : "";
     $(".lb-prev", LB.el).style.display = multi ? "" : "none";
     $(".lb-next", LB.el).style.display = multi ? "" : "none";
     $(".lb-count", LB.el).textContent = multi ? (LB.index + 1) + " / " + LB.items.length : "";
@@ -393,12 +410,26 @@
      Forms backend (Google Apps Script → Google Sheet + email)
      ------------------------------------------------------------------ */
   // POST as text/plain so the browser sends it without a CORS preflight.
+  // Offline (common in Gaza): keep the request and send it by itself once the connection is back
+  function whenOnline() {
+    if (navigator.onLine !== false) return Promise.resolve();
+    document.dispatchEvent(new CustomEvent("hg:queued"));
+    return new Promise(function (res) {
+      var h = function () { window.removeEventListener("online", h); setTimeout(res, 800); };
+      window.addEventListener("online", h);
+    });
+  }
   function sendForm(type, data) {
     if (!CONFIG.formsEndpoint || !window.fetch) return Promise.reject(new Error("forms endpoint not configured"));
     var payload = Object.assign({ type: type, page: location.pathname, lang: lang() }, data);
-    return fetch(CONFIG.formsEndpoint, { method: "POST", body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (!res || !res.ok) throw new Error((res && res.error) || "submit failed"); return res; });
+    return whenOnline().then(function () {
+      return fetch(CONFIG.formsEndpoint, { method: "POST", body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { if (!res || !res.ok) throw new Error((res && res.error) || "submit failed"); return res; });
+    }).catch(function (err) {
+      if (navigator.onLine === false) return sendForm(type, data);   // dropped mid-send: wait and try again
+      throw err;
+    });
   }
   // File → { name, type, data(base64) } for the script
   function fileToPayload(file) {
@@ -458,6 +489,7 @@
       '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("message-circle") + "</a>" +
       '<a class="share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + icon("facebook") + "</a>" +
       '<button type="button" class="share-btn share-copy" data-url="' + esc(url) + '" data-ar-aria-label="نسخ الرابط" data-en-aria-label="Copy link" aria-label="' + (lang() === "ar" ? "نسخ الرابط" : "Copy link") + '">' + icon("copy") + "</button>" +
+      '<button type="button" class="share-btn share-print" data-ar-aria-label="طباعة / حفظ PDF" data-en-aria-label="Print / save PDF" aria-label="' + (lang() === "ar" ? "طباعة / حفظ PDF" : "Print / save PDF") + '">' + icon("printer") + "</button>" +
       '<span class="share-done" role="status"></span></div></div>';
   }
   function donateLink(c, cls, inner) {
@@ -533,7 +565,7 @@
     $$(".g-item", container).forEach(function (b) {
       b.addEventListener("click", function () {
         lbOpen(shown.map(function (x) {
-          return { type: x.type, src: x.src, caption: x.title && (x.title.ar || x.title.en) ? LT(x.title) : "" };
+          return { type: x.type, src: x.src, gi: DATA.gallery.indexOf(x), caption: x.title && (x.title.ar || x.title.en) ? LT(x.title) : "" };
         }), +b.getAttribute("data-index"));
       });
     });
@@ -654,6 +686,7 @@
         return;
       }
       rememberCampaign(c.id);
+      var printUrl = decodeURI(location.origin + campaignUrl(c));
       root.setAttribute("data-title-ar", c.title.ar + " | هاند چودنس");
       root.setAttribute("data-title-en", c.title.en + " | Hand of Goodness");
       document.title = root.getAttribute("data-title-" + lang());
@@ -698,7 +731,7 @@
 
       rootEl.innerHTML =
         '<section class="detail-hero">' + (c.cover ? '<img src="' + esc(c.cover) + '" alt="">' : "") +
-        '<div class="container"><nav class="crumbs" aria-label="' + tr("مسار الصفحة", "Breadcrumb") + '"><ol>' +
+        '<div class="container" data-print-url="' + esc(printUrl) + '"><nav class="crumbs" aria-label="' + tr("مسار الصفحة", "Breadcrumb") + '"><ol>' +
         '<li><a href="/">' + L("الرئيسية", "Home") + '</a></li><li><a href="/campaigns/">' + L("الحملات", "Campaigns") + "</a></li>" +
         '<li aria-current="page">' + LT(c.title) + "</li></ol></nav>" +
         (c.type === "urgent" ? '<div><span class="badge urgent">' + L("حملة عاجلة", "Urgent campaign") + "</span></div>" : '<div><span class="badge">' + L("حملة مستمرة", "Ongoing campaign") + "</span></div>") +
@@ -782,6 +815,18 @@
         });
       }
       draw();
+      // a shared link to one photo (/gallery?item=3) opens it straight away
+      var want = parseInt(new URLSearchParams(location.search).get("item") || "", 10);
+      if (want > 0 && DATA.gallery[want - 1] && !gEl.dataset.opened) {
+        gEl.dataset.opened = "1";
+        if (state.galleryFilter !== "ALL") {
+          state.galleryFilter = "ALL";
+          $$("#gallery-filters .chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-filter") === "ALL" ? "true" : "false"); });
+          draw();
+        }
+        var btn = $$(".g-item", gEl).filter(function (b) { return +b.getAttribute("data-index") === want - 1; })[0];
+        if (btn) setTimeout(function () { btn.scrollIntoView({ block: "center", behavior: "instant" }); btn.click(); }, 60);
+      }
     },
 
     reviews: function () {
@@ -1207,6 +1252,8 @@
     vids.forEach(function (v) { io.observe(v); });
   }
 
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".share-print")) window.print(); });
+
   function renderPage() {
     var p = document.body.getAttribute("data-page");
     if (pages[p]) pages[p]();
@@ -1215,6 +1262,15 @@
     root.classList.remove("no-js");
     setLang(lang(), true);
     setTheme(root.getAttribute("data-theme") || "light");
+    // no theme picked by hand yet: follow the phone / computer setting, also when it changes (e.g. dark at night)
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: dark)");
+      var follow = function () {
+        var saved = null; try { saved = localStorage.getItem("hg-theme"); } catch (e) {}
+        if (saved !== "light" && saved !== "dark") setTheme(mq.matches ? "dark" : "light");
+      };
+      if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
+    }
     // images fade in softly once loaded (cards, galleries, frames)
     var markLoaded = function (img) { img.classList.add("is-loaded"); };
     document.addEventListener("load", function (e) { if (e.target.tagName === "IMG") markLoaded(e.target); }, true);
@@ -1259,6 +1315,12 @@
       if (on) hideT = setTimeout(function () { bar.classList.remove("is-on"); }, 3500);
     };
     window.addEventListener("offline", function () { show(false); });
+    document.addEventListener("hg:queued", function () {
+      clearTimeout(hideT);
+      bar.className = "net-notice is-on offline";
+      bar.innerHTML = icon("clock") + "<span>" + tr("ما في إنترنت هلأ. طلبك محفوظ، وبينبعت لحاله أول ما يرجع الاتصال. خلّي الصفحة مفتوحة.", "You're offline. Your form is saved and will send by itself when the connection is back. Keep this page open.") + "</span>";
+      $$("button[disabled]").forEach(function (b) { if ($(".spinner", b)) b.innerHTML = '<span class="spinner"></span>' + L("بانتظار رجوع النت…", "Waiting for connection…"); });
+    });
     window.addEventListener("online", function () { show(true); });
     if (navigator.onLine === false) show(false);
   }
