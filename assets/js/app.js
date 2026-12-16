@@ -290,7 +290,8 @@
     if (it.type === "VIDEO") {
       stage.innerHTML = '<div class="lb-video"><iframe src="' + esc(ytEmbed(it.src)) + '" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
     } else {
-      stage.innerHTML = '<div><img src="' + esc(it.src) + '" alt="">' + (it.caption ? '<p class="lb-caption">' + it.caption + "</p>" : "") + "</div>";
+      var alt = String(it.caption || "").replace(/<[^>]*>/g, "").trim() || tr("صورة", "Photo") + " " + (LB.index + 1) + " / " + LB.items.length;
+      stage.innerHTML = '<div><img src="' + esc(it.src) + '" alt="' + esc(alt) + '">' + (it.caption ? '<p class="lb-caption">' + it.caption + "</p>" : "") + "</div>";
     }
   }
 
@@ -423,8 +424,9 @@
     var isVid = x.type === "VIDEO";
     var src = isVid ? ytThumb(x.src) : x.src;
     var t = x.title && (x.title.ar || x.title.en) ? LT(x.title) : "";
-    return '<button type="button" class="g-item reveal" data-index="' + i + '" aria-label="' + (isVid ? "Play video" : "Open image") + '">' +
-      (src ? '<img src="' + esc(thumb(src)) + '" alt="" loading="lazy" decoding="async">' : "") +
+    var tt = (x.title ? (x.title[lang()] || x.title.ar || x.title.en || "") : "") || tr("من أعمال هاند چودنس في غزة", "Hand of Goodness work in Gaza");
+    return '<button type="button" class="g-item reveal" data-index="' + i + '" aria-label="' + esc((isVid ? tr("تشغيل فيديو", "Play video") : tr("فتح صورة", "Open image")) + (tt ? ": " + tt : "")) + '">' +
+      (src ? '<img src="' + esc(thumb(src)) + '" alt="' + esc(tt) + '" loading="lazy" decoding="async">' : "") +
       (isVid ? '<span class="play">' + icon("play", "i-fill") + '</span><span class="badge dark g-badge">' + icon("film") + L("فيديو", "Video") + "</span>" : "") +
       (t ? '<span class="g-cap">' + t + "</span>" : "") + "</button>";
   }
@@ -616,7 +618,11 @@
 
       $$(".thumbs", rootEl).forEach(function (set) {
         var srcs = $$("img", set).map(function (im) { return { type: "IMAGE", src: im.getAttribute("data-full") || im.getAttribute("src") }; });
-        $$("button", set).forEach(function (b) { b.addEventListener("click", function () { lbOpen(srcs, +b.getAttribute("data-k")); }); });
+        var bs = $$("button", set);
+        bs.forEach(function (b, k) {
+          b.setAttribute("aria-label", tr("فتح الصورة ", "Open photo ") + (k + 1) + tr(" من ", " of ") + bs.length);
+          b.addEventListener("click", function () { lbOpen(srcs, +b.getAttribute("data-k")); });
+        });
       });
       observe(rootEl);
     },
@@ -1017,10 +1023,91 @@
     initVolunteer();
     initNewsletter();
     observe(document);
+    initNetNotice();
+    ["donate-form", "volunteer-form"].forEach(keepDraft);
+    initPrefetch();
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });
   }
+  // A small bar when the connection drops ("you're offline: showing saved pages") and when it comes back
+  function initNetNotice() {
+    var bar = document.createElement("div");
+    bar.className = "net-notice"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite");
+    document.body.appendChild(bar);
+    var hideT;
+    var show = function (on) {
+      clearTimeout(hideT);
+      bar.className = "net-notice is-on " + (on ? "online" : "offline");
+      bar.innerHTML = icon(on ? "check" : "alert-circle") + "<span>" + (on
+        ? tr("رجع الاتصال بالإنترنت ✓", "You're back online ✓")
+        : tr("انقطع الاتصال بالإنترنت. بتقدر تتصفح الصفحات اللي زرتها قبل.", "You're offline. Pages you've already visited still open.")) + "</span>";
+      if (on) hideT = setTimeout(function () { bar.classList.remove("is-on"); }, 3500);
+    };
+    window.addEventListener("offline", function () { show(false); });
+    window.addEventListener("online", function () { show(true); });
+    if (navigator.onLine === false) show(false);
+  }
+
+  // Forms remember what was typed (this tab only) if the page reloads or the connection drops; cleared after sending
+  function keepDraft(id) {
+    var form = document.getElementById(id);
+    if (!form) return;
+    var key = "hg-draft-" + id;
+    var fields = function () { return $$("input, select, textarea", form).filter(function (f) { return f.id && f.type !== "file" && f.type !== "hidden" && f.type !== "password" && !f.closest(".hp"); }); };
+    var save = function () {
+      var d = {};
+      fields().forEach(function (f) { d[f.id] = (f.type === "checkbox" || f.type === "radio") ? f.checked : f.value; });
+      try { sessionStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
+    };
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) {}
+    if (saved) {
+      var restored = 0;
+      fields().forEach(function (f) {
+        if (!(f.id in saved)) return;
+        var v = saved[f.id], changed = false;
+        if (f.type === "checkbox" || f.type === "radio") { if (f.checked !== v) { f.checked = v; changed = true; } }
+        else if (v && f.value !== v && (!f.value || f.hasAttribute("data-guessed"))) { f.value = v; changed = f.value === v; }
+        if (changed) { restored++; f.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
+      if (restored) {
+        var note = document.createElement("div");
+        note.className = "alert info draft-note";
+        note.innerHTML = icon("check") + "<div>" + tr("رجّعنالك المعلومات اللي كنت كاتبها قبل.", "We restored what you typed earlier.") +
+          ' <button type="button" class="link-btn">' + tr("مسح", "Clear") + "</button></div>";
+        form.insertBefore(note, form.firstChild);
+        $(".link-btn", note).addEventListener("click", function () {
+          try { sessionStorage.removeItem(key); } catch (e) {}
+          form.reset(); note.remove();
+        });
+      }
+    }
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+    form.addEventListener("reset", function () {
+      setTimeout(function () { try { sessionStorage.removeItem(key); } catch (e) {} var n = $(".draft-note", form); if (n) n.remove(); }, 0);
+    });
+  }
+
+  // Pages open almost instantly: fetch a page in the background when the finger / mouse rests on its link
+  function initPrefetch() {
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+    var done = {};
+    var go = function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin) return;
+      var u = a.pathname;
+      if (done[u] || u === location.pathname || /\.[a-z0-9]{2,4}$/i.test(u)) return;
+      done[u] = 1;
+      var l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l);
+    };
+    document.addEventListener("mouseover", function (e) { clearTimeout(go.t); go.t = setTimeout(function () { go(e); }, 80); }, { passive: true });
+    document.addEventListener("touchstart", go, { passive: true });
+    document.addEventListener("focusin", go);
+  }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

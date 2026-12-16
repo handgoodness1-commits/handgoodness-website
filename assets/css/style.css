@@ -1016,3 +1016,30 @@ html:not([data-theme="dark"]) .detail-hero:not(:has(img)) .crumbs li { color: va
   body.print-pay .print-only { display: block; margin-top: 1rem; font-weight: 600; }
   body.print-pay .kv { border: 1px solid #999; background: #fff !important; }
 }
+
+/* ==========================================================================
+   UX pass 5: connection notice, form drafts, press feedback
+   ========================================================================== */
+.net-notice {
+  position: fixed; z-index: 90; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: .55rem;
+  padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); font-size: .95rem; font-weight: 600; text-align: center;
+  transform: translateY(110%); transition: transform .35s var(--ease); pointer-events: none;
+}
+.net-notice.is-on { transform: none; pointer-events: auto; }
+.net-notice.offline { background: #2a2a2a; color: #fff; }
+.net-notice.online { background: var(--brand); color: var(--ink); }
+.net-notice .i { flex: none; }
+
+.draft-note { margin-bottom: 1.2rem; }
+.link-btn { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Buttons and cards give a small "press" when tapped */
+:is(.btn, .quick-link, .chip, .share-btn, .method, .g-item, .thumbs button, .campaign-card .btn):active:not(:disabled) { transform: scale(.96); }
+:is(.btn, .quick-link, .chip, .share-btn, .method) { transition-property: background-color, border-color, color, box-shadow, transform; transition-duration: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .net-notice { transition: none; }
+  :is(.btn, .quick-link, .chip, .share-btn, .method, .g-item, .thumbs button):active { transform: none; }
+}
+body:has(.net-notice.is-on) .wa-float { bottom: 4.4rem; }
+body:has(.net-notice.is-on) .to-top { bottom: 8.7rem; }
+body:has(.net-notice.is-on) .sticky-donate { bottom: 3.2rem; }
