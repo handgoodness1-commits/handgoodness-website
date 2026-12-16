@@ -1043,3 +1043,10 @@ html:not([data-theme="dark"]) .detail-hero:not(:has(img)) .crumbs li { color: va
 body:has(.net-notice.is-on) .wa-float { bottom: 4.4rem; }
 body:has(.net-notice.is-on) .to-top { bottom: 8.7rem; }
 body:has(.net-notice.is-on) .sticky-donate { bottom: 3.2rem; }
+
+/* ==========================================================================
+   UX pass 6: 404 suggestions
+   ========================================================================== */
+.nf-suggest { margin: 1.4rem auto 0; display: grid; justify-items: center; gap: .6rem; }
+.nf-suggest .btn { white-space: normal; text-align: center; }
+.quick-links.nf-links { margin-top: 2.2rem; flex-wrap: wrap; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; }

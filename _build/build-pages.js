@@ -199,7 +199,7 @@ const footer = `<footer class="site-footer">
 
 /* ---------------- head: previews, security, cache-busting ---------------- */
 const crypto = require("crypto");
-const THEME_JS = "\n/* Apply saved language & theme before paint (prevents flashing) */\n(function(){var d=document.documentElement,t,l;try{t=localStorage.getItem(\"hg-theme\");l=localStorage.getItem(\"hg-lang\");}catch(e){}\nvar q=new URLSearchParams(location.search).get(\"lang\");if(q===\"ar\"||q===\"en\")l=q;\nif(t!==\"light\"&&t!==\"dark\")t=window.matchMedia&&matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\";\nl=l===\"en\"?\"en\":\"ar\";d.setAttribute(\"data-theme\",t);d.setAttribute(\"data-lang\",l);d.lang=l;d.dir=l===\"ar\"?\"rtl\":\"ltr\";\nvar n=d.getAttribute(\"data-title-\"+l);if(n)document.title=n;d.classList.remove(\"no-js\");})();\n";
+const THEME_JS = "\n/* Apply saved language & theme before paint (prevents flashing) */\n(function(){var d=document.documentElement,t,l;try{t=localStorage.getItem(\"hg-theme\");l=localStorage.getItem(\"hg-lang\");}catch(e){}\nvar q=new URLSearchParams(location.search).get(\"lang\");if(q===\"ar\"||q===\"en\")l=q;\nif(t!==\"light\"&&t!==\"dark\")t=window.matchMedia&&matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\";\nif(l!==\"ar\"&&l!==\"en\"&&!/bot|crawl|spider|slurp|lighthouse|facebookexternalhit|whatsapp|preview/i.test(navigator.userAgent)){var ls=navigator.languages||[navigator.language||\"\"];l=ls.some(function(x){return /^ar(-|_|$)/i.test(x)})?\"ar\":\"en\";}\nl=l===\"en\"?\"en\":\"ar\";d.setAttribute(\"data-theme\",t);d.setAttribute(\"data-lang\",l);d.lang=l;d.dir=l===\"ar\"?\"rtl\":\"ltr\";\nvar n=d.getAttribute(\"data-title-\"+l);if(n)document.title=n;d.classList.remove(\"no-js\");})();\n";
 const THEME_HASH = "sha256-" + crypto.createHash("sha256").update(THEME_JS, "utf8").digest("base64");
 // Content-Security-Policy: only this site's own scripts + the theme snippet above; forms go to Google Apps Script only.
 const CSP = [
@@ -1085,7 +1085,9 @@ layout({
   <div class="big">404</div>
   <h1 style="font-size:2rem">${L("الصفحة غير موجودة", "Page not found")}</h1>
   ${P("ربما تغيّر رابط هذه الصفحة. يمكنك العودة إلى الرئيسية أو تصفح حملاتنا.", "This page may have moved. You can return home or browse our campaigns.", "lead")}
+  <div class="nf-suggest" id="nf-suggest" hidden></div>
   <div class="btn-row center" style="margin-top:1.5rem"><a class="btn btn-primary btn-lg" href="index.html">${L("العودة للصفحة الرئيسية", "Return to Homepage")}</a><a class="btn btn-outline btn-lg" href="campaigns.html">${L("حملاتنا", "Our Campaigns")}</a></div>
+  <div class="quick-links nf-links">${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span>${L(ta, te)}</a>`).join("")}</div>
 </div></section>`,
 });
 

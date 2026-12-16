@@ -283,6 +283,10 @@
   }
   function lbRender() {
     var it = LB.items[LB.index], stage = $(".lb-stage", LB.el);
+    [1, -1].forEach(function (d) {
+      var nb = LB.items[(LB.index + d + LB.items.length) % LB.items.length];
+      if (nb && nb.type !== "VIDEO" && nb.src) { var pre = new Image(); pre.decoding = "async"; pre.src = nb.src; }
+    });
     var multi = LB.items.length > 1;
     $(".lb-prev", LB.el).style.display = multi ? "" : "none";
     $(".lb-next", LB.el).style.display = multi ? "" : "none";
@@ -1026,6 +1030,9 @@
     initNetNotice();
     ["donate-form", "volunteer-form"].forEach(keepDraft);
     initPrefetch();
+    initWaMessage();
+    initLiveValidation();
+    init404();
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });
@@ -1106,6 +1113,60 @@
     document.addEventListener("mouseover", function (e) { clearTimeout(go.t); go.t = setTimeout(function () { go(e); }, 80); }, { passive: true });
     document.addEventListener("touchstart", go, { passive: true });
     document.addEventListener("focusin", go);
+  }
+
+  // WhatsApp button opens with a ready message that fits the page (campaign name, donating, volunteering)
+  function initWaMessage() {
+    var b = $(".wa-float");
+    if (!b) return;
+    var set = function () {
+      var page = document.body.getAttribute("data-page"), msg = "";
+      if (page === "campaign") {
+        var name = document.title.split(" | ")[0].trim();
+        if (name) msg =tr("مرحبًا، عندي سؤال عن حملة: ", "Hello, I have a question about the campaign: ") + name;
+      } else if (page === "donate") msg = tr("مرحبًا، بدي أتبرع وعندي سؤال.", "Hello, I would like to donate and have a question.");
+      else if (page === "volunteer") msg = tr("مرحبًا، بدي أتطوع معكم.", "Hello, I would like to volunteer with you.");
+      else msg = tr("مرحبًا هاند چودنس، ", "Hello Hand of Goodness, ");
+      b.href = wa(msg);
+    };
+    set();
+    document.addEventListener("hg:lang", function () { setTimeout(set, 0); });
+  }
+
+  // Forms check each field as the visitor leaves it, and clear the message as soon as it is fixed
+  function initLiveValidation() {
+    $$("form[novalidate]").forEach(function (form) {
+      var check = function (el, soft) {
+        var f = el.closest(".field[data-field]");
+        if (!f || el.type === "file" || el.type === "checkbox" || el.closest(".hp")) return;
+        var name = f.getAttribute("data-field"), v = String(el.value || "").trim(), msg = "";
+        var req = !!$(".req", f);
+        if (req && !v) msg = el.tagName === "SELECT" && /country/.test(el.id) ? MSG.country() : MSG.required();
+        else if (v && el.type === "email" && !EMAIL_RE.test(v)) msg = MSG.email();
+        if (soft && msg && !f.classList.contains("has-error")) return; // while typing: only clear, never nag
+        fieldError(form, name, msg);
+      };
+      form.addEventListener("focusout", function (e) { if (e.target.matches("input,select,textarea")) check(e.target, false); });
+      form.addEventListener("input", function (e) { if (e.target.matches("input,select,textarea")) check(e.target, true); });
+      form.addEventListener("change", function (e) { if (e.target.matches("select")) check(e.target, true); });
+    });
+  }
+
+  // 404: suggest the closest campaign for a mistyped address, plus the main pages
+  function init404() {
+    var box = $("#nf-suggest");
+    if (!box || !DATA.campaigns) return;
+    var words = decodeURIComponent(location.pathname).toLowerCase().split(/[^a-z0-9\u0600-\u06ff]+/).filter(function (w) { return w.length > 2 && w !== "campaigns"; });
+    var best = null, bestScore = 0;
+    DATA.campaigns.forEach(function (c) {
+      var hay = ((c.title.en || "") + " " + (c.title.ar || "") + " " + (c.slug || "")).toLowerCase();
+      var score = words.filter(function (w) { return hay.indexOf(w) > -1; }).length;
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    if (!best) return;
+    var href = campaignUrl(best);
+    box.innerHTML = '<p class="muted">' + L("يمكن كنت بتدور على:", "Were you looking for:") + '</p><a class="btn btn-primary" href="' + esc(href) + '">' + LT(best.title) + icon("arrow-right", "flip") + "</a>";
+    box.hidden = false;
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
