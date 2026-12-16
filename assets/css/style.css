@@ -1178,4 +1178,13 @@ html[data-theme="dark"] .share-btn.xx:hover { background: #fff; border-color: #f
 @media print { .install-app, .form-progress { display: none !important; } }
 /* amounts never split across lines ($6 / 00) */
 .raised-pill strong, .funding strong, .summary strong { white-space: nowrap; unicode-bidi: isolate; }
-.kv .v .grp { white-space: nowrap; word-break: keep-all; }
+.kv .v.iban { white-space: nowrap; word-break: normal; overflow-wrap: normal; font-size: clamp(10px, calc((100vw - 140px) / 18.5), 1.05rem); letter-spacing: 0; overflow-x: auto; scrollbar-width: none; }
+/* IBAN row: label + copy button on top, the number on its own full-width line below */
+.kv.kv-iban { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; row-gap: .25rem; }
+.kv.kv-iban > div:first-child { display: contents; }
+.kv.kv-iban .k { grid-column: 1; grid-row: 1; align-self: center; }
+.kv.kv-iban .copy-btn { grid-column: 2; grid-row: 1; }
+.kv.kv-iban .v { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 420px) { .pay-details { padding: .9rem; } .kv { padding: .7rem .75rem; } }
+.kv .v.iban::-webkit-scrollbar { display: none; }
+.kv > div:first-child { min-width: 0; flex: 1 1 auto; }

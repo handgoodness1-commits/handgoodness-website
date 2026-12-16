@@ -1064,9 +1064,9 @@
       if (m.fields) {
         html += '<p class="muted">' + L("انسخ التفاصيل أدناه لإكمال الدفع", "Copy the details below to complete your payment") + "</p>";
         m.fields.forEach(function (f) {
-          // IBAN in groups of four that never split across lines (copy stays exact)
-          var shown = f[0][1] === "IBAN" ? String(f[1]).replace(/\s+/g, "").match(/.{1,4}/g).map(function (g) { return '<span class="grp">' + esc(g) + "</span>"; }).join(" ") : esc(f[1]);
-          html += '<div class="kv"><div><div class="k">' + L(f[0][0], f[0][1]) + '</div><div class="v"><bdi dir="ltr">' + shown + "</bdi></div></div>" +
+          // the IBAN stays one unbroken line, exactly as the bank writes it
+          var isIban = f[0][1] === "IBAN";
+          html += '<div class="kv' + (isIban ? " kv-iban" : "") + '"><div><div class="k">' + L(f[0][0], f[0][1]) + '</div><div class="v' + (isIban ? " iban" : "") + '"><bdi dir="ltr">' + esc(f[1]) + "</bdi></div></div>" +
             '<button type="button" class="copy-btn" data-copy="' + esc(f[1]) + '" data-ar-aria-label="نسخ" data-en-aria-label="Copy" aria-label="Copy">' + icon("copy") + "</button></div>";
         });
       }
