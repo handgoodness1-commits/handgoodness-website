@@ -1061,6 +1061,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
       <h2>${L("المساءلة والشفافية (الملاحظات والشكاوى)", "Feedback &amp; Complaints")}</h2>
       ${ALT("المساءلة والشفافية (الملاحظات والشكاوى)", "Feedback &amp; Complaints")}
       ${P("التزاماً منا بمبدأ النزاهة، خصصنا قناةً سرّية لتلقي الملاحظات والشكاوى عبر البريد الإلكتروني أو الواتساب. نضمن لكم التعامل مع رسائلكم بمنتهى الجدية والخصوصية لضمان تحسين جودة خدماتنا وتعزيز تواصلنا المسؤول.", "A confidential feedback and complaints channel is available via email or WhatsApp to ensure accountability and responsible communication.")}
+      <p class="gaza-time" id="gaza-time" aria-live="off"></p>
       <div class="alert info">${I("clock")}<div>${L("زمن الاستجابة: يلتزم فريقنا بالرد على جميع المراسلات خلال 3 إلى 5 أيام عمل.", "Response time: We aim to reply within 3–5 business days.")}</div></div>
     </div>
   </div>

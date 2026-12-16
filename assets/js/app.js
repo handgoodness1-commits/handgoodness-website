@@ -130,7 +130,30 @@
       });
     });
     $$(".lang-toggle").forEach(function (b) {
-      b.addEventListener("click", function () { setLang(lang() === "ar" ? "en" : "ar"); });
+      b.addEventListener("click", function () {
+        var next = lang() === "ar" ? "en" : "ar";
+        // remember what is at the top of the screen, so the switch doesn't jump you elsewhere
+        var hh = ($(".site-header") || {}).offsetHeight || 0, anchor = null, before = 0;
+        if (window.scrollY > 200) {
+          anchor = document.elementFromPoint(innerWidth / 2, hh + 24);
+          while (anchor && anchor !== document.body && anchor.getBoundingClientRect().height > innerHeight) anchor = anchor.firstElementChild;
+          if (anchor) before = anchor.getBoundingClientRect().top;
+        }
+        var swap = function () {
+          setLang(next);
+          if (anchor && anchor.isConnected) window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+        };
+        var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!document.startViewTransition || still || document.visibilityState !== "visible") return swap();
+        root.classList.add("lang-vt");
+        var done = false, end = function () { root.classList.remove("lang-vt"); };
+        var t = document.startViewTransition(function () { done = true; swap(); });
+        t.finished.then(end, end);
+        if (t.ready) t.ready.catch(function () {});
+        if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
+        setTimeout(function () { if (!done) { swap(); if (t.skipTransition) t.skipTransition(); } }, 400);
+        setTimeout(end, 1000);
+      });
     });
 
     // Header: shadow once scrolled, hides while reading down and returns on the way up,
@@ -888,6 +911,18 @@
   }
   function clearErrors(form) { $$(".field.has-error", form).forEach(function (f) { f.classList.remove("has-error"); }); }
   function focusFirstError(form) {
+    var bad = $$(".field.has-error", form);
+    bad.forEach(function (f) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); setTimeout(function () { f.classList.remove("shake"); }, 600); });
+    var note = $(".err-count", form);
+    if (!note) { note = document.createElement("p"); note.className = "err-count"; note.setAttribute("role", "alert"); var sb = $("button[type=submit]", form); if (sb) sb.parentNode.insertBefore(note, sb); }
+    var n = bad.length;
+    note.textContent = n ? (n === 1 ? tr("في حقل واحد ناقص، علّمناه بالأحمر.", "One field needs attention, marked in red.")
+      : n === 2 ? tr("في حقلين ناقصين، علّمناهم بالأحمر.", "Two fields need attention, marked in red.")
+      : tr("في " + n + " حقول ناقصة، علّمناها بالأحمر.", n + " fields need attention, marked in red.")) : "";
+    if (!form.dataset.errWatch) {
+      form.dataset.errWatch = "1";
+      form.addEventListener("input", function () { if (!$(".field.has-error", form)) note.textContent = ""; });
+    }
     var f = $(".field.has-error", form);
     if (f) { f.scrollIntoView({ behavior: "smooth", block: "center" }); var i = $("input,select,textarea", f); if (i) i.focus({ preventScroll: true }); }
   }
@@ -1049,12 +1084,16 @@
           $$(".method", grid).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
           b.setAttribute("aria-pressed", "true");
           donate.method = b.getAttribute("data-id");
+          try { sessionStorage.setItem("hg-donate-method", donate.method); } catch (e) {}
           donate.details();
           donate.summary();
           var d = $("#d-details");
-          setTimeout(function () { d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+          if (!donate.restoring) setTimeout(function () { d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
         });
       });
+      var keep = donate.method; if (!keep) { try { keep = sessionStorage.getItem("hg-donate-method"); } catch (e) {} }
+      var again = keep && $('.method[data-id="' + keep + '"]', grid);
+      if (again) { donate.restoring = true; again.click(); donate.restoring = false; }
     },
     details: function () {
       var m = METHODS.filter(function (x) { return x.id === donate.method; })[0], box = $("#d-details");
@@ -1330,6 +1369,24 @@
     setTimeout(update, 50);
   }
 
+  function initGazaClock() {
+    var el = $("#gaza-time");
+    if (!el || !window.Intl) return;
+    var draw = function () {
+      try {
+        var now = new Date();
+        var t = now.toLocaleTimeString(lang() === "ar" ? "ar-PS-u-nu-latn" : "en-GB", { timeZone: "Asia/Gaza", hour: "numeric", minute: "2-digit", hour12: lang() === "ar" });
+        var h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Gaza", hour: "numeric", hourCycle: "h23" }).format(now);
+        var awake = h >= 8 && h < 23;
+        el.innerHTML = icon("clock") + "<span>" + tr("الساعة الآن بغزة: ", "Time in Gaza now: ") + "<strong>" + esc(t) + "</strong> · " +
+          (awake ? tr("فريقنا عادةً متواجد", "our team is usually around") : tr("وقت متأخر هناك، رح نرد عليك الصبح", "it's late there, we'll reply in the morning")) + "</span>";
+        el.classList.toggle("is-night", !awake);
+      } catch (e) {}
+    };
+    draw(); setInterval(draw, 30000);
+    document.addEventListener("hg:lang", draw);
+  }
+
   function renderPage() {
     var p = document.body.getAttribute("data-page");
     if (pages[p]) pages[p]();
@@ -1373,6 +1430,7 @@
     initScrollMemory();
     initVideoPause();
     initInstall();
+    initGazaClock();
     initFormProgress();
     initDonateSteps();
     document.addEventListener("hg:lang", function () {

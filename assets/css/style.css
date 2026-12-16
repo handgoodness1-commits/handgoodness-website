@@ -1188,3 +1188,36 @@ html[data-theme="dark"] .share-btn.xx:hover { background: #fff; border-color: #f
 @media (max-width: 420px) { .pay-details { padding: .9rem; } .kv { padding: .7rem .75rem; } }
 .kv .v.iban::-webkit-scrollbar { display: none; }
 .kv > div:first-child { min-width: 0; flex: 1 1 auto; }
+
+/* ==================================================================
+   UX pass 12: easier taps, soft language switch, error help, Gaza clock
+   ================================================================== */
+/* finger-sized targets on phones (44px is the comfortable minimum) */
+.footer-links a, .footer-contact a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-links { gap: 0; }
+.footer-contact { gap: .1rem; }
+.announce-close { min-width: 44px; min-height: 44px; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+.recent-clear { width: 40px; height: 40px; }
+.link-arrow { min-height: 44px; display: inline-flex; align-items: center; }
+.newsletter-form .input, .newsletter-form input[type=email] { min-height: 48px; }
+.checkbox input[type=checkbox] { width: 22px; height: 22px; }
+
+/* language switch: quick cross-fade instead of a jump */
+html.lang-vt::view-transition-old(root) { animation: vtOut .18s ease both; }
+html.lang-vt::view-transition-new(root) { animation: langIn .28s ease both; }
+html.lang-vt .site-header { view-transition-name: none; }
+@keyframes langIn { from { opacity: 0; } }
+
+/* form errors: a short shake + how many are missing */
+@keyframes fieldShake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.field.shake { animation: fieldShake .45s ease; }
+.err-count { margin: 1rem 0 0; color: var(--danger); font-weight: 600; font-size: .95rem; }
+.err-count:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .field.shake { animation: none; } }
+
+/* contact: time in Gaza */
+.gaza-time { display: flex; align-items: center; gap: .55rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--line); font-size: .95rem; }
+.gaza-time .i { flex: none; color: var(--success); }
+.gaza-time.is-night .i { color: var(--muted); }
+.gaza-time:empty { display: none; }
