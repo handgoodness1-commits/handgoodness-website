@@ -7,6 +7,16 @@ const OUT = process.argv[2];
 const L = (ar, en) => `<span data-l="ar">${ar}</span><span data-l="en">${en}</span>`;
 const P = (ar, en, cls = "") => `<p data-l="ar"${cls ? ` class="${cls}"` : ""}>${ar}</p><p data-l="en"${cls ? ` class="${cls}"` : ""}>${en}</p>`;
 const ALT = (ar, en) => `<span class="alt-title"><span data-l="ar" lang="en">${en}</span><span data-l="en" lang="ar">${ar}</span></span>`;
+// official accounts (confirmed by the team 2026-12-16): change them here only
+const SOCIAL = [
+  ["facebook", "Facebook", "https://facebook.com/handofgoodness"],
+  ["instagram", "Instagram", "https://www.instagram.com/handgoodness1"],
+  ["x-logo", "X", "https://x.com/handgoodness1"],
+  ["tiktok", "TikTok", "https://www.tiktok.com/@handgoodness1"],
+  ["youtube", "YouTube", "https://www.youtube.com/@handgoodness1"],
+  ["linkedin", "LinkedIn", "https://www.linkedin.com/company/handgoodness1"],
+];
+const socialLinks = () => SOCIAL.map(([ic, name, url]) => `<a href="${url}" target="_blank" rel="noopener me" aria-label="${name}">${I(ic)}</a>`).join("\n          ");
 const I = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const attr = (name, ar, en) => `${name}="${ar}" data-ar-${name}="${ar}" data-en-${name}="${en}"`;
 
@@ -95,6 +105,9 @@ const ICONS = {
   "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
+  youtube: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+  tiktok: '<path d="M9 12a4 4 0 1 0 4 4V3a5 5 0 0 0 5 5"/>',
   "x-logo": '<path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78Zm-1.08 16.2h1.7L7.4 4.73H5.57Z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
 };
@@ -163,8 +176,7 @@ const footer = `<footer class="site-footer">
           <p>${L("نطاق العمل: غزة، فلسطين.", "Operating in Gaza, Palestine")}</p>
         </div>
         <div class="social" style="justify-content:flex-start;margin-top:1.4rem">
-          <a href="https://facebook.com/handofgoodness" target="_blank" rel="noopener" aria-label="Facebook">${I("facebook")}</a>
-          <a href="https://instagram.com/handofgoodness" target="_blank" rel="noopener" aria-label="Instagram">${I("instagram")}</a>
+          ${socialLinks()}
           <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("message-circle")}</a>
           <a href="mailto:handgoodness1@gmail.com" aria-label="Email">${I("mail")}</a>
         </div>
@@ -1070,8 +1082,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
   <div class="container reveal">
     <h2>${L("تابعونا", "Follow Us")}</h2>
     <div class="social" style="margin:1.2rem 0">
-      <a href="https://facebook.com/handofgoodness" target="_blank" rel="noopener" aria-label="Facebook">${I("facebook")}</a>
-      <a href="https://instagram.com/handofgoodness" target="_blank" rel="noopener" aria-label="Instagram">${I("instagram")}</a>
+      ${socialLinks()}
       <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("message-circle")}</a>
     </div>
     ${P("تواصل معنا عبر قنواتنا الاجتماعية أو الواتساب.", "Reach out on social media or WhatsApp.", "muted")}

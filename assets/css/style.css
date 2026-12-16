@@ -1221,3 +1221,38 @@ html.lang-vt .site-header { view-transition-name: none; }
 .gaza-time .i { flex: none; color: var(--success); }
 .gaza-time.is-night .i { color: var(--muted); }
 .gaza-time:empty { display: none; }
+
+/* ==================================================================
+   UX pass 13: whole-card taps, filling bars, helpful empty search,
+   tidier text, external-link hints
+   ================================================================== */
+/* 1. tap anywhere on a campaign card to open it (buttons still work on their own) */
+.campaign-card { position: relative; }
+.campaign-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.campaign-card .actions, .campaign-card .actions a, .campaign-card .actions button { position: relative; z-index: 2; }
+.campaign-card h3 a:focus-visible { outline: none; }
+.campaign-card:has(h3 a:focus-visible) { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* 2. progress bars fill up when they come into view */
+.progress > span { transition: width 1.3s cubic-bezier(.2, .7, .2, 1) .15s; }
+.reveal:not(.is-in) .progress > span { width: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .progress > span { transition: none; } }
+
+/* 3. empty search suggestions */
+#camp-none { display: grid; gap: .7rem; justify-items: center; text-align: center; }
+#camp-none[hidden] { display: none; }
+#camp-none .none-try { color: var(--muted); font-size: .95rem; font-weight: 500; }
+#camp-none .none-picks { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+#camp-none .chip { font-size: .92rem; }
+
+/* 4. tidier text: no lonely last word on its own line */
+p, li, .desc, figcaption { text-wrap: pretty; }
+
+/* 5. external links */
+.ext { display: inline-block; margin-inline-start: .25em; font-size: .8em; opacity: .65; transform: translateY(-.1em); }
+html[dir="rtl"] .ext { transform: translateY(-.1em) scaleX(-1); }
+
+/* 2. how many photos a campaign has, on its card */
+.campaign-card .thumb { position: relative; }
+.photo-count { position: absolute; inset-block-end: .7rem; inset-inline-end: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border-radius: 999px; background: rgba(18, 18, 18, .72); color: #fff; font-size: .82rem; font-weight: 600; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.photo-count .i { width: 15px; height: 15px; color: var(--brand); }

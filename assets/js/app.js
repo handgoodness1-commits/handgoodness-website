@@ -545,7 +545,8 @@
     return '<article class="card hover campaign-card reveal">' +
       '<div class="thumb">' + (c.cover ? '<img src="' + esc(thumb(c.cover)) + '" alt="" loading="lazy" decoding="async">' : "") +
       '<div class="badges"><span class="badge dark">' + icon("heart") + L("حملة إنسانية", "Humanitarian project") + "</span>" +
-      (urgent ? '<span class="badge urgent">' + L("عاجل", "Urgent") + "</span>" : "") + "</div></div>" +
+      (urgent ? '<span class="badge urgent">' + L("عاجل", "Urgent") + "</span>" : "") + "</div>" +
+      (c.gallery && c.gallery.length > 1 ? '<span class="photo-count">' + icon("image") + (c.gallery.length === 2 ? L("صورتين", "2 photos") : L(c.gallery.length + " صور", c.gallery.length + " photos")) + "</span>" : "") + "</div>" +
       '<div class="body"><h3><a href="' + campaignUrl(c) + '">' + LT(c.title) + "</a></h3>" +
       '<p class="desc">' + LT(c.desc) + "</p>" +
       (meta ? '<div class="meta">' + meta + "</div>" : "") + funding(c, true) +
@@ -659,7 +660,15 @@
             var ok = words.every(function (w) { return hay[i].indexOf(w) > -1; });
             card.hidden = !ok; if (ok) shown++;
           });
-          $("#camp-none").hidden = shown > 0;
+          var none = $("#camp-none");
+          none.hidden = shown > 0;
+          if (!shown && !none.dataset.ready) {
+            none.dataset.ready = "1";
+            var picks = DATA.campaigns.slice(0, 4).map(function (c) { return '<a class="chip" href="' + campaignUrl(c) + '">' + LT(c.title) + "</a>"; }).join("");
+            none.insertAdjacentHTML("beforeend", '<span class="none-try">' + L("ممكن تكون بتدور على:", "Maybe you're looking for:") + "</span>" +
+              '<span class="none-picks">' + picks + '<button type="button" class="chip none-clear">' + icon("x") + L("اعرض كل الحملات", "Show all campaigns") + "</button></span>");
+            $(".none-clear", none).addEventListener("click", function () { clearQ(); q.focus(); });
+          }
           $("#camp-count").textContent = words.length ? shown + " " + tr("من", "of") + " " + DATA.campaigns.length : "";
         };
         // the search lives in the link (?q=water), so it can be shared and survives "back"
@@ -1387,6 +1396,14 @@
     document.addEventListener("hg:lang", draw);
   }
 
+  function markExternal(scope) {
+    $$('a[target="_blank"]', scope || document).forEach(function (a) {
+      if (a.dataset.ext || a.classList.contains("btn") || a.classList.contains("card") || a.closest(".share-row, .share-btns, .footer-social, .social, .wa-float, .lb") || !a.textContent.trim() || a.querySelector("img")) return;
+      a.dataset.ext = "1";
+      a.insertAdjacentHTML("beforeend", '<span class="ext" aria-hidden="true">↗</span><span class="sr-only">' + L(" (يفتح بنافذة جديدة)", " (opens in a new tab)") + "</span>");
+    });
+  }
+
   function renderPage() {
     var p = document.body.getAttribute("data-page");
     if (pages[p]) pages[p]();
@@ -1431,6 +1448,8 @@
     initVideoPause();
     initInstall();
     initGazaClock();
+    markExternal();
+    document.addEventListener("hg:lang", function () { markExternal(); });
     initFormProgress();
     initDonateSteps();
     document.addEventListener("hg:lang", function () {
