@@ -571,7 +571,6 @@ html[data-theme="dark"] .alert.info { background: rgb(244 228 0 / .1); color: va
 
 /* ---------- Donate ---------- */
 .donate-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2rem; align-items: start; }
-@media (min-width: 1001px) { .reviews-layout { grid-template-columns: minmax(0, 1fr) 420px; } }
 @media (max-width: 1000px) { .donate-layout { grid-template-columns: minmax(0, 1fr); } }
 .donate-step { margin-bottom: 1.5rem; }
 .step-head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }

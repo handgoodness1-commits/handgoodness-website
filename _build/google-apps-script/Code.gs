@@ -4,10 +4,10 @@
  * Replaces the old dashboard + API. The website sends its forms here:
  *   • donations          → sheet "التبرعات"        + email with the receipt attached
  *   • volunteer requests → sheet "طلبات التطوع"    + email
- *   • reviews            → sheet "الآراء"          + email (published only when ticked)
  *   • newsletter         → sheet "النشرة البريدية"
- * Receipts are saved privately in Google Drive. Nothing is public except the
- * reviews you tick as "منشور" (published).
+ * Receipts are saved privately in Google Drive. Nothing is public.
+ * (Visitor reviews were removed: the website shows only the reviews written into assets/js/data.js.
+ *  Old rows in the sheet "الآراء" are kept but no longer read or written.)
  *
  * Setup: see README.md in this folder.
  */
@@ -28,11 +28,6 @@ var SHEETS = {
     name: "طلبات التطوع",
     headers: ["التاريخ", "الاسم الكامل", "البريد الإلكتروني", "الهاتف / واتساب", "البلد", "العنوان", "نبذة", "لماذا يريد الانضمام", "كيف يمكنه المساعدة", "الحالة", "ملاحظات"],
     status: { col: 10, values: ["جديد", "تم التواصل", "مقبول", "غير مناسب"] }
-  },
-  review: {
-    name: "الآراء",
-    headers: ["التاريخ", "الاسم", "البلد", "رمز البلد", "البريد (خاص)", "الرأي", "الصورة", "منشور ✓"],
-    publishCol: 8
   },
   newsletter: {
     name: "النشرة البريدية",
@@ -55,7 +50,6 @@ function doPost(e) {
     try {
       if (type === "donation") handleDonation_(data);
       else if (type === "volunteer") handleVolunteer_(data);
-      else if (type === "review") handleReview_(data);
       else if (type === "newsletter") handleNewsletter_(data);
     } finally {
       lock.releaseLock();
@@ -67,20 +61,9 @@ function doPost(e) {
   }
 }
 
-/** Website → published reviews (GET ?action=reviews). Returns public fields only. */
-function doGet(e) {
-  var action = e && e.parameter && e.parameter.action;
-  if (action !== "reviews") return json_({ ok: true, service: "Hand of Goodness forms" });
-  var cfg = SHEETS.review, sh = sheet_("review");
-  var rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, cfg.headers.length).getValues() : [];
-  var out = [];
-  for (var i = rows.length - 1; i >= 0; i--) {          // newest first
-    var r = rows[i];
-    if (r[cfg.publishCol - 1] !== true) continue;
-    out.push({ name: r[1], country: r[2], countryCode: r[3], content: r[5], image: publicImage_(r[6]) });
-    if (out.length >= 50) break;
-  }
-  return json_({ ok: true, reviews: out });
+/** Health check only (the public reviews feed was removed). */
+function doGet() {
+  return json_({ ok: true, service: "Hand of Goodness forms" });
 }
 
 /** Run once from the editor: creates the sheets, the Drive folder and asks for permissions. */
@@ -115,17 +98,6 @@ function handleVolunteer_(d) {
   mail_("طلب تطوع جديد — " + d.full_name, [
     ["الاسم", d.full_name], ["البريد", d.email], ["الهاتف", d.phone], ["البلد", d.country], ["العنوان", d.address],
     ["نبذة", d.about], ["لماذا يريد الانضمام", d.why_join], ["كيف يمكنه المساعدة", d.how_help]
-  ], d.email, []);
-}
-
-function handleReview_(d) {
-  req_(d.full_name, "full_name"); req_(d.content, "content");
-  // review photos may appear on the website once published, so they are viewable by link
-  var photo = d.image ? saveFile_(d.image, MAX_PHOTO_MB, ["image/png", "image/jpeg", "image/webp"], "review", true) : null;
-  append_("review", [new Date(), d.full_name, d.country, d.country_code, d.email, d.content, photo ? photo.url : "", false]);
-  mail_("رأي جديد بانتظار الموافقة — " + d.full_name, [
-    ["الاسم", d.full_name], ["البلد", d.country], ["البريد", d.email], ["الرأي", d.content],
-    ["للنشر على الموقع", 'افتح ورقة "الآراء" وضع علامة ✓ في عمود "منشور ✓"']
   ], d.email, []);
 }
 
@@ -189,11 +161,6 @@ function saveFile_(f, maxMb, allowed, prefix, viewableByLink) {
   var file = folder_().createFile(blob);
   if (viewableByLink) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { url: file.getUrl(), id: file.getId(), blob: blob };
-}
-
-function publicImage_(url) {
-  var m = String(url || "").match(/\/d\/([\w-]+)/);
-  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w300" : null;
 }
 
 function mail_(subject, rows, replyTo, attachments) {

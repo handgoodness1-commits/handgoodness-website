@@ -282,18 +282,6 @@
     });
   }
   function honeypot(form) { var h = form && form.querySelector('input[name="website"]'); return h ? h.value : ""; }
-  // Reviews ticked as published in the sheet replace the snapshot in data.js
-  function loadReviews() {
-    if (!CONFIG.formsEndpoint || !window.fetch) return Promise.resolve(false);
-    return fetch(CONFIG.formsEndpoint + "?action=reviews")
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (!res || !res.ok || !Array.isArray(res.reviews) || !res.reviews.length) return false;
-        DATA.reviews = res.reviews.concat(DATA.reviews || []);
-        return true;
-      })
-      .catch(function () { return false; });
-  }
 
   /* ------------------------------------------------------------------
      Components
@@ -441,7 +429,7 @@
       var hp = $("#home-partners");
       if (hp) { hp.innerHTML = DATA.partners.map(partnerCard).join(""); observe(hp); }
       var hr = $("#home-reviews");
-      if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("لا توجد آراء بعد — كن أول من يشارك تجربته.", "No reviews yet — be the first to share your experience.") + "</p>"; observe(hr); }
+      if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريبًا.", "Reviews coming soon.") + "</p>"; observe(hr); }
       var hg = $("#home-gallery");
       if (hg) {
         var draw = function () { renderGallery(hg, DATA.gallery, state.homeGalleryFilter, 8); };
@@ -546,7 +534,7 @@
     reviews: function () {
       var el = $("#reviews-list");
       if (!el) return;
-      el.innerHTML = DATA.reviews.length ? DATA.reviews.map(reviewCard).join("") : '<p class="empty">' + L("لا توجد آراء بعد — كن أول من يشارك تجربته.", "No reviews yet — be the first to share your experience.") + "</p>";
+      el.innerHTML = DATA.reviews.length ? DATA.reviews.map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريبًا.", "Reviews coming soon.") + "</p>";
       observe(el);
     },
 
@@ -661,42 +649,6 @@
     ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-drag"); }); });
     ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("is-drag"); }); });
     zone.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
-  }
-
-  /* Reviews */
-  function initReviewForm() {
-    var form = $("#review-form");
-    if (!form) return;
-    fillCountries($("#r-country"));
-    document.addEventListener("hg:lang", function () { fillCountries($("#r-country")); });
-    var zone = $("#r-photo-zone");
-    initDropzone(zone, $("#r-photo"), { maxMB: 3 });
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      clearErrors(form);
-      var v = function (id) { return ($("#" + id).value || "").trim(); };
-      var ok = true;
-      if (!v("r-name")) { fieldError(form, "name", MSG.required()); ok = false; }
-      if (v("r-email") && !EMAIL_RE.test(v("r-email"))) { fieldError(form, "email", MSG.email()); ok = false; }
-      if (v("r-content").length < 10) { fieldError(form, "content", MSG.min(10)); ok = false; }
-      if (!ok) { focusFirstError(form); return; }
-      var code = v("r-country");
-      var btn = $("button[type=submit]", form), box = $("#review-alert");
-      busy(btn, true);
-      fileToPayload(zone && zone._file).then(function (photo) {
-        return sendForm("review", {
-          full_name: v("r-name"), email: v("r-email") || "",
-          country_code: code || "", country: code ? countryName(code, "en") : "",
-          content: v("r-content"), image: photo, website: honeypot(form)
-        });
-      }).then(function () {
-        form.hidden = true; $("#review-success").hidden = false;
-      }).catch(function () {
-        showAlert(box, fallbackHtml("رأي — Review\n" + v("r-name") + "\n\n" + v("r-content")));
-      }).then(function () { busy(btn, false); });
-    });
-    var again = $("#review-again");
-    if (again) again.addEventListener("click", function () { form.reset(); if (zone) { zone.classList.remove("has-file"); zone._file = null; } form.hidden = false; $("#review-success").hidden = true; });
   }
 
   /* Newsletter */
@@ -904,13 +856,11 @@
     donate.init();
     renderPage();
     initVolunteer();
-    initReviewForm();
     initNewsletter();
     observe(document);
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });
-    loadReviews().then(function (changed) { if (changed) renderPage(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

@@ -335,7 +335,7 @@ const QUICK = [
   ["gallery.html", "image", "معرض الأعمال", "Gallery", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
   ["donate.html", "heart", "تبرع", "Donate", "طرق التبرع المتاحة", "Ways to give"],
   ["volunteer.html", "hand-heart", "كن متطوعًا معنا", "Volunteer", "قدّم طلب التطوع", "Apply to volunteer"],
-  ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "اقرأ وشارك تجربتك", "Read & share experiences"],
+  ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "ماذا يقول الناس عنّا", "What people say about us"],
   ["contact.html", "mail", "تواصل معنا", "Contact Us", "البريد وواتساب", "Email & WhatsApp"],
 ];
 
@@ -512,7 +512,6 @@ ${stats}
     ${secHead({ eyebrow: ["آراء", "Testimonials"], title: ["ماذا يقول الناس عنّا", "What people say about us"], lead: ["أصوات من الداعمين والمتطوعين والمستفيدين من حول العالم.", "Voices from supporters, volunteers and beneficiaries around the world."] })}
     <div class="grid grid-3" id="home-reviews"></div>
     <div class="btn-row center" style="margin-top:2rem">
-      <a class="btn btn-primary btn-lg" href="reviews.html#share">${L("اكتب رأيك", "Leave a review")}${I("arrow-right", "flip")}</a>
       <a class="link-arrow" href="reviews.html">${L("اقرأ جميع الآراء", "Read all reviews")}</a>
     </div>
   </div>
@@ -991,42 +990,14 @@ ${pageHero({ eyebrow: ["طلب التطوع", "Volunteer application"], title: [
 layout({
   file: "reviews.html", page: "reviews", active: "",
   titleAr: "جميع الآراء | هاند چودنس", titleEn: "All Reviews | Hand of Goodness",
-  descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها. شارك تجربتك معنا.",
-  descEn: "Real stories from people who have walked with Hand of Goodness. Share your experience.",
+  descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
+  descEn: "Real stories from people who have walked with Hand of Goodness.",
   body: `
 ${pageHero({ eyebrow: ["آراء", "Testimonials"], title: ["جميع الآراء", "All reviews"], back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
-  lead: ["قصص حقيقية من أشخاص رافقونا في طريقنا. هل ترغب في مشاركة قصّتك؟ استخدم النموذج في هذه الصفحة.", "Real stories from people who have walked with us. Want to share yours? Use the form on this page."] })}
+  lead: ["قصص حقيقية من أشخاص رافقونا في طريقنا.", "Real stories from people who have walked with us."] })}
 <section class="section-tight">
   <div class="container">
-    <div class="donate-layout reviews-layout">
-      <div class="grid grid-2" id="reviews-list" style="align-content:start"></div>
-      <aside class="summary" id="share">
-        <div class="card success-box" id="review-success" hidden>
-          <div class="ok">${I("check")}</div>
-          <h3>${L("شكرًا على رأيك!", "Thank you for your feedback!")}</h3>
-          ${P("لقد استلمنا رأيك. شكرًا لتخصيصك الوقت لمشاركة تجربتك.", "Your review has been received. Thank you for taking the time to share your experience.")}
-          <button class="btn btn-primary" type="button" id="review-again">${L("أرسل رأيًا آخر", "Submit another review")}</button>
-        </div>
-        <form class="form-card" id="review-form" novalidate>
-          <h2 style="font-size:1.35rem;margin-bottom:.2rem">${L("شارك تجربتك معنا", "Share your experience")}</h2>
-          ${P("حدّثنا عن تجربتك مع هاند چودنس. كلماتك تُلهم الآخرين للانضمام إلى مهمتنا.", "Tell us about your experience with Hand of Goodness. Your words inspire others to join our mission.", "muted")}
-          <div id="review-alert"></div>
-          <div class="form-grid" style="grid-template-columns:1fr">
-            ${fld("name", L("الاسم الكامل", "Full name"), `<input class="input" id="r-name" autocomplete="name" dir="auto">`, { id: "r-name", req: true })}
-            ${fld("country", L("البلد", "Country"), `<select class="select" id="r-country" autocomplete="country"></select>`, { id: "r-country" })}
-            ${fld("email", L("البريد الإلكتروني (اختياري، يبقى سرّيًا)", "Email (optional, kept private)"), `<input class="input" id="r-email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com">`, { id: "r-email" })}
-            ${fld("content", L("رأيك", "Your review"), `<textarea class="textarea" id="r-content" rows="5" dir="auto"></textarea>`, { id: "r-content", req: true, hint: L("شارك بضع كلمات عن تجربتك معنا.", "Share a few words about your experience with us.") })}
-            <div class="field">
-              <span class="label">${L("صورتك (اختياري)", "Your photo (optional)")}</span>
-              <label class="dropzone" id="r-photo-zone" for="r-photo">${I("upload")}<strong class="dz-label">${L("انقر لرفع صورة", "Click to upload a photo")}</strong><span class="hint">${L("JPG أو PNG أو WEBP — حتى 3 ميغابايت.", "JPG, PNG or WEBP — up to 3 MB.")}</span>
-                <input class="sr-only" type="file" id="r-photo" accept="image/png,image/jpeg,image/webp"></label>
-            </div>
-          </div>
-          <p class="form-note" style="margin:1rem 0">${L("قد يظهر اسمك وبلدك وصورتك ورأيك علنًا على موقعنا. يبقى بريدك الإلكتروني سرّيًا.", "Your name, country, photo and review may appear publicly on our website. Your email stays private.")}</p>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">${L("أرسل رأيي", "Submit my review")}</button>
-        </form>
-      </aside>
-    </div>
+    <div class="grid grid-3" id="reviews-list"></div>
   </div>
 </section>
 `,
