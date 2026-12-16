@@ -136,6 +136,14 @@
     };
     window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     if (header) header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+    var toTop = document.createElement("button");
+    toTop.type = "button"; toTop.className = "to-top";
+    toTop.setAttribute("data-ar-aria-label", "العودة للأعلى"); toTop.setAttribute("data-en-aria-label", "Back to top");
+    toTop.setAttribute("aria-label", lang() === "ar" ? "العودة للأعلى" : "Back to top");
+    toTop.innerHTML = icon("arrow-right", "up");
+    toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    document.body.appendChild(toTop);
+    window.addEventListener("scroll", function () { toTop.classList.toggle("is-on", window.scrollY > 900); }, { passive: true });
     onScroll();
 
     var toggle = $(".menu-toggle"), nav = $(".mobile-nav");
@@ -234,6 +242,14 @@
     applyLangAttrs(d);
     LB.el = d;
     $(".lb-close", d).addEventListener("click", lbClose);
+    // phones: swipe sideways for the next / previous photo, swipe down to close
+    var tx = 0, ty = 0;
+    d.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+    d.addEventListener("touchend", function (e) {
+      var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && LB.items.length > 1) lbGo((dx < 0) !== (root.dir === "rtl") ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) lbClose();
+    }, { passive: true });
     $(".lb-prev", d).addEventListener("click", function () { lbGo(-1); });
     $(".lb-next", d).addEventListener("click", function () { lbGo(1); });
     d.addEventListener("click", function (e) { if (e.target === d || e.target.classList.contains("lb-stage")) lbClose(); });
@@ -331,6 +347,10 @@
   function campaignSlug(c) { return slugify(c.title && c.title.en) || c.id; }
   function campaignUrl(c) { return "/campaigns/" + campaignSlug(c); }
   // Donate buttons keep clean URLs: the chosen campaign is passed via sessionStorage
+  // Light copy of a photo for cards and grids (assets/img/thumbs, 640px wide).
+  function thumb(src) {
+    return /^\/assets\/img\/(uploads|photos)\/[^/]+\.jpe?g$/i.test(src || "") ? src.replace(/\/(uploads|photos)\//, "/thumbs/") : src;
+  }
   function donateLink(c, cls, inner) {
     return '<a class="' + cls + '" href="/donate" data-campaign="' + esc(c.id) + '">' + inner + "</a>";
   }
@@ -356,7 +376,7 @@
     if (urgent && c.end) meta += "<span>" + icon("calendar") + L("ينتهي في", "Ends") + " " + fmtDate(c.end) + "</span>";
     if (!urgent && c.stages && c.stages.length) meta += "<span>" + icon("layers") + c.stages.length + " " + L("مراحل", "phases") + "</span>";
     return '<article class="card hover campaign-card reveal">' +
-      '<div class="thumb">' + (c.cover ? '<img src="' + esc(c.cover) + '" alt="" loading="lazy" decoding="async">' : "") +
+      '<div class="thumb">' + (c.cover ? '<img src="' + esc(thumb(c.cover)) + '" alt="" loading="lazy" decoding="async">' : "") +
       '<div class="badges"><span class="badge dark">' + icon("heart") + L("حملة إنسانية", "Humanitarian project") + "</span>" +
       (urgent ? '<span class="badge urgent">' + L("عاجل", "Urgent") + "</span>" : "") + "</div></div>" +
       '<div class="body"><h3><a href="' + campaignUrl(c) + '">' + LT(c.title) + "</a></h3>" +
@@ -390,7 +410,7 @@
     var src = isVid ? ytThumb(x.src) : x.src;
     var t = x.title && (x.title.ar || x.title.en) ? LT(x.title) : "";
     return '<button type="button" class="g-item reveal" data-index="' + i + '" aria-label="' + (isVid ? "Play video" : "Open image") + '">' +
-      (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : "") +
+      (src ? '<img src="' + esc(thumb(src)) + '" alt="" loading="lazy" decoding="async">' : "") +
       (isVid ? '<span class="play">' + icon("play", "i-fill") + '</span><span class="badge dark g-badge">' + icon("film") + L("فيديو", "Video") + "</span>" : "") +
       (t ? '<span class="g-cap">' + t + "</span>" : "") + "</button>";
   }
@@ -501,12 +521,12 @@
               (s.desc && (s.desc.ar || s.desc.en) ? "<p>" + LT(s.desc) + "</p>" : "") +
               '<p class="muted">' + (s.goal > 0 ? L("هدف المرحلة", "Stage goal") + ": <strong>" + money(s.goal) + "</strong> " : "") +
               (s.target > 0 ? " · " + L("الهدف: عائلات / أشخاص", "Target families / people") + ": <strong>" + s.target + "</strong>" : "") + "</p>" +
-              (s.images.length ? '<div class="thumbs" data-set="stage-' + i + '">' + s.images.map(function (src, k) { return '<button type="button" data-k="' + k + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join("") + "</div>" : "") +
+              (s.images.length ? '<div class="thumbs" data-set="stage-' + i + '">' + s.images.map(function (src, k) { return '<button type="button" data-k="' + k + '"><img src="' + esc(thumb(src)) + '" data-full="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join("") + "</div>" : "") +
               "</div>";
           }).join("") + "</div>";
       }
       var gallery = c.gallery && c.gallery.length ? '<div class="card reveal"><h2 class="h3">' + L("معرض الصور", "Gallery") + '</h2><div class="thumbs" data-set="gallery">' +
-        c.gallery.map(function (src, k) { return '<button type="button" data-k="' + k + '" aria-label="Open image"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join("") + "</div></div>" : "";
+        c.gallery.map(function (src, k) { return '<button type="button" data-k="' + k + '" aria-label="Open image"><img src="' + esc(thumb(src)) + '" data-full="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div></div>" : "";
       var others = DATA.campaigns.filter(function (x) { return x.id !== c.id; }).slice(0, 3);
       var s = DATA.settings || {};
       var cta = c.cta && (c.cta.ar || c.cta.en) ? LT(c.cta) : L("تبرع الآن", "Donate now");
@@ -531,8 +551,27 @@
         (others.length ? '<section class="section bg-soft"><div class="container"><div class="sec-head"><span class="eyebrow">' + L("استمر في العطاء", "Keep giving") + "</span><h2>" + L("حملات أخرى", "Other campaigns") + '</h2><p class="lead">' + L("استكشف مبادراتنا الإنسانية الأخرى", "Explore our other humanitarian initiatives") + '</p></div><div class="grid grid-3">' +
           others.map(campaignCard).join("") + '</div><div class="btn-row center" style="margin-top:2rem"><a class="btn btn-outline btn-lg" href="/campaigns/">' + L("عرض جميع الحملات", "View all campaigns") + icon("arrow-right", "flip") + "</a></div></div></section>" : "");
 
+      // phones: a slim "donate to this campaign" bar while the main donate button is off screen
+      if (!$(".sticky-donate")) {
+        var bar = document.createElement("div");
+        bar.className = "sticky-donate";
+        document.body.appendChild(bar);
+      }
+      var sbar = $(".sticky-donate");
+      sbar.innerHTML = '<span class="sd-title">' + LT(c.title) + "</span>" + donateLink(c, "btn btn-primary", icon("heart") + L("تبرع", "Donate"));
+      if ("IntersectionObserver" in window) {
+        var seen = { hero: true, cta: false };
+        var sio = new IntersectionObserver(function (es) {
+          es.forEach(function (en) { seen[en.target === heroEl ? "hero" : "cta"] = en.isIntersecting; });
+          sbar.classList.toggle("is-on", !seen.hero && !seen.cta);
+        });
+        var heroEl = $(".detail-hero", rootEl), ctaEl = $(".summary .btn-primary", rootEl);
+        if (heroEl) sio.observe(heroEl);
+        if (ctaEl) sio.observe(ctaEl);
+      }
+
       $$(".thumbs", rootEl).forEach(function (set) {
-        var srcs = $$("img", set).map(function (im) { return { type: "IMAGE", src: im.getAttribute("src") }; });
+        var srcs = $$("img", set).map(function (im) { return { type: "IMAGE", src: im.getAttribute("data-full") || im.getAttribute("src") }; });
         $$("button", set).forEach(function (b) { b.addEventListener("click", function () { lbOpen(srcs, +b.getAttribute("data-k")); }); });
       });
       observe(rootEl);
@@ -737,7 +776,7 @@
     preview: function () {
       var c = donate.current(), box = $("#d-preview");
       if (!box) return;
-      box.innerHTML = c ? (c.cover ? '<img src="' + esc(c.cover) + '" alt="">' : "") + "<div><h4>" + LT(c.title) + "</h4><p>" + LT(c.desc) + "</p>" + (funding(c, true) ? '<div style="margin-top:.5rem">' + funding(c, true) + "</div>" : "") + "</div>" : "";
+      box.innerHTML = c ? (c.cover ? '<img src="' + esc(thumb(c.cover)) + '" alt="">' : "") + "<div><h4>" + LT(c.title) + "</h4><p>" + LT(c.desc) + "</p>" + (funding(c, true) ? '<div style="margin-top:.5rem">' + funding(c, true) + "</div>" : "") + "</div>" : "";
       donate.summary();
     },
     renderMethods: function () {
@@ -810,6 +849,20 @@
       fillCountries($("#d-country"));
       document.addEventListener("hg:lang", function () { fillCountries($("#d-country")); donate.renderCampaigns(); });
       $("#d-campaign").addEventListener("change", donate.preview);
+      var amt = $("#d-amount");
+      if (amt && !$(".amount-chips")) {
+        var chips = document.createElement("div");
+        chips.className = "amount-chips";
+        chips.innerHTML = [10, 25, 50, 100, 250].map(function (v) { return '<button type="button" class="chip" data-v="' + v + '">$' + v + "</button>"; }).join("");
+        amt.insertAdjacentElement("afterend", chips);
+        chips.addEventListener("click", function (e) {
+          var b = e.target.closest(".chip"); if (!b) return;
+          amt.value = b.getAttribute("data-v");
+          amt.dispatchEvent(new Event("input", { bubbles: true }));
+          $$(".chip", chips).forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        });
+        amt.addEventListener("input", function () { $$(".chip", chips).forEach(function (x) { x.classList.toggle("is-on", x.getAttribute("data-v") === amt.value.trim()); }); });
+      }
       ["#d-amount", "#d-zakat"].forEach(function (s) { var el = $(s); if (el) { el.addEventListener("input", donate.summary); el.addEventListener("change", donate.summary); } });
       var zone = $("#d-receipt-zone");
       initDropzone(zone, $("#d-receipt"), { maxMB: 10 });
