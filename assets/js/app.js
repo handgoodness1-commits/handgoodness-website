@@ -120,9 +120,22 @@
       b.addEventListener("click", function () { setLang(lang() === "ar" ? "en" : "ar"); });
     });
 
-    var header = $(".site-header");
-    var onScroll = function () { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // Header: shadow once scrolled, hides while reading down and returns on the way up,
+    // plus a thin progress line showing how far down the page you are.
+    var header = $(".site-header"), lastY = window.scrollY, ticking = false;
+    var onScroll = function () {
+      ticking = false;
+      if (!header) return;
+      var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+      header.classList.toggle("is-scrolled", y > 8);
+      var keep = document.body.classList.contains("menu-open") || header.contains(document.activeElement);
+      if (y > lastY + 6 && y > 480 && !keep) header.classList.add("is-hidden");
+      else if (y < lastY - 6 || y < 480 || keep) header.classList.remove("is-hidden");
+      if (Math.abs(y - lastY) > 6) lastY = y;
+      header.style.setProperty("--progress", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+    };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    if (header) header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
     onScroll();
 
     var toggle = $(".menu-toggle"), nav = $(".mobile-nav");
@@ -171,6 +184,8 @@
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
       en.target.classList.add("is-in");
+      // the stagger delay is only for the entrance, not for later hover effects
+      if (en.target.style.getPropertyValue("--rd")) setTimeout(function () { en.target.style.removeProperty("--rd"); }, 1500);
       if (en.target.hasAttribute("data-count")) countUp(en.target);
       io.unobserve(en.target);
     });
@@ -178,6 +193,9 @@
 
   function observe(scope) {
     $$(".reveal:not(.is-in), [data-count]:not(.counted)", scope).forEach(function (el) {
+      // cards in the same row come in one after another
+      var p = el.parentElement, sib = p ? [].filter.call(p.children, function (c) { return c.classList.contains("reveal"); }) : [];
+      if (sib.length > 1) el.style.setProperty("--rd", Math.min(sib.indexOf(el), 5) * 140 + "ms");
       if (io) io.observe(el); else { el.classList.add("is-in"); if (el.hasAttribute("data-count")) countUp(el); }
     });
   }

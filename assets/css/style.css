@@ -189,7 +189,7 @@ html[data-theme="dark"] .announce { background: #000; border-bottom: 1px solid v
   position: sticky; top: 0; z-index: 100;
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
-  border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s, background-color .3s;
+  border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s, background-color .3s, transform .35s var(--ease);
 }
 .site-header.is-scrolled { border-bottom-color: var(--line); box-shadow: var(--shadow-sm); }
 .header-bar { display: flex; align-items: center; gap: 1rem; height: var(--header-h); }
@@ -679,7 +679,7 @@ html[data-theme="dark"] .site-footer { background: #080807; border-top: 1px soli
 .wa-float svg { width: 30px; height: 30px; }
 
 /* ---------- Reveal on scroll ---------- */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--rd, 0ms); }
 .reveal.is-in { opacity: 1; transform: none; }
 .no-js .reveal { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -863,3 +863,42 @@ html:not([data-theme="dark"]) .bg-ink .card.card-ink {
 }
 .footer-strong { color: #fff; }
 html:not([data-theme="dark"]) .footer-strong { color: var(--text); }
+
+/* ==========================================================================
+   Motion pass: hero entrance, smart header, page transitions
+   ========================================================================== */
+/* Header hides while reading down, returns on scroll up; progress line under it */
+.site-header.is-hidden { transform: translateY(-100%); box-shadow: none; }
+.site-header::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--brand);
+  transform: scaleX(var(--progress, 0)); transform-origin: left; pointer-events: none;
+}
+html[dir="rtl"] .site-header::after { transform-origin: right; }
+
+/* Hero: text, card and values arrive one after another on load */
+.hero-copy > *, .hero .feature-card, .hero-values { animation: heroIn 1s var(--ease) both; }
+.hero-copy > :nth-child(1) { animation-delay: .1s; }
+.hero-copy > :nth-child(2) { animation-delay: .2s; }
+.hero-copy > :nth-child(3), .hero-copy > :nth-child(4) { animation-delay: .32s; }
+.hero-copy > :nth-child(5), .hero-copy > :nth-child(6) { animation-delay: .44s; }
+.hero .feature-card { animation-delay: .58s; }
+.hero-values { animation-delay: .72s; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(32px); } }
+/* light mode: the yellow highlight under the key word draws itself in */
+html:not([data-theme="dark"]) .hero h1 .hl { background-size: 0% 100%; background-repeat: no-repeat; background-position: right; animation: hlSweep .7s .75s var(--ease) forwards; }
+html[dir="ltr"]:not([data-theme="dark"]) .hero h1 .hl { background-position: left; }
+@keyframes hlSweep { to { background-size: 100% 100%; } }
+
+/* Smooth fade between pages (browsers without support just navigate normally) */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: vtOut .25s ease both; }
+::view-transition-new(root) { animation: vtIn .5s var(--ease) both; }
+@keyframes vtOut { to { opacity: 0; } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(28px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .site-header.is-hidden { transform: none; }
+  html:not([data-theme="dark"]) .hero h1 .hl { background-size: 100% 100%; }
+}

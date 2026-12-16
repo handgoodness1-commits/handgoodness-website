@@ -356,7 +356,7 @@ layout({
   <div class="hero-media"><img src="assets/img/photos/bread-distribution.jpg" alt="" fetchpriority="high"></div>
   <div class="container hero-inner">
     <div class="hero-grid">
-      <div class="reveal">
+      <div class="hero-copy">
         <span class="hero-tag">${L("بقيادة محلية • شفافية • الكرامة أولًا", "Locally led • Transparent • Dignity first")}</span>
         <h1>${L('يدًا بيد، نُعيد لغزة <span class="hl">الأمل</span>', 'Hand in Hand, Let\'s Restore <span class="hl">Hope</span> in Gaza')}</h1>
         ${P("كل فعل خير يقرّب غزة من استعادة الحياة. بدعمكم، تصل المساعدة للعائلات بكرامة، ويحظى الأطفال برعاية واهتمام", "Every act of goodness brings Gaza closer to healing. Through your support, families receive aid with dignity and children grow with care.", "lead")}
@@ -365,7 +365,7 @@ layout({
           <a class="btn btn-ghost-light btn-lg" href="#campaigns">${L("تصفّح المشاريع", "Browse Projects")}${I("arrow-right", "flip")}</a>
         </div>
       </div>
-      <aside class="feature-card reveal" id="hero-feature" ${attr("aria-label", "حملة مميزة", "Featured campaign")}>
+      <aside class="feature-card" id="hero-feature" ${attr("aria-label", "حملة مميزة", "Featured campaign")}>
         <div class="label">${L("حملة مميزة", "Featured Campaign")}</div>
         <h3>${L("حملاتنا الإنسانية في غزة", "Our humanitarian campaigns in Gaza")}</h3>
         <a class="btn btn-primary btn-block" href="campaigns.html">${I("heart")}${L("استكشف", "Explore")}${I("arrow-right", "flip")}</a>
@@ -391,7 +391,30 @@ ${stats}
   </div>
 </section>
 
-<section class="section" id="about">
+<section class="section bg-soft" id="campaigns">
+  <div class="container">
+    ${secHead({ eyebrow: ["مبادرات تصنع أثرًا", "Local action, lasting impact"], title: ["مبادراتنا وحملاتنا", "Our Initiatives &amp; Campaigns"], lead: ["ساعدنا في حملاتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة", "Help us in our specialized humanitarian campaigns aimed at helping displaced families in Gaza"] })}
+    <div class="grid grid-4" id="home-campaigns"></div>
+    <div class="btn-row center" style="margin-top:2.5rem">
+      <a class="btn btn-outline btn-lg" href="campaigns.html">${L("عرض جميع الحملات", "View all campaigns")}${I("arrow-right", "flip")}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="impact">
+  <div class="container">
+    ${secHead({ eyebrow: ["أثر عطائكم", "Your impact"], title: ["أثر عطائكم", "What Your Support Makes Possible"] })}
+    <div class="grid grid-3">
+      ${impact.map(([ic, ta, te, da, de]) => `<div class="card hover reveal"><div class="icon-box">${I(ic)}</div><h3>${L(ta, te)}</h3>${P(da, de)}</div>`).join("\n      ")}
+      <div class="card card-ink reveal" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem">
+        <p style="color:var(--text);font-size:1.1rem;font-weight:500">${L("نلتزم بتقديم مساعداتنا بأقصى درجات المسؤولية، واضعين سلامة الإنسان وكرامته فوق كل اعتبار.", "Support is delivered responsibly, with care for safety and dignity.")}</p>
+        <a class="btn btn-primary" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-soft" id="about">
   <div class="container">
     <div class="split">
       <div class="frame-accent reveal">
@@ -427,30 +450,7 @@ ${stats}
   </div>
 </section>
 
-<section class="section bg-soft" id="campaigns">
-  <div class="container">
-    ${secHead({ eyebrow: ["مبادرات تصنع أثرًا", "Local action, lasting impact"], title: ["مبادراتنا وحملاتنا", "Our Initiatives &amp; Campaigns"], lead: ["ساعدنا في حملاتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة", "Help us in our specialized humanitarian campaigns aimed at helping displaced families in Gaza"] })}
-    <div class="grid grid-4" id="home-campaigns"></div>
-    <div class="btn-row center" style="margin-top:2.5rem">
-      <a class="btn btn-outline btn-lg" href="campaigns.html">${L("عرض جميع الحملات", "View all campaigns")}${I("arrow-right", "flip")}</a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="impact">
-  <div class="container">
-    ${secHead({ eyebrow: ["أثر عطائكم", "Your impact"], title: ["أثر عطائكم", "What Your Support Makes Possible"] })}
-    <div class="grid grid-3">
-      ${impact.map(([ic, ta, te, da, de]) => `<div class="card hover reveal"><div class="icon-box">${I(ic)}</div><h3>${L(ta, te)}</h3>${P(da, de)}</div>`).join("\n      ")}
-      <div class="card card-ink reveal" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem">
-        <p style="color:var(--text);font-size:1.1rem;font-weight:500">${L("نلتزم بتقديم مساعداتنا بأقصى درجات المسؤولية، واضعين سلامة الإنسان وكرامته فوق كل اعتبار.", "Support is delivered responsibly, with care for safety and dignity.")}</p>
-        <a class="btn btn-primary" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section bg-soft">
+<section class="section">
   <div class="container split">
     <div>
       ${secHead({ eyebrow: ["منهجيتنا", "Our approach"], title: ["طريقة عملنا", "How We Work"], center: false })}
@@ -473,11 +473,22 @@ ${stats}
   </div>
 </section>
 
-<section class="section bg-soft">
+<section class="section" id="gallery">
   <div class="container">
-    ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة.. وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع وتعمل لأجله.", "We collaborate with trusted community and international partners to strengthen coordination and extend reach, while remaining locally led and community-focused."] })}
-    <div class="partners" id="home-partners"></div>
-    ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
+    ${secHead({ eyebrow: ["من الميدان", "From the field"], title: ["معرض الأعمال", "Work Gallery"], lead: ["شاهد أعمالنا الإنسانية في غزة من خلال الصور والفيديوهات التي توثق تأثيرنا والأمل الذي نجلبه للعائلات", "See our humanitarian work in Gaza through photos and videos documenting our impact and the hope we bring to families."] })}
+    ${galleryFilters("home-gallery-filters")}
+    <div class="gallery-grid" id="home-gallery"></div>
+    <div class="btn-row center" style="margin-top:2rem"><a class="btn btn-outline btn-lg" href="gallery.html">${I("external")}${L("عرض المعرض الكامل", "View Complete Gallery")}</a></div>
+  </div>
+</section>
+
+<section class="section bg-soft" id="testimonials">
+  <div class="container">
+    ${secHead({ eyebrow: ["آراء", "Testimonials"], title: ["ماذا يقول الناس عنّا", "What people say about us"], lead: ["أصوات من الداعمين والمتطوعين والمستفيدين من حول العالم.", "Voices from supporters, volunteers and beneficiaries around the world."] })}
+    <div class="grid grid-3" id="home-reviews"></div>
+    <div class="btn-row center" style="margin-top:2rem">
+      <a class="link-arrow" href="reviews.html">${L("اقرأ جميع الآراء", "Read all reviews")}</a>
+    </div>
   </div>
 </section>
 
@@ -507,22 +518,11 @@ ${stats}
   </div>
 </section>
 
-<section class="section bg-soft" id="testimonials">
+<section class="section bg-soft">
   <div class="container">
-    ${secHead({ eyebrow: ["آراء", "Testimonials"], title: ["ماذا يقول الناس عنّا", "What people say about us"], lead: ["أصوات من الداعمين والمتطوعين والمستفيدين من حول العالم.", "Voices from supporters, volunteers and beneficiaries around the world."] })}
-    <div class="grid grid-3" id="home-reviews"></div>
-    <div class="btn-row center" style="margin-top:2rem">
-      <a class="link-arrow" href="reviews.html">${L("اقرأ جميع الآراء", "Read all reviews")}</a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="gallery">
-  <div class="container">
-    ${secHead({ eyebrow: ["من الميدان", "From the field"], title: ["معرض الأعمال", "Work Gallery"], lead: ["شاهد أعمالنا الإنسانية في غزة من خلال الصور والفيديوهات التي توثق تأثيرنا والأمل الذي نجلبه للعائلات", "See our humanitarian work in Gaza through photos and videos documenting our impact and the hope we bring to families."] })}
-    ${galleryFilters("home-gallery-filters")}
-    <div class="gallery-grid" id="home-gallery"></div>
-    <div class="btn-row center" style="margin-top:2rem"><a class="btn btn-outline btn-lg" href="gallery.html">${I("external")}${L("عرض المعرض الكامل", "View Complete Gallery")}</a></div>
+    ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة.. وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع وتعمل لأجله.", "We collaborate with trusted community and international partners to strengthen coordination and extend reach, while remaining locally led and community-focused."] })}
+    <div class="partners" id="home-partners"></div>
+    ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
   </div>
 </section>
 
