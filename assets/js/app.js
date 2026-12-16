@@ -170,7 +170,10 @@
       };
       toggle.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
       $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setMenu(false, true); }); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setMenu(false);
+        if (e.key === "Tab" && nav.classList.contains("is-open")) trapTab(e, [toggle].concat($$("a, button", nav)));
+      });
       window.addEventListener("resize", function () { if (window.innerWidth > 1080) setMenu(false); });
       window.addEventListener("popstate", function () { if (nav.classList.contains("is-open")) setMenu(false, true); });
     }
@@ -238,6 +241,20 @@
     requestAnimationFrame(step);
   }
 
+  // Keep Tab / Shift+Tab inside an open layer (photo viewer, phone menu)
+  function trapTab(e, els) {
+    els = els.filter(function (x) { return x && x.offsetParent !== null && !x.disabled; });
+    if (e.key !== "Tab" || !els.length) return;
+    var first = els[0], last = els[els.length - 1], a = document.activeElement;
+    if (els.indexOf(a) < 0) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+  // A tiny tap on phones that support it (Android) when something was copied
+  function buzz() {
+    try { if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(12); } catch (e) {}
+  }
+
   /* ------------------------------------------------------------------
      Lightbox
      ------------------------------------------------------------------ */
@@ -271,6 +288,7 @@
     d.addEventListener("click", function (e) { if (e.target === d || e.target.classList.contains("lb-stage")) lbClose(); });
     document.addEventListener("keydown", function (e) {
       if (!d.classList.contains("is-open")) return;
+      if (e.key === "Tab") return trapTab(e, $$("button, iframe", d));
       var rtl = root.dir === "rtl";
       if (e.key === "Escape" && d.classList.contains("lb-zoomed")) return lbZoomReset();
       if (e.key === "Escape") lbClose();
@@ -595,8 +613,22 @@
         };
         var qt;
         q.addEventListener("input", function () { run(); clearTimeout(qt); qt = setTimeout(saveQ, 350); });
+        var clr = $("#camp-clear");
+        var syncClr = function () { if (clr) clr.hidden = !q.value; };
+        var clearQ = function () { q.value = ""; run(); saveQ(); syncClr(); };
+        q.addEventListener("input", syncClr);
+        if (clr) clr.addEventListener("click", function () { clearQ(); q.focus(); });
+        q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.preventDefault(); clearQ(); } });
+        // "/" jumps to the search box (like many sites), unless you're already typing somewhere
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+          var t = e.target, tag = t && t.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+          e.preventDefault(); q.focus(); q.select();
+        });
         var fromUrl = new URLSearchParams(location.search).get("q");
         if (fromUrl) { q.value = fromUrl; run(); }
+        syncClr();
       }
       renderRecent();
       var n = $("#stat-campaigns");
@@ -648,7 +680,19 @@
       }
       var gallery = c.gallery && c.gallery.length ? '<div class="card reveal"><h2 class="h3">' + L("معرض الصور", "Gallery") + '</h2><div class="thumbs" data-set="gallery">' +
         c.gallery.map(function (src, k) { return '<button type="button" data-k="' + k + '" aria-label="Open image"><img src="' + esc(thumb(src)) + '" data-full="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div></div>" : "";
-      var others = DATA.campaigns.filter(function (x) { return x.id !== c.id; }).slice(0, 3);
+      // "other campaigns" = the next three after this one (wrapping), so each page suggests different ones
+      var all = DATA.campaigns, at = all.indexOf(c), n = all.length;
+      var others = [];
+      for (var k = 1; k < n && others.length < 3; k++) others.push(all[(at + k) % n]);
+      var pager = "";
+      if (n > 1) {
+        var prev = all[(at - 1 + n) % n], next = all[(at + 1) % n];
+        pager = '<nav class="camp-pager reveal" aria-label="' + tr("التنقل بين الحملات", "Campaign navigation") + '">' +
+          '<a class="pg prev" href="' + esc(campaignUrl(prev)) + '" rel="prev">' + icon("chevron-left", "flip") +
+          '<span><small>' + L("الحملة السابقة", "Previous campaign") + "</small>" + LT(prev.title) + "</span></a>" +
+          '<a class="pg next" href="' + esc(campaignUrl(next)) + '" rel="next"><span><small>' + L("الحملة التالية", "Next campaign") + "</small>" + LT(next.title) + "</span>" +
+          icon("chevron-right", "flip") + "</a></nav>";
+      }
       var s = DATA.settings || {};
       var cta = c.cta && (c.cta.ar || c.cta.en) ? LT(c.cta) : L("تبرع الآن", "Donate now");
 
@@ -661,7 +705,7 @@
         "<h1>" + LT(c.title) + "</h1><p>" + LT(c.desc) + "</p></div></section>" +
         '<section class="section-tight"><div class="container detail-layout"><div class="stack">' +
         (c.long && (c.long.ar || c.long.en) ? '<div class="card reveal"><h2 class="h3">' + L("عن هذه الحملة", "About this campaign") + '</h2><div class="prose">' + LT(c.long) + "</div></div>" : "") +
-        stages + gallery + "</div>" +
+        stages + gallery + pager + "</div>" +
         '<aside class="stack summary"><div class="card"><h2 class="h3">' + (showProgress ? L("تقدم الحملة", "Campaign progress") : L("ادعم هذه الحملة", "Support this campaign")) + "</h2>" +
         '<p class="muted">' + (showProgress ? L("ساعدنا في الوصول لهدفنا", "Help us reach our goal") : L("كل مساهمة تصل إلى العائلات مباشرة عبر فرقنا الميدانية.", "Every contribution reaches families directly through our field teams.")) + "</p>" +
         funding(c) + (info ? '<ul class="info-list">' + info + "</ul>" : "") +
@@ -698,7 +742,7 @@
       if (sn) sn.addEventListener("click", function () { navigator.share({ title: sn.getAttribute("data-title"), url: sn.getAttribute("data-url") }).catch(function () {}); });
       var sc = $(".share-copy", rootEl);
       if (sc) sc.addEventListener("click", function () {
-        var done = function () { var m = $(".share-done", rootEl); m.textContent = tr("تم نسخ الرابط ✓", "Link copied ✓"); sc.classList.add("copied"); setTimeout(function () { m.textContent = ""; sc.classList.remove("copied"); }, 2200); };
+        var done = function () { buzz(); var m = $(".share-done", rootEl); m.textContent = tr("تم نسخ الرابط ✓", "Link copied ✓"); sc.classList.add("copied"); setTimeout(function () { m.textContent = ""; sc.classList.remove("copied"); }, 2200); };
         var u = sc.getAttribute("data-url");
         var fallback = function () { var t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { if (document.execCommand("copy")) done(); } catch (err) {} t.remove(); };
         if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, fallback); else fallback();
@@ -996,7 +1040,7 @@
       var ca = $(".copy-all", box);
       if (ca) ca.addEventListener("click", function () {
         var txt = tr(m.title[0], m.title[1]) + "\n" + m.fields.map(function (f) { return tr(f[0][0], f[0][1]) + ": " + f[1]; }).join("\n");
-        var done = function () { var st = $(".pay-tools .share-done", box); st.textContent = tr("تم نسخ كل التفاصيل ✓", "All details copied ✓"); setTimeout(function () { st.textContent = ""; }, 2200); };
+        var done = function () { buzz(); var st = $(".pay-tools .share-done", box); st.textContent = tr("تم نسخ كل التفاصيل ✓", "All details copied ✓"); setTimeout(function () { st.textContent = ""; }, 2200); };
         var fallback = function () { var t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { if (document.execCommand("copy")) done(); } catch (err) {} t.remove(); };
         if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
       });
@@ -1010,7 +1054,7 @@
       $$(".copy-btn", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var val = b.getAttribute("data-copy");
-          var done = function () { b.classList.add("copied"); b.innerHTML = icon("check"); setTimeout(function () { b.classList.remove("copied"); b.innerHTML = icon("copy"); }, 1800); };
+          var done = function () { buzz(); b.classList.add("copied"); b.innerHTML = icon("check"); setTimeout(function () { b.classList.remove("copied"); b.innerHTML = icon("copy"); }, 1800); };
           if (navigator.clipboard) navigator.clipboard.writeText(val).then(done, function () {});
           else { var t = document.createElement("textarea"); t.value = val; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
         });
@@ -1367,7 +1411,7 @@
       b.setAttribute("aria-label", tr("نسخ: ", "Copy: ") + val);
       b.innerHTML = icon("copy");
       b.addEventListener("click", function () {
-        var done = function () { b.classList.add("copied"); b.innerHTML = icon("check"); setTimeout(function () { b.classList.remove("copied"); b.innerHTML = icon("copy"); }, 1800); };
+        var done = function () { buzz(); b.classList.add("copied"); b.innerHTML = icon("check"); setTimeout(function () { b.classList.remove("copied"); b.innerHTML = icon("copy"); }, 1800); };
         var fallback = function () { var t = document.createElement("textarea"); t.value = val; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { if (document.execCommand("copy")) done(); } catch (err) {} t.remove(); };
         if (navigator.clipboard) navigator.clipboard.writeText(val).then(done, fallback); else fallback();
       });

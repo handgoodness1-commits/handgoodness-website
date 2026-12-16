@@ -749,6 +749,7 @@ ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع ا�
       <label class="sr-only" for="camp-q">${L("ابحث في الحملات", "Search campaigns")}</label>
       ${I("search")}<input type="search" id="camp-q" autocomplete="off" ${attr("placeholder", "ابحث عن حملة: ماء، أيتام، طعام…", "Search: water, orphans, food…")}>
       <span class="camp-count muted" id="camp-count" aria-live="polite"></span>
+      <button type="button" class="camp-clear" id="camp-clear" hidden ${attr("aria-label", "مسح البحث", "Clear search")}>${I("x")}</button>
     </div>
     <div class="grid grid-3" id="campaigns-grid"></div>
     <p class="empty" id="camp-none" hidden>${L("ما في حملة بهالاسم. جرّب كلمة ثانية.", "No campaign matches that. Try another word.")}</p>
