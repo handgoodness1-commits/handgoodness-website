@@ -995,6 +995,50 @@
     if (again) again.addEventListener("click", function () { form.reset(); form.hidden = false; $("#volunteer-success").hidden = true; });
   }
 
+  /* Contact: a message box that lands in the Google Sheet */
+  function initContact() {
+    var form = $("#contact-form");
+    if (!form) return;
+    // subject list in the visitor's language; the sheet always gets the Arabic name
+    var SUBJECTS = [["استفسار عام", "General question"], ["التبرع", "Donations"], ["شراكة أو تعاون", "Partnership"],
+      ["التطوع", "Volunteering"], ["ملاحظة أو شكوى", "Feedback or complaint"], ["الإعلام والصحافة", "Media & press"], ["غير ذلك", "Other"]];
+    var subj = $("#c-subject");
+    var fillSubjects = function () {
+      if (!subj) return;
+      var keep = subj.value;
+      subj.innerHTML = SUBJECTS.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(tr(x[0], x[1])) + "</option>"; }).join("");
+      if (keep) subj.value = keep;
+    };
+    fillSubjects();
+    document.addEventListener("hg:lang", fillSubjects);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors(form);
+      var v = function (id) { return ($("#" + id).value || "").trim(); };
+      var ok = true;
+      if (!v("c-name")) { fieldError(form, "name", MSG.required()); ok = false; }
+      if (!v("c-email")) { fieldError(form, "email", MSG.required()); ok = false; }
+      else if (!EMAIL_RE.test(v("c-email"))) { fieldError(form, "email", MSG.email()); ok = false; }
+      if (v("c-message").length < 10) { fieldError(form, "message", v("c-message") ? MSG.min(10) : MSG.required()); ok = false; }
+      if (!ok) { focusFirstError(form); return; }
+      var sel = $("#c-subject");
+      var body = {
+        full_name: v("c-name"), email: v("c-email"), phone: v("c-phone"),
+        subject: sel ? sel.value : "", message: v("c-message"), locale: lang(), website: honeypot(form)
+      };
+      var btn = $("button[type=submit]", form), box = $("#contact-alert");
+      busy(btn, true);
+      sendForm("contact", body).then(function () {
+        form.hidden = true; $("#contact-success").hidden = false;
+        $("#contact-success").scrollIntoView({ behavior: "smooth", block: "center" });
+      }).catch(function () {
+        showAlert(box, fallbackHtml("رسالة — Message\n" + body.full_name + "\n" + body.email + (body.phone ? "\n" + body.phone : "") + "\n" + body.subject + "\n\n" + body.message));
+      }).then(function () { busy(btn, false); });
+    });
+    var again = $("#contact-again");
+    if (again) again.addEventListener("click", function () { form.reset(); form.hidden = false; $("#contact-success").hidden = true; $("#c-name").focus(); });
+  }
+
   function initDropzone(zone, input, opts) {
     if (!zone || !input) return;
     var label = $(".dz-label", zone);
@@ -1448,6 +1492,7 @@
     initVideoPause();
     initInstall();
     initGazaClock();
+    initContact();
     markExternal();
     document.addEventListener("hg:lang", function () { markExternal(); });
     initFormProgress();

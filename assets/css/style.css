@@ -1256,3 +1256,7 @@ html[dir="rtl"] .ext { transform: translateY(-.1em) scaleX(-1); }
 .campaign-card .thumb { position: relative; }
 .photo-count { position: absolute; inset-block-end: .7rem; inset-inline-end: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border-radius: 999px; background: rgba(18, 18, 18, .72); color: #fff; font-size: .82rem; font-weight: 600; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .photo-count .i { width: 15px; height: 15px; color: var(--brand); }
+
+/* contact: message box */
+.contact-form-wrap { max-width: 820px; }
+#contact-form .step-head { margin-bottom: 1.2rem; }

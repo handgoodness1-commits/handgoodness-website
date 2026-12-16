@@ -9,7 +9,6 @@ const P = (ar, en, cls = "") => `<p data-l="ar"${cls ? ` class="${cls}"` : ""}>$
 const ALT = (ar, en) => `<span class="alt-title"><span data-l="ar" lang="en">${en}</span><span data-l="en" lang="ar">${ar}</span></span>`;
 // official accounts (confirmed by the team 2026-12-16): change them here only
 const SOCIAL = [
-  ["facebook", "Facebook", "https://facebook.com/handofgoodness"],
   ["instagram", "Instagram", "https://www.instagram.com/handgoodness1"],
   ["x-logo", "X", "https://x.com/handgoodness1"],
   ["tiktok", "TikTok", "https://www.tiktok.com/@handgoodness1"],
@@ -1057,6 +1056,28 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
       <a class="card hover contact-card reveal" href="https://wa.me/972567090719" target="_blank" rel="noopener"><div class="icon-box">${I("message-circle")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("واتساب", "WhatsApp")}</h2><span class="value">+972 56-709-0719</span><span class="go">${L("افتح واتساب", "Open WhatsApp")}${I("arrow-right", "flip")}</span></a>
       <div class="card contact-card reveal"><div class="icon-box">${I("map-pin")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("الموقع الميداني", "Location")}</h2><span class="value" style="direction:inherit">${L("غزة، فلسطين", "Gaza, Palestine")}</span></div>
     </div>
+  </div>
+</section>
+<section class="section-tight" id="message">
+  <div class="container contact-form-wrap">
+    <div class="card success-box" id="contact-success" hidden>
+      <div class="ok">${I("check")}</div>
+      <h2>${L("وصلتنا رسالتك، شكرًا لك!", "Message received, thank you!")}</h2>
+      ${P("فريقنا رح يرد عليك على بريدك الإلكتروني أو واتساب خلال 3 إلى 5 أيام عمل.", "Our team will reply by email or WhatsApp within 3–5 business days.")}
+      <div class="btn-row center"><a class="btn btn-outline" href="index.html">${L("العودة إلى الرئيسية", "Back to home")}</a><button class="btn btn-primary" type="button" id="contact-again">${L("إرسال رسالة أخرى", "Send another message")}</button></div>
+    </div>
+    <form class="form-card reveal" id="contact-form" novalidate>
+      <div id="contact-alert"></div>
+      <div class="step-head"><span class="n">${I("send")}</span><div><h2>${L("أرسل لنا رسالة", "Send us a message")}</h2><p>${L("اكتب لنا هون مباشرة، ورسالتك بتوصل للفريق.", "Write to us here and it goes straight to our team.")}</p></div></div>
+      <div class="form-grid">
+        ${fld("name", L("الاسم الكامل", "Full name"), `<input class="input" id="c-name" autocomplete="name" dir="auto">`, { id: "c-name", req: true })}
+        ${fld("email", L("البريد الإلكتروني", "Email"), `<input class="input" id="c-email" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com">`, { id: "c-email", req: true })}
+        ${fld("phone", L("الهاتف / واتساب", "Phone / WhatsApp"), `<input class="input" id="c-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+1 555 000 0000">`, { id: "c-phone", hint: L("اختياري", "Optional") })}
+        ${fld("subject", L("الموضوع", "Subject"), `<select class="select" id="c-subject"></select>`, { id: "c-subject" })}
+        ${fld("message", L("رسالتك", "Your message"), `<textarea class="textarea" id="c-message" rows="5" maxlength="3000" dir="auto"></textarea>`, { id: "c-message", req: true, full: true })}
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:1.2rem">${I("send")}${L("أرسل الرسالة", "Send message")}</button>
+    </form>
   </div>
 </section>
 <section class="section-tight">

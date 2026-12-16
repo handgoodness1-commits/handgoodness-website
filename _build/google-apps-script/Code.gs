@@ -5,6 +5,7 @@
  *   • donations          → sheet "التبرعات"        + email with the receipt attached
  *   • volunteer requests → sheet "طلبات التطوع"    + email
  *   • newsletter         → sheet "النشرة البريدية"
+ *   • contact messages   → sheet "رسائل التواصل"     + email (reply goes straight to the sender)
  * Receipts are saved privately in Google Drive. Nothing is public.
  * (Visitor reviews were removed: the website shows only the reviews written into assets/js/data.js.
  *  Old rows in the sheet "الآراء" are kept but no longer read or written.)
@@ -32,6 +33,11 @@ var SHEETS = {
   newsletter: {
     name: "النشرة البريدية",
     headers: ["التاريخ", "البريد الإلكتروني", "الاسم", "اللغة"]
+  },
+  contact: {
+    name: "رسائل التواصل",
+    headers: ["التاريخ", "الاسم", "البريد الإلكتروني", "الهاتف / واتساب", "الموضوع", "الرسالة", "اللغة", "الحالة", "ملاحظات"],
+    status: { col: 8, values: ["جديد", "تم الرد", "مغلق"] }
   }
 };
 
@@ -51,6 +57,7 @@ function doPost(e) {
       if (type === "donation") handleDonation_(data);
       else if (type === "volunteer") handleVolunteer_(data);
       else if (type === "newsletter") handleNewsletter_(data);
+      else if (type === "contact") handleContact_(data);
     } finally {
       lock.releaseLock();
     }
@@ -107,6 +114,14 @@ function handleNewsletter_(d) {
   var existing = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues() : [];
   for (var i = 0; i < existing.length; i++) if (String(existing[i][0]).toLowerCase() === email) return;
   append_("newsletter", [new Date(), email, d.name, d.locale]);
+}
+
+function handleContact_(d) {
+  req_(d.full_name, "full_name"); req_(d.email, "email"); req_(d.message, "message");
+  append_("contact", [new Date(), d.full_name, d.email, d.phone, d.subject, d.message, d.locale, "جديد", ""]);
+  mail_("رسالة جديدة من الموقع: " + (d.subject || "تواصل") + " — " + d.full_name, [
+    ["الاسم", d.full_name], ["البريد", d.email], ["الهاتف / واتساب", d.phone], ["الموضوع", d.subject], ["الرسالة", d.message]
+  ], d.email, []);
 }
 
 // ===== Helpers =====
