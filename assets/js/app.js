@@ -351,6 +351,20 @@
   function thumb(src) {
     return /^\/assets\/img\/(uploads|photos)\/[^/]+\.jpe?g$/i.test(src || "") ? src.replace(/\/(uploads|photos)\//, "/thumbs/") : src;
   }
+  // "Share this campaign": WhatsApp, Facebook, copy link, and the phone's own share sheet
+  function shareCard(c) {
+    var url = location.origin + location.pathname;
+    var title = (c.title && (c.title[lang()] || c.title.ar || c.title.en)) || document.title;
+    var text = encodeURIComponent(title + "\n" + url);
+    return '<div class="card share-card"><h2 class="h3">' + icon("share") + " " + L("شارك الحملة", "Share this campaign") + "</h2>" +
+      '<p class="muted">' + L("مشاركتك بتوصّل الحملة لناس أكثر.", "Sharing helps this campaign reach more people.") + "</p>" +
+      '<div class="share-row">' +
+      (navigator.share ? '<button type="button" class="btn btn-primary share-native" data-title="' + esc(title) + '" data-url="' + esc(url) + '">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
+      '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("message-circle") + "</a>" +
+      '<a class="share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + icon("facebook") + "</a>" +
+      '<button type="button" class="share-btn share-copy" data-url="' + esc(url) + '" data-ar-aria-label="نسخ الرابط" data-en-aria-label="Copy link" aria-label="' + (lang() === "ar" ? "نسخ الرابط" : "Copy link") + '">' + icon("copy") + "</button>" +
+      '<span class="share-done" role="status"></span></div></div>';
+  }
   function donateLink(c, cls, inner) {
     return '<a class="' + cls + '" href="/donate" data-campaign="' + esc(c.id) + '">' + inner + "</a>";
   }
@@ -544,6 +558,7 @@
         funding(c) + (info ? '<ul class="info-list">' + info + "</ul>" : "") +
         donateLink(c, "btn btn-primary btn-lg btn-block", icon("heart") + cta) +
         '<div class="trust">' + icon("shield") + "<span>" + L("100% من التبرعات تذهب لإغاثة غزة", "100% of donations go to Gaza relief") + "</span></div></div>" +
+        shareCard(c) +
         '<div class="card"><h2 class="h3">' + L("تواصل معنا", "Get in touch") + '</h2><ul class="info-list">' +
         (s.whatsapp ? '<li>' + icon("message-circle") + '<a class="ltr" href="' + wa() + '" target="_blank" rel="noopener">' + esc(s.whatsapp) + "</a></li>" : "") +
         (s.email ? "<li>" + icon("mail") + '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a></li>" : "") +
@@ -569,6 +584,16 @@
         if (heroEl) sio.observe(heroEl);
         if (ctaEl) sio.observe(ctaEl);
       }
+
+      var sn = $(".share-native", rootEl);
+      if (sn) sn.addEventListener("click", function () { navigator.share({ title: sn.getAttribute("data-title"), url: sn.getAttribute("data-url") }).catch(function () {}); });
+      var sc = $(".share-copy", rootEl);
+      if (sc) sc.addEventListener("click", function () {
+        var done = function () { var m = $(".share-done", rootEl); m.textContent = tr("تم نسخ الرابط ✓", "Link copied ✓"); sc.classList.add("copied"); setTimeout(function () { m.textContent = ""; sc.classList.remove("copied"); }, 2200); };
+        var u = sc.getAttribute("data-url");
+        var fallback = function () { var t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { if (document.execCommand("copy")) done(); } catch (err) {} t.remove(); };
+        if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, fallback); else fallback();
+      });
 
       $$(".thumbs", rootEl).forEach(function (set) {
         var srcs = $$("img", set).map(function (im) { return { type: "IMAGE", src: im.getAttribute("data-full") || im.getAttribute("src") }; });
@@ -614,7 +639,22 @@
       .sort(function (a, b) { return a.n.localeCompare(b.n, l); });
     sel.innerHTML = '<option value="">' + esc(tr("اختر بلدك", "Select your country")) + "</option>" +
       opts.map(function (o) { return '<option value="' + o.c + '">' + esc(o.n) + "</option>"; }).join("");
-    sel.value = cur;
+    sel.value = cur || (sel.hasAttribute("data-guessed") ? "" : guessCountry());
+    sel.setAttribute("data-guessed", "");
+  }
+  // Best guess of the visitor's country from the device time zone (language is not used: Arabic
+  // browsers default to ar-SA / ar-EG wherever people live). Unsure → left empty. Always editable.
+  var TZ_COUNTRY = { "Asia/Gaza": "PS", "Asia/Hebron": "PS", "Asia/Amman": "JO", "Asia/Beirut": "LB", "Africa/Cairo": "EG",
+    "Asia/Riyadh": "SA", "Asia/Dubai": "AE", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM",
+    "Asia/Baghdad": "IQ", "Africa/Tunis": "TN", "Africa/Algiers": "DZ", "Africa/Casablanca": "MA", "Africa/Tripoli": "LY",
+    "Europe/Istanbul": "TR", "Asia/Karachi": "PK", "Asia/Kuala_Lumpur": "MY", "Asia/Jakarta": "ID", "Asia/Kolkata": "IN",
+    "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Amsterdam": "NL",
+    "Europe/Brussels": "BE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Stockholm": "SE", "Europe/Oslo": "NO",
+    "Europe/Copenhagen": "DK", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "America/Toronto": "CA", "America/Vancouver": "CA",
+    "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US",
+    "Australia/Sydney": "AU", "Australia/Melbourne": "AU", "Pacific/Auckland": "NZ", "Africa/Johannesburg": "ZA" };
+  function guessCountry() {
+    try { return TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch (e) { return ""; }
   }
 
   /* ------------------------------------------------------------------
@@ -923,6 +963,15 @@
     root.classList.remove("no-js");
     setLang(lang(), true);
     setTheme(root.getAttribute("data-theme") || "light");
+    // images fade in softly once loaded (cards, galleries, frames)
+    var markLoaded = function (img) { img.classList.add("is-loaded"); };
+    document.addEventListener("load", function (e) { if (e.target.tagName === "IMG") markLoaded(e.target); }, true);
+    document.addEventListener("error", function (e) { if (e.target.tagName === "IMG") markLoaded(e.target); }, true);
+    $$("img").forEach(function (im) { if (im.complete) markLoaded(im); });
+    // faster repeat visits + readable offline (see /sw.js)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+    }
     initChrome();
     donate.init();
     renderPage();

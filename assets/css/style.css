@@ -946,3 +946,33 @@ html[dir="ltr"]:not([data-theme="dark"]) .hero h1 .hl { background-position: lef
   body:has(.sticky-donate.is-on) .to-top { bottom: 9.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sticky-donate, .to-top { transition: none; } }
+
+/* ==========================================================================
+   UX pass 3: share card, soft image loading, compact footer on phones
+   ========================================================================== */
+.share-card .h3 { display: flex; align-items: center; gap: .5rem; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .4rem; }
+.share-btn {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--text); transition: background-color .2s, border-color .2s, color .2s;
+}
+.share-btn:hover { background: var(--bg-soft); border-color: var(--line-strong); }
+.share-btn.wa:hover { background: #25d366; border-color: #25d366; color: #fff; }
+.share-btn.fb:hover { background: #1877f2; border-color: #1877f2; color: #fff; }
+.share-btn.copied { background: var(--brand); border-color: var(--brand); color: var(--ink); }
+.share-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.share-done { font-size: .9rem; font-weight: 600; color: var(--text-2); }
+
+/* Images fade in once loaded, over a soft placeholder (no blank pop-in) */
+html:not(.no-js) :is(.thumb, .g-item, .media-frame, .thumbs button, .partner) img { opacity: 0; transition: opacity .55s var(--ease); }
+html:not(.no-js) :is(.thumb, .g-item, .media-frame, .thumbs button, .partner) img.is-loaded { opacity: 1; }
+:is(.thumb, .g-item, .media-frame, .thumbs button) { background-color: var(--bg-soft); }
+
+/* Footer on phones: quick links in two columns, tighter spacing */
+@media (max-width: 900px) {
+  .footer-grid { gap: 2rem; padding-bottom: 2rem; }
+  .footer-links { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.no-js) :is(.thumb, .g-item, .media-frame, .thumbs button, .partner) img { transition: none; }
+}
