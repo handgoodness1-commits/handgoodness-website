@@ -493,6 +493,23 @@
     campaigns: function () {
       var gEl = $("#campaigns-grid");
       if (gEl) { gEl.innerHTML = DATA.campaigns.length ? DATA.campaigns.map(campaignCard).join("") : '<p class="empty">' + L("لا توجد حملات متاحة حالياً", "No campaigns available at the moment") + "</p>"; observe(gEl); }
+      var q = $("#camp-q");
+      if (q && !q.dataset.ready) {
+        q.dataset.ready = "1";
+        // Arabic-friendly match: ignore diacritics and alef / ya / ta-marbuta spelling differences
+        var norm = function (t) { return String(t || "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); };
+        var hay = DATA.campaigns.map(function (c) { return norm([c.title && c.title.ar, c.title && c.title.en, c.desc && c.desc.ar, c.desc && c.desc.en].join(" ")); });
+        var run = function () {
+          var words = norm(q.value).split(/\s+/).filter(Boolean), shown = 0;
+          $$(".campaign-card", gEl).forEach(function (card, i) {
+            var ok = words.every(function (w) { return hay[i].indexOf(w) > -1; });
+            card.hidden = !ok; if (ok) shown++;
+          });
+          $("#camp-none").hidden = shown > 0;
+          $("#camp-count").textContent = words.length ? shown + " " + tr("من", "of") + " " + DATA.campaigns.length : "";
+        };
+        q.addEventListener("input", run);
+      }
       var n = $("#stat-campaigns");
       if (n) { n.setAttribute("data-count", DATA.campaigns.length); n.textContent = DATA.campaigns.length; }
     },
@@ -547,7 +564,9 @@
 
       rootEl.innerHTML =
         '<section class="detail-hero">' + (c.cover ? '<img src="' + esc(c.cover) + '" alt="">' : "") +
-        '<div class="container"><a class="back-link" href="/campaigns/">' + icon("arrow-left", "flip") + L("العودة للحملات", "Back to campaigns") + "</a>" +
+        '<div class="container"><nav class="crumbs" aria-label="' + tr("مسار الصفحة", "Breadcrumb") + '"><ol>' +
+        '<li><a href="/">' + L("الرئيسية", "Home") + '</a></li><li><a href="/campaigns/">' + L("الحملات", "Campaigns") + "</a></li>" +
+        '<li aria-current="page">' + LT(c.title) + "</li></ol></nav>" +
         (c.type === "urgent" ? '<div><span class="badge urgent">' + L("حملة عاجلة", "Urgent campaign") + "</span></div>" : '<div><span class="badge">' + L("حملة مستمرة", "Ongoing campaign") + "</span></div>") +
         "<h1>" + LT(c.title) + "</h1><p>" + LT(c.desc) + "</p></div></section>" +
         '<section class="section-tight"><div class="container detail-layout"><div class="stack">' +
@@ -849,6 +868,12 @@
             '<button type="button" class="copy-btn" data-copy="' + esc(f[1]) + '" data-ar-aria-label="نسخ" data-en-aria-label="Copy" aria-label="Copy">' + icon("copy") + "</button></div>";
         });
       }
+      if (m.fields) {
+        html += '<div class="pay-tools"><button type="button" class="btn btn-sm btn-outline copy-all">' + icon("copy") + L("نسخ كل التفاصيل", "Copy all details") + "</button>" +
+          '<button type="button" class="btn btn-sm btn-outline print-details">' + icon("printer") + L("طباعة / حفظ PDF", "Print / save PDF") + "</button>" +
+          '<span class="share-done" role="status"></span></div>' +
+          '<p class="print-only">' + L("هاند چودنس (يد الخير) · handgoodness.org · واتساب ", "Hand of Goodness · handgoodness.org · WhatsApp ") + '<bdi dir="ltr">' + WA_NUM + "</bdi></p>";
+      }
       if (m.wa) {
         html += "<p>" + L(m.wa[0], m.wa[1]) + '</p><div class="kv"><div><div class="k">' + L("واتساب", "WhatsApp") + '</div><div class="v">' + WA_NUM + "</div></div>" +
           '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحبًا، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("message-circle") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
@@ -860,6 +885,20 @@
         L("بعد إتمام الدفع، يرجى ملء النموذج أدناه ورفع إيصال الدفع.", "After completing your payment, please fill out the form below and upload your receipt.") + "</div></div></div>";
       box.innerHTML = html;
       applyLangAttrs(box);
+      var ca = $(".copy-all", box);
+      if (ca) ca.addEventListener("click", function () {
+        var txt = tr(m.title[0], m.title[1]) + "\n" + m.fields.map(function (f) { return tr(f[0][0], f[0][1]) + ": " + f[1]; }).join("\n");
+        var done = function () { var st = $(".pay-tools .share-done", box); st.textContent = tr("تم نسخ كل التفاصيل ✓", "All details copied ✓"); setTimeout(function () { st.textContent = ""; }, 2200); };
+        var fallback = function () { var t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { if (document.execCommand("copy")) done(); } catch (err) {} t.remove(); };
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+      });
+      var pd = $(".print-details", box);
+      if (pd) pd.addEventListener("click", function () {
+        document.body.classList.add("print-pay");
+        var off = function () { document.body.classList.remove("print-pay"); window.removeEventListener("afterprint", off); };
+        window.addEventListener("afterprint", off);
+        window.print();
+      });
       $$(".copy-btn", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var val = b.getAttribute("data-copy");

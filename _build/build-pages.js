@@ -72,6 +72,8 @@ const ICONS = {
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
   layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   building: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
@@ -224,7 +226,7 @@ function ogName(file) {
   return file.replace(/\.html$/, "");
 }
 
-function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, scripts = true, bodyAttrs = "" }) {
+function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, scripts = true, bodyAttrs = "", jsonld = null }) {
   const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-lang="ar" data-theme="light" class="no-js" data-title-ar="${titleAr}" data-title-en="${titleEn}">
 <head>
@@ -258,7 +260,8 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <script>${THEME_JS}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=${ver("assets/css/style.css")}">
-</head>
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
+` : ""}</head>
 <body data-page="${page}"${bodyAttrs}>
 ${SPRITE}
 <a class="skip-link" href="#main">${L("تخطَّ إلى المحتوى", "Skip to content")}</a>
@@ -347,7 +350,11 @@ const galleryFilters = (id) => `<div class="filters" id="${id}" role="group" ${a
 </div>`;
 
 layout({
-  file: "index.html", page: "home", active: "home",
+  file: "index.html",
+  jsonld: (() => { const sb = { window: {} }; require("vm").runInNewContext(fs.readFileSync(path.join(OUT, "assets/js/data.js"), "utf8"), sb); const st = sb.window.HG_DATA.settings;
+    return { "@context": "https://schema.org", "@type": "NGO", name: "Hand of Goodness", alternateName: ["هاند چودنس", "يد الخير"],
+      url: "https://handgoodness.org/", logo: "https://handgoodness.org/assets/img/brand/logo.png",
+      email: st.email, telephone: st.phone, areaServed: "Gaza Strip", sameAs: Object.values(st.social || {}).filter(Boolean) }; })(), page: "home", active: "home",
   titleAr: "هاند چودنس (يد الخير) | يدًا بيد، نُعيد لغزة الأمل",
   titleEn: "Hand of Goodness | Hand in Hand, Let's Restore Hope in Gaza",
   descAr: "هاند چودنس (يد الخير) مؤسسة إنسانية مجتمعية من غزة، تأسست في يوليو 2024، تُعيد الأمل وتصون كرامة العائلات والأطفال عبر الإغاثة والتعليم والدعم المجتمعي.",
@@ -738,7 +745,13 @@ ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع ا�
 <section class="section">
   <div class="container">
     ${secHead({ title: ["تصفح حملاتنا", "Browse Our Campaigns"], lead: ["انقر على أي حملة لمعرفة المزيد وتقديم تبرع", "Click on any campaign to learn more and make a donation"], center: false })}
+    <div class="camp-search" role="search">
+      <label class="sr-only" for="camp-q">${L("ابحث في الحملات", "Search campaigns")}</label>
+      ${I("search")}<input type="search" id="camp-q" autocomplete="off" ${attr("placeholder", "ابحث عن حملة: ماء، أيتام، طعام…", "Search: water, orphans, food…")}>
+      <span class="camp-count muted" id="camp-count" aria-live="polite"></span>
+    </div>
     <div class="grid grid-3" id="campaigns-grid"></div>
+    <p class="empty" id="camp-none" hidden>${L("ما في حملة بهالاسم. جرّب كلمة ثانية.", "No campaign matches that. Try another word.")}</p>
   </div>
 </section>
 
@@ -812,6 +825,10 @@ HG.campaigns.forEach((c) => {
     titleAr: escA(c.title.ar) + " | هاند چودنس", titleEn: escA(c.title.en) + " | Hand of Goodness",
     descAr: escA(shortDesc(c.desc.ar)), descEn: escA(shortDesc(c.desc.en)),
     body: `<div id="campaign-root"><section class="section"><div class="container center"><span class="spinner" style="margin:auto"></span></div></section></div>`,
+    jsonld: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "الرئيسية", item: "https://handgoodness.org/" },
+      { "@type": "ListItem", position: 2, name: "الحملات", item: "https://handgoodness.org/campaigns/" },
+      { "@type": "ListItem", position: 3, name: c.title.ar, item: `https://handgoodness.org/campaigns/${slug}` }] },
   });
 });
 const CAMPAIGN_SLUGS = [...usedSlugs];
