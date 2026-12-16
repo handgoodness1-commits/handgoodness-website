@@ -146,6 +146,7 @@
       else if (y < lastY - 6 || y < 480 || keep) header.classList.remove("is-hidden");
       if (Math.abs(y - lastY) > 6) lastY = y;
       header.style.setProperty("--progress", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      var tt = $(".to-top"); if (tt) tt.style.setProperty("--read", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
     };
     window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     if (header) header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
@@ -153,7 +154,7 @@
     toTop.type = "button"; toTop.className = "to-top";
     toTop.setAttribute("data-ar-aria-label", "العودة للأعلى"); toTop.setAttribute("data-en-aria-label", "Back to top");
     toTop.setAttribute("aria-label", lang() === "ar" ? "العودة للأعلى" : "Back to top");
-    toTop.innerHTML = icon("arrow-right", "up");
+    toTop.innerHTML = icon("arrow-right", "up") + '<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" pathLength="100"/></svg>';
     toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
     document.body.appendChild(toTop);
     window.addEventListener("scroll", function () { toTop.classList.toggle("is-on", window.scrollY > 900); }, { passive: true });
@@ -488,6 +489,8 @@
       (navigator.share ? '<button type="button" class="btn btn-primary share-native" data-title="' + esc(title) + '" data-url="' + esc(url) + '">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
       '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("message-circle") + "</a>" +
       '<a class="share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + icon("facebook") + "</a>" +
+      '<a class="share-btn tg" href="https://t.me/share/url?url=' + encodeURIComponent(url) + "&text=" + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer" aria-label="Telegram">' + icon("send") + "</a>" +
+      '<a class="share-btn xx" href="https://x.com/intent/post?url=' + encodeURIComponent(url) + "&text=" + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer" aria-label="X">' + icon("x-logo") + "</a>" +
       '<button type="button" class="share-btn share-copy" data-url="' + esc(url) + '" data-ar-aria-label="نسخ الرابط" data-en-aria-label="Copy link" aria-label="' + (lang() === "ar" ? "نسخ الرابط" : "Copy link") + '">' + icon("copy") + "</button>" +
       '<button type="button" class="share-btn share-print" data-ar-aria-label="طباعة / حفظ PDF" data-en-aria-label="Print / save PDF" aria-label="' + (lang() === "ar" ? "طباعة / حفظ PDF" : "Print / save PDF") + '">' + icon("printer") + "</button>" +
       '<span class="share-done" role="status"></span></div></div>';
@@ -1061,7 +1064,9 @@
       if (m.fields) {
         html += '<p class="muted">' + L("انسخ التفاصيل أدناه لإكمال الدفع", "Copy the details below to complete your payment") + "</p>";
         m.fields.forEach(function (f) {
-          html += '<div class="kv"><div><div class="k">' + L(f[0][0], f[0][1]) + '</div><div class="v">' + esc(f[1]) + "</div></div>" +
+          // IBAN in groups of four that never split across lines (copy stays exact)
+          var shown = f[0][1] === "IBAN" ? String(f[1]).replace(/\s+/g, "").match(/.{1,4}/g).map(function (g) { return '<span class="grp">' + esc(g) + "</span>"; }).join(" ") : esc(f[1]);
+          html += '<div class="kv"><div><div class="k">' + L(f[0][0], f[0][1]) + '</div><div class="v"><bdi dir="ltr">' + shown + "</bdi></div></div>" +
             '<button type="button" class="copy-btn" data-copy="' + esc(f[1]) + '" data-ar-aria-label="نسخ" data-en-aria-label="Copy" aria-label="Copy">' + icon("copy") + "</button></div>";
         });
       }
@@ -1254,6 +1259,77 @@
 
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".share-print")) window.print(); });
 
+  // "Install the app": only shown where the browser offers it (Android Chrome, desktop Chrome / Edge)
+  function initInstall() {
+    var btns = $$(".install-app"), evt = null;
+    if (!btns.length) return;
+    var standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); evt = e;
+      if (!standalone) btns.forEach(function (b) { b.hidden = false; });
+    });
+    window.addEventListener("appinstalled", function () { evt = null; btns.forEach(function (b) { b.hidden = true; }); });
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!evt) return;
+        evt.prompt();
+        (evt.userChoice || Promise.resolve()).then(function () { evt = null; btns.forEach(function (x) { x.hidden = true; }); });
+      });
+    });
+  }
+
+  // How much of a form is done: required fields filled (texts need 20+ letters, emails must look right)
+  function fieldDone(field) {
+    var el = $("input:not([type=checkbox]):not(.hp input), select, textarea", field);
+    if (!el) return true;
+    if (el.type === "file") return !!(el.files && el.files.length);
+    var v = String(el.value || "").trim();
+    if (el.tagName === "TEXTAREA") return v.length >= 20;
+    if (el.type === "email") return EMAIL_RE.test(v);
+    if (el.id === "d-amount") return parseFloat(v.replace(",", ".")) > 0;
+    return v.length > 0;
+  }
+  function requiredFields(form) {
+    return $$(".field", form).filter(function (f) { return $(".req", f); });
+  }
+  function initFormProgress() {
+    var form = $("#volunteer-form");
+    if (!form) return;
+    var box = document.createElement("div");
+    box.className = "form-progress"; box.setAttribute("aria-live", "polite");
+    box.innerHTML = '<div class="fp-bar"><span></span></div><span class="fp-text"></span>';
+    form.insertBefore(box, form.firstChild);
+    var update = function () {
+      var req = requiredFields(form), done = req.filter(fieldDone).length, all = req.length;
+      $(".fp-bar span", box).style.width = (all ? Math.round(done / all * 100) : 0) + "%";
+      box.classList.toggle("is-done", done === all);
+      $(".fp-text", box).textContent = done === all ? tr("كل الحقول المطلوبة جاهزة ✓ بتقدر ترسل", "All required fields done ✓ ready to send")
+        : tr("أكملت " + done + " من " + all + " حقول مطلوبة", done + " of " + all + " required fields done");
+    };
+    form.addEventListener("input", update); form.addEventListener("change", update);
+    form.addEventListener("reset", function () { setTimeout(update, 0); });
+    document.addEventListener("hg:lang", update);
+    setTimeout(update, 50);
+  }
+  function initDonateSteps() {
+    var form = $("#donate-form");
+    if (!form) return;
+    var heads = $$(".donate-step .step-head .n");
+    heads.forEach(function (n) { n.setAttribute("data-n", n.textContent.trim()); });
+    var update = function () {
+      var ok = [!!($("#d-campaign") || {}).value, !!donate.method, requiredFields(form).every(fieldDone)];
+      heads.forEach(function (n, i) {
+        var was = n.classList.contains("is-done");
+        if (ok[i] === was) return;
+        n.classList.toggle("is-done", ok[i]);
+        n.innerHTML = ok[i] ? icon("check") : n.getAttribute("data-n");
+      });
+    };
+    ["input", "change", "click"].forEach(function (t) { document.addEventListener(t, function () { setTimeout(update, 0); }); });
+    form.addEventListener("reset", function () { setTimeout(update, 0); });
+    setTimeout(update, 50);
+  }
+
   function renderPage() {
     var p = document.body.getAttribute("data-page");
     if (pages[p]) pages[p]();
@@ -1296,6 +1372,9 @@
     initCounters();
     initScrollMemory();
     initVideoPause();
+    initInstall();
+    initFormProgress();
+    initDonateSteps();
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });

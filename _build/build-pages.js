@@ -94,6 +94,9 @@ const ICONS = {
   instagram: '<rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/>',
   "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  "x-logo": '<path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78Zm-1.08 16.2h1.7L7.4 4.73H5.57Z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
 };
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(ICONS)
   .map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")}</defs></svg>`;
@@ -191,6 +194,7 @@ const footer = `<footer class="site-footer">
     </div>
     <div class="footer-bottom">
       <p>&copy; 2024–<span id="year">2026</span> ${L("هاند چودنس (يد الخير). جميع الحقوق محفوظة. | غزة، فلسطين", "Hand of Goodness. All rights reserved. | Gaza, Palestine")}</p>
+      <button type="button" class="install-app" hidden>${I("download")}${L("ثبّت الموقع على جهازك", "Install the app")}</button>
       <p class="ltr">handgoodness.org</p>
     </div>
   </div>
@@ -255,7 +259,8 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" type="image/png" href="assets/img/brand/logo.png">
-<link rel="apple-touch-icon" href="assets/img/brand/logo.png">
+<link rel="apple-touch-icon" href="/assets/img/brand/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <script>${THEME_JS}</script>

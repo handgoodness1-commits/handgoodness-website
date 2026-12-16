@@ -1146,3 +1146,36 @@ html:not(.no-js) :is(.campaign-card .thumb, .g-item, .thumbs button):has(> img:n
   body[data-page="campaign"] .thumbs img { opacity: 1 !important; }
   body[data-page="campaign"] .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* ==================================================================
+   UX pass 11: install app, form progress, share buttons, reading ring
+   ================================================================== */
+.install-app { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .95rem; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; opacity: .9; }
+.install-app[hidden] { display: none; }
+.install-app:hover { background: var(--brand); color: var(--ink); border-color: var(--brand); opacity: 1; }
+.install-app .i { width: 17px; height: 17px; }
+
+.form-progress { position: sticky; top: .6rem; z-index: 5; display: flex; align-items: center; gap: .8rem; margin: -.3rem 0 1.4rem; padding: .6rem .85rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.form-progress .fp-bar { flex: 1 1 auto; height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.form-progress .fp-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--brand); transition: width .35s var(--ease); }
+.form-progress .fp-text { flex: 0 0 auto; font-size: .85rem; font-weight: 600; color: var(--text-2); }
+.form-progress.is-done { border-color: var(--success); }
+.form-progress.is-done .fp-bar span { background: var(--success); }
+.form-progress.is-done .fp-text { color: var(--success); }
+@media (max-width: 560px) { .form-progress { flex-direction: column; align-items: stretch; gap: .4rem; } .form-progress .fp-text { text-align: center; } }
+
+.step-head .n { transition: background-color .3s, color .3s; }
+.step-head .n.is-done { background: var(--success) !important; color: #fff !important; }
+.step-head .n.is-done .i { width: 22px; height: 22px; }
+
+.share-btn.tg:hover { background: #229ed9; border-color: #229ed9; color: #fff; }
+.share-btn.xx:hover { background: #000; border-color: #000; color: #fff; }
+html[data-theme="dark"] .share-btn.xx:hover { background: #fff; border-color: #fff; color: #000; }
+
+.to-top { position: fixed; }
+.to-top .ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); transform: rotate(-90deg); pointer-events: none; }
+.to-top .ring circle { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--read, 0) * 100); }
+@media print { .install-app, .form-progress { display: none !important; } }
+/* amounts never split across lines ($6 / 00) */
+.raised-pill strong, .funding strong, .summary strong { white-space: nowrap; unicode-bidi: isolate; }
+.kv .v .grp { white-space: nowrap; word-break: keep-all; }
