@@ -261,6 +261,7 @@
     var tx = 0, ty = 0;
     d.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
     d.addEventListener("touchend", function (e) {
+      if (d.classList.contains("lb-zoomed")) return;
       var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && LB.items.length > 1) lbGo((dx < 0) !== (root.dir === "rtl") ? 1 : -1);
       else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) lbClose();
@@ -271,10 +272,60 @@
     document.addEventListener("keydown", function (e) {
       if (!d.classList.contains("is-open")) return;
       var rtl = root.dir === "rtl";
+      if (e.key === "Escape" && d.classList.contains("lb-zoomed")) return lbZoomReset();
       if (e.key === "Escape") lbClose();
       if (e.key === "ArrowRight") lbGo(rtl ? -1 : 1);
       if (e.key === "ArrowLeft") lbGo(rtl ? 1 : -1);
     });
+  }
+  var Z = { on: false, x: 0, y: 0, img: null };
+  function lbZoomApply() {
+    if (!Z.img) return;
+    Z.img.style.transform = Z.on ? "translate(" + Z.x + "px," + Z.y + "px) scale(2)" : "";
+  }
+  function lbZoomReset() {
+    Z.on = false; Z.x = Z.y = 0; lbZoomApply();
+    if (LB.el) LB.el.classList.remove("lb-zoomed");
+  }
+  function lbClamp() {
+    var w = Z.img.offsetWidth / 2, h = Z.img.offsetHeight / 2;
+    Z.x = Math.max(-w, Math.min(w, Z.x)); Z.y = Math.max(-h, Math.min(h, Z.y));
+  }
+  function lbZoomAt(cx, cy) {
+    if (Z.on) return lbZoomReset();
+    var r = Z.img.getBoundingClientRect();
+    Z.on = true; Z.x = -(cx - r.left - r.width / 2); Z.y = -(cy - r.top - r.height / 2);
+    lbClamp(); lbZoomApply();
+    LB.el.classList.add("lb-zoomed");
+  }
+  function lbZoomable(img) {
+    Z.img = img; lbZoomReset();
+    var lastTap = 0, lastTouchZoom = 0, drag = null;
+    img.addEventListener("dblclick", function (e) {
+      if (Date.now() - lastTouchZoom < 600) return;
+      e.preventDefault(); lbZoomAt(e.clientX, e.clientY);
+    });
+    img.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, y: e.clientY, ox: Z.x, oy: Z.y, moved: false, id: e.pointerId };
+      if (Z.on) { try { img.setPointerCapture(e.pointerId); } catch (er) {} img.classList.add("is-dragging"); }
+    });
+    img.addEventListener("pointermove", function (e) {
+      if (!drag || !Z.on) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+      Z.x = drag.ox + dx; Z.y = drag.oy + dy; lbClamp(); lbZoomApply();
+    });
+    var end = function (e) {
+      img.classList.remove("is-dragging");
+      if (drag && !drag.moved && e.type === "pointerup" && e.pointerType !== "mouse") {
+        var now = Date.now();
+        if (now - lastTap < 320) { lastTap = 0; lastTouchZoom = now; lbZoomAt(e.clientX, e.clientY); }
+        else lastTap = now;
+      }
+      drag = null;
+    };
+    img.addEventListener("pointerup", end);
+    img.addEventListener("pointercancel", end);
   }
   function lbOpen(items, index) {
     lbBuild();
@@ -290,6 +341,7 @@
     if (!LB.el) return;
     if (fromBack !== true && LB.el.classList.contains("is-open") && history.state && history.state.hgLayer === "lightbox") history.back();
     LB.el.classList.remove("is-open");
+    lbZoomReset(); Z.img = null;
     $(".lb-stage", LB.el).innerHTML = "";
     document.body.style.overflow = "";
     if (LB.last && LB.last.focus) LB.last.focus();
@@ -313,8 +365,10 @@
       stage.innerHTML = '<div class="lb-video"><iframe src="' + esc(ytEmbed(it.src)) + '" title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
     } else {
       var alt = String(it.caption || "").replace(/<[^>]*>/g, "").trim() || tr("صورة", "Photo") + " " + (LB.index + 1) + " / " + LB.items.length;
-      stage.innerHTML = '<div><img src="' + esc(it.src) + '" alt="' + esc(alt) + '">' + (it.caption ? '<p class="lb-caption">' + it.caption + "</p>" : "") + "</div>";
+      stage.innerHTML = '<div><img src="' + esc(it.src) + '" alt="' + esc(alt) + '" draggable="false">' + (it.caption ? '<p class="lb-caption">' + it.caption + "</p>" : "") + "</div>";
+      lbZoomable($("img", stage));
     }
+    if (it.type === "VIDEO") { lbZoomReset(); Z.img = null; }
   }
 
   /* ------------------------------------------------------------------
@@ -532,8 +586,19 @@
           $("#camp-none").hidden = shown > 0;
           $("#camp-count").textContent = words.length ? shown + " " + tr("من", "of") + " " + DATA.campaigns.length : "";
         };
-        q.addEventListener("input", run);
+        // the search lives in the link (?q=water), so it can be shared and survives "back"
+        var saveQ = function () {
+          if (!history.replaceState) return;
+          var u = new URL(location.href), v = q.value.trim();
+          if (v) u.searchParams.set("q", v); else u.searchParams.delete("q");
+          history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+        };
+        var qt;
+        q.addEventListener("input", function () { run(); clearTimeout(qt); qt = setTimeout(saveQ, 350); });
+        var fromUrl = new URLSearchParams(location.search).get("q");
+        if (fromUrl) { q.value = fromUrl; run(); }
       }
+      renderRecent();
       var n = $("#stat-campaigns");
       if (n) { n.setAttribute("data-count", DATA.campaigns.length); n.textContent = DATA.campaigns.length; }
     },
@@ -556,6 +621,7 @@
           '</p><div class="btn-row center"><a class="btn btn-primary" href="/campaigns/">' + L("العودة للحملات", "Back to campaigns") + "</a></div></div></section>";
         return;
       }
+      rememberCampaign(c.id);
       root.setAttribute("data-title-ar", c.title.ar + " | هاند چودنس");
       root.setAttribute("data-title-en", c.title.en + " | Hand of Goodness");
       document.title = root.getAttribute("data-title-" + lang());
@@ -1036,6 +1102,67 @@
   /* ------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------ */
+  // Campaigns the visitor opened lately (this device only), shown as quick links on /campaigns
+  var RECENT_KEY = "hg-recent";
+  function readRecent() {
+    try { var a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function rememberCampaign(id) {
+    var a = readRecent().filter(function (x) { return x !== id; });
+    a.unshift(id);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 4))); } catch (e) {}
+  }
+  function renderRecent() {
+    var box = $("#camp-recent"), anchor = $(".camp-search");
+    if (!anchor) return;
+    var list = readRecent().map(function (id) { return DATA.campaigns.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean);
+    if (!list.length) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "camp-recent"; box.className = "recent-camps";
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      box.addEventListener("click", function (e) {
+        if (!e.target.closest(".recent-clear")) return;
+        try { localStorage.removeItem(RECENT_KEY); } catch (er) {}
+        box.remove();
+      });
+    }
+    box.innerHTML = '<span class="recent-label">' + icon("clock") + L("شفتها مؤخراً", "Recently viewed") + "</span>" +
+      list.map(function (c) { return '<a class="recent-pill" href="' + esc(campaignUrl(c)) + '">' + L(c.title.ar, c.title.en) + "</a>"; }).join("") +
+      '<button type="button" class="recent-clear" data-ar-aria-label="مسح القائمة" data-en-aria-label="Clear list" aria-label="' + (lang() === "ar" ? "مسح القائمة" : "Clear list") + '">' + icon("x") + "</button>";
+    applyLangAttrs(box);
+  }
+
+  // Coming "back" to a list page puts you where you were (the lists are drawn by script,
+  // so the browser's own restore often lands too early, before the cards exist)
+  function initScrollMemory() {
+    var p = document.body.getAttribute("data-page");
+    if (["home", "campaigns", "gallery"].indexOf(p) < 0 || !window.sessionStorage) return;
+    var key = "hg-scroll:" + location.pathname;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pagehide", function () { try { sessionStorage.setItem(key, String(Math.round(window.scrollY))); } catch (e) {} });
+    var nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    var type = nav ? nav.type : (performance.navigation && performance.navigation.type === 2 ? "back_forward" : "navigate");
+    var y = parseInt(sessionStorage.getItem(key) || "", 10);
+    if ((type !== "back_forward" && type !== "reload") || !(y > 0) || location.hash) return;
+    var go = function () { window.scrollTo({ top: Math.min(y, document.documentElement.scrollHeight - innerHeight), behavior: "instant" }); };
+    go(); requestAnimationFrame(go); setTimeout(go, 120);
+  }
+
+  // Videos on the page pause when scrolled out of sight, and only one plays at a time
+  function initVideoPause() {
+    var vids = $$("video");
+    if (!vids.length) return;
+    vids.forEach(function (v) {
+      v.addEventListener("play", function () { vids.forEach(function (o) { if (o !== v && !o.paused) o.pause(); }); });
+    });
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (ens) {
+      ens.forEach(function (en) { if (!en.isIntersecting && !en.target.paused) en.target.pause(); });
+    }, { threshold: 0.2 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+
   function renderPage() {
     var p = document.body.getAttribute("data-page");
     if (pages[p]) pages[p]();
@@ -1067,6 +1194,8 @@
     initLiveValidation();
     init404();
     initCounters();
+    initScrollMemory();
+    initVideoPause();
     document.addEventListener("hg:lang", function () {
       // donate selects and countries are refreshed by their own listeners
     });
