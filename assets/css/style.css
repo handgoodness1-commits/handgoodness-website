@@ -1050,3 +1050,22 @@ body:has(.net-notice.is-on) .sticky-donate { bottom: 3.2rem; }
 .nf-suggest { margin: 1.4rem auto 0; display: grid; justify-items: center; gap: .6rem; }
 .nf-suggest .btn { white-space: normal; text-align: center; }
 .quick-links.nf-links { margin-top: 2.2rem; flex-wrap: wrap; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+
+/* ==========================================================================
+   UX pass 7: theme reveal, text counters, contact copy
+   ========================================================================== */
+html.theme-vt::view-transition-old(root) { animation: none; }
+html.theme-vt::view-transition-new(root) { animation: themeReveal .6s cubic-bezier(.4, 0, .2, 1) both; }
+html.theme-vt .site-header { view-transition-name: none; }
+@keyframes themeReveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+
+.char-count { display: block; margin-top: .35rem; font-size: .85rem; color: var(--muted); text-align: end; transition: color .2s; }
+.char-count.ok { color: #1f9d55; font-weight: 600; }
+html[data-theme="dark"] .char-count.ok { color: #4ade80; }
+
+.contact-wrap { position: relative; display: grid; }
+.contact-wrap > .contact-card { height: 100%; }
+.contact-copy { position: absolute; top: .8rem; inset-inline-end: .8rem; z-index: 2; }
