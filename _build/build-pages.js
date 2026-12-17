@@ -456,80 +456,38 @@ layout({
   titleAr: "من نحن | هاند چودنس", titleEn: "About Us | Hand Goodness",
   descAr: "تعرّف على هاند چودنس: مؤسسة غير ربحية مجتمعية من غزة، مسجلة رسمياً، تعمل منذ يوليو 2024 بقيم الكرامة والشفافية والمسؤولية.",
   descEn: "Meet Hand Goodness: a registered, community-led humanitarian organization from Gaza working since July 2024 with dignity, transparency and responsibility.",
+  og: { img: "about-who", w: 1200, h: 800 },
   body: `
-${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who We Are"], img: "assets/img/photos/gaza-food-aid.jpg",
-  lead: ["هاند چودنس – مؤسسية غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه. انطلقت مسيرتنا في يوليو 2024، من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لتمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة، والمسؤولية، والاحترام التام.", "Hand Goodness is a community-led humanitarian organization founded in July 2024, during the war in Gaza, as a local effort to extend a hand of care to children and families guided by dignity, responsibility, and respect."] })}
+${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about-banner.jpg",
+  lead: ["هاند چودنس – مؤسسة غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه، انطلقت في يوليو 2024 من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لكي تمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة والمسؤولية والاحترام التام.", "Hand Goodness is a local nonprofit organization that beats with the spirit of its community and draws its strength from its solidarity. It began in July 2024 from the heart of suffering during the war on Gaza, as an initiative born of hardship to extend a helping hand to children and families, with values rooted in dignity, responsibility and full respect."] })}
 
 <section class="section-tight">
   <div class="container">
-    <div class="grid grid-3" aria-hidden="true">
-      <div class="media-frame reveal" style="aspect-ratio:4/3"><img src="assets/img/photos/gaza-food-aid.jpg" alt="" loading="lazy"></div>
-      <div class="media-frame reveal" style="aspect-ratio:4/3"><img src="assets/img/photos/gaza-water-aid.jpg" alt="" loading="lazy"></div>
-      <div class="media-frame reveal" style="aspect-ratio:4/3"><img src="assets/img/photos/gaza-children-aid.jpg" alt="" loading="lazy"></div>
-    </div>
-    <div class="container-sm" style="margin:3rem auto 0">
+    <div class="container-sm" style="margin:0 auto">
       <div class="stack lead reveal">
-        ${P("نحن مؤسسة مسجلة قانونياً لدى الدوائر الرسمية في رام الله، ونعتمد في عملنا نهجاً ميدانياً يضع الاحتياجات الفعلية لأهلنا على رأس الأولويات، مع الالتزام بأخلاقيات العمل الإنساني ومعايير الشفافية.", "We are a legally registered organization in Ramallah. We work in the field, putting our people's real needs first, guided by humanitarian ethics and transparency.")}
-        ${P('<span class="hl">ينطلق عملنا من إيمان راسخ بأن العطاء الحقيقي هو ما يصون عزة النفس ولا ينال منها</span>، وأن التغيير المنشود يُبنى بجسور الثقة وفعل الخير المشترك.', 'Our work rests on a firm belief: <span class="hl">true giving protects dignity and never hurts it</span>, and real change is built on trust and shared good deeds.')}
+        ${P("نحن مؤسسة مسجلة قانونياً لدى الدوائر الرسمية في رام الله، ونعتمد في عملنا نهجاً ميدانياً يضع الاحتياجات الفعلية لأهلنا على رأس الأولويات، مع الالتزام بأخلاقيات العمل الإنساني ومعايير الشفافية.", "We are a legally registered organization with the official authorities in Ramallah. We work in the field, putting our people's real needs first, while upholding humanitarian ethics and standards of transparency.")}
+        ${P('<span class="hl">ينطلق عملنا من إيمانٍ راسخٍ بأن العطاءَ الحقيقي هو ما يصون عزة النفس ولا ينال منها</span>، وأن التغيير المنشود يُبنى بجسور الثقة وفعل الخير المشترك.', 'Our work rests on a firm belief: <span class="hl">true giving protects dignity and never takes from it</span>, and the change we seek is built on bridges of trust and shared good deeds.')}
       </div>
     </div>
   </div>
 </section>
 
 <section class="section bg-soft">
-  <div class="container split">
+  <div class="container split story-split">
     <div class="reveal">
       <div class="icon-box">${I("leaf")}</div>
-      <h2>${L("بداية القصة", "Why We Exist")}</h2>
-      ${ALT("بداية القصة", "Why We Exist")}
+      <h2>${L("بداية القصة", "How It Began")}</h2>
+      ${ALT("بداية القصة", "How It Began")}
       <div class="stack">
-        ${P("بدأت هاند چودنس من أفعال خير بسيطة، في وقت كان فيه التكاتف هو طوق النجاة الوحيد.", "Hand Goodness began with simple good deeds, when unity was the only lifeline.", "lead")}
-        ${P("ومع تعطّل تفاصيل الحياة اليومية في غزة وتفاقم الصعاب، اخترنا أن نركز على تقديم دعم عملي وإنساني ملموس، يساعد العائلات على تأمين احتياجاتها الأساسية، بمنهجيةٍ تحفظ كرامتهم وتصون عزة نفوسهم. وبدلاً من الاكتفاء برواية مآسي الأزمة، نحرص أن يكون عملنا تجسيداً حياً للأمل، وقوة الإرادة، وقيمة التكافل المجتمعي.", "As daily life in Gaza broke down and hardships grew, we chose to focus on practical, humane support that helps families meet their basic needs in a way that protects their dignity and self-respect. Rather than only telling the story of the crisis, we make our work a living picture of hope, will and solidarity.")}
-        ${P("إن كل خطوة نخطوها اليوم ما كانت لترى النور لولا شراكة داعمينا الذين اختاروا الوقوف معنا بوعي تام ومسؤولية صادقة.", "Every step we take today is made possible by supporters who chose to stand with us, aware and responsible.")}
+        ${P("بدأت هاند چودنس بخطوة صغيرة: أيدٍ اجتمعت على فعل الخير في أصعب أيام غزة، حين كان التكاتف هو طوق النجاة الوحيد.", "Hand Goodness began with a small step: hands that came together to do good in Gaza's hardest days, when solidarity was the only lifeline.", "lead")}
+        ${P("ومن تلك البداية البسيطة كبرت المبادرة لتصبح مؤسسة تحمل الأمل إلى العائلات، وتصون كرامتها في كل خطوة، بفضل داعمين آمنوا بالفكرة ووقفوا معنا.", "From that simple start, the initiative grew into an organization that carries hope to families and protects their dignity at every step, thanks to supporters who believed in the idea and stood with us.")}
+        ${P("شاهد القصة كما عشناها في الميدان.", "Watch the story as we lived it in the field.")}
       </div>
     </div>
     <div class="reveal">
-      <h3>${L("تعريف بهاند چودنس", "About Hand Goodness")}</h3>
-      ${ALT("تعريف بهاند چودنس", "About Hand Goodness")}
-      <div class="frame-accent"><div class="media-frame" style="aspect-ratio:16/10">
-        <video src="assets/video/handgoodness-introduction.mp4" poster="assets/img/photos/children-supplies.jpg" controls playsinline preload="none" ${attr("aria-label", "تعريف بهاند چودنس", "About Hand Goodness")}></video>
+      <div class="frame-accent story-video"><div class="media-frame">
+        <video src="assets/video/about-story.mp4" poster="assets/img/photos/about-story-cover.jpg" controls playsinline preload="none" ${attr("aria-label", "بداية قصة هاند چودنس", "How Hand Goodness began")}></video>
       </div></div>
-    </div>
-  </div>
-</section>
-
-<section class="video-band">
-  <img src="assets/img/photos/gaza-team-volunteers.jpg" alt="" loading="lazy">
-  <div class="container reveal">
-    <span class="eyebrow">${L("هدفنا", "Our Purpose")}</span>
-    <h2>${L("رسالتنا", "Our Mission")}</h2>
-    ${P("تتمثل رسالتنا في إحياء الأمل وصون كرامة الأطفال والعائلات في غزة، من خلال تقديم الدعم الإنساني، والتعليم، ومبادرات الإغاثة، وترميم المآوي، مرتكزين في ذلك على أسمى قيم الشفافية، والرعاية، والاحترام.", "Our mission is to revive hope and protect the dignity of Gaza's children and families through humanitarian support, education, relief and shelter repair, grounded in transparency, care and respect.")}
-    ${P("هذه الرسالة هي البوصلة التي توجه خطانا ومنهجية عملنا، لنضمن أن كل يدٍ نمدها هي يد تسمو بالإنسان، وتعزز صمود المجتمع في وجه التحديات.", "This mission guides our steps and our methods, so every hand we offer lifts people up and strengthens the community.")}
-  </div>
-</section>
-
-<section class="section">
-  <div class="container container-sm">
-    <div class="sec-head reveal" style="margin-bottom:2rem">
-      <div class="icon-box">${I("target")}</div>
-      <h2>${L("منهجية عملنا", "Our Approach")}</h2>
-      ${ALT("منهجية عملنا", "Our Approach")}
-      ${P("نعتمد نهجاً مجتمعياً يستمد قوته من درايتنا بواقع أهل غزة، ومن التواصل المباشر والمستمر مع الناس في الميدان.", "Our approach is community-based, guided by local insights and direct engagement.", "lead")}
-    </div>
-    <ul class="check-list reveal">
-      ${approach.map(([a, e]) => `<li>${I("check")}<span>${L(a, e)}</span></li>`).join("\n      ")}
-    </ul>
-    <div class="card reveal" style="margin-top:2rem;border-inline-start:5px solid var(--brand)">
-      ${P("إن أهلنا في غزة ليسوا مجرد مستفيدين، بل هم شركاء حقيقيون، تصيغ أصواتهم وتطلعاتهم ملامح استجابتنا.", "Our people in Gaza are not just recipients; they are true partners whose voices shape our response.", "lead")}
-    </div>
-  </div>
-</section>
-
-<section class="section bg-soft">
-  <div class="container">
-    ${secHead({ eyebrow: ["ما نؤمن به", "What we stand for"], title: ["قيمنا الجوهرية", "Our Values"], lead: ["نرتكز في كافة أعمالنا على مبادئ راسخة، تشكل هويتنا وتوجه بوصلتنا الإنسانية:", "We are guided by clear principles in everything we do:"] })}
-    <div class="grid grid-4">
-      ${values.map(([ic, ta, te, da, de]) => `<div class="card hover reveal"><div class="icon-box">${I(ic)}</div><h3>${L(ta, te)}</h3>${P(da, de)}</div>`).join("\n      ")}
     </div>
   </div>
 </section>
@@ -548,19 +506,12 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
     <div class="approval reveal">
       <h3>${L("الاعتماد الرسمي", "Official Approval")}</h3>
       <p class="muted">${L("دولة فلسطين – وزارة الداخلية", "State of Palestine – Ministry of Interior")}</p>
-      <button type="button" class="g-item" style="aspect-ratio:auto;width:100%" data-lightbox="assets/img/photos/approuve.jpg" ${attr("aria-label", "عرض وثيقة الاعتماد الرسمي", "View official approval document")}>
-        <img src="assets/img/photos/approuve.jpg" alt="" width="1350" height="1800" loading="lazy">
+      <button type="button" class="g-item ap-light" style="aspect-ratio:auto;width:100%" data-lightbox="assets/img/photos/approval-light.jpg" ${attr("aria-label", "عرض وثيقة الاعتماد الرسمي", "View official approval document")}>
+        <img src="assets/img/photos/approval-light.jpg" alt="" width="1080" height="1350" loading="lazy">
       </button>
-    </div>
-  </div>
-</section>
-
-<section class="section bg-soft">
-  <div class="container">
-    <div class="statement reveal">
-      ${I("quote", "i-fill")}
-      ${P("نشأت هاند چودنس لأن ثمة قلوباً اختارت أن تبادر، ونفوساً آمنت بقيمة العطاء الواعي الممزوج بالأمل. ومعاً، نواصل مسيرتنا بكل مسؤولية، مسترشدين بقيم الكرامة الإنسانية، ومؤمنين بأن الخير المشترك هو السبيل الأسمى للتغيير.", "Hand Goodness exists because people choose to care with humility, intention, and hope. Together, we continue this work responsibly, guided by dignity and collective goodwill.")}
-      <div class="btn-row center" style="margin-top:2rem"><a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("ساند رسالتنا", "Support Our Mission")}${I("arrow-right", "flip")}</a></div>
+      <button type="button" class="g-item ap-dark" style="aspect-ratio:auto;width:100%" data-lightbox="assets/img/photos/approval-dark.jpg" ${attr("aria-label", "عرض وثيقة الاعتماد الرسمي", "View official approval document")}>
+        <img src="assets/img/photos/approval-dark.jpg" alt="" width="1080" height="1350" loading="lazy">
+      </button>
     </div>
   </div>
 </section>

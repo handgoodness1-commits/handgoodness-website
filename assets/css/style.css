@@ -1693,3 +1693,18 @@ html .review-card .avatar, html[data-theme="dark"] .review-card .avatar { backgr
 .review-card .flag { font-size: 1.05rem; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .review-card, .review-card::before { transition: none; } }
 .review-card .country .i { width: 14px; height: 14px; color: var(--brand); flex: none; }
+
+
+/* About: vertical story video + theme-matched approval document */
+.story-split { align-items: center; }
+.story-video { max-width: 360px; margin-inline: auto; }
+.story-video .media-frame { aspect-ratio: 9/16; }
+.story-video video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.approval .ap-light img, .approval .ap-dark img { border: 0; background: none; border-radius: 0; }
+.approval .ap-dark { display: none; }
+html[data-theme="dark"] .approval .ap-light { display: none; }
+html[data-theme="dark"] .approval .ap-dark { display: block; }
+.approval :is(.ap-light, .ap-dark) { background: none; border-radius: 0; overflow: visible; cursor: zoom-in; }
+.approval :is(.ap-light, .ap-dark)::after { display: none; }
+.approval :is(.ap-light, .ap-dark):hover img { transform: scale(1.02); }
+html[data-theme="dark"] .approval .ap-dark img { filter: none; }

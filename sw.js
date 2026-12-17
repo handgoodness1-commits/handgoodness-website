@@ -3,7 +3,7 @@
    - Pages: network first (always fresh), saved copy only when offline.
    - CSS/JS (versioned with ?v=), fonts and images: served from the saved copy, fetched once.
    - Anything on another site (Google forms, YouTube) is never touched. */
-var VERSION = "hg-v9";
+var VERSION = "hg-v10";
 var PAGES = VERSION + "-pages", ASSETS = VERSION + "-assets";
 var MAX_ASSETS = 220;
 
