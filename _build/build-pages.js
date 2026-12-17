@@ -14,9 +14,10 @@ const SOCIAL = [
   ["tiktok", "TikTok", "https://www.tiktok.com/@handgoodness1"],
   ["youtube", "YouTube", "https://www.youtube.com/@handgoodness1"],
   ["linkedin", "LinkedIn", "https://www.linkedin.com/company/handgoodness1"],
+  ["telegram", "Telegram", "https://t.me/handgoodness"],
 ];
 const socialLinks = () => SOCIAL.map(([ic, name, url]) => `<a href="${url}" target="_blank" rel="noopener me" aria-label="${name}">${I(ic)}</a>`).join("\n          ");
-const I = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const I = (n, cls = "") => `<svg class="i ic-${n} ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const attr = (name, ar, en) => `${name}="${ar}" data-ar-${name}="${ar}" data-en-${name}="${en}"`;
 
 function secHead({ eyebrow, title, lead, center = true, alt = true, h = "h2", id }) {
@@ -106,7 +107,9 @@ const ICONS = {
   "alert-circle": '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
-  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
+  linkedin: '',
+  whatsapp: '',
+  telegram: '<path d="M21.2 4.2 2.9 11.3c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.7 3.5c.6.4 1.4.1 1.6-.6l3.2-14.6c.2-.8-.6-1.5-1.4-1.2Z"/><path d="m7.5 14.6 10.3-7.2-7.4 8.5"/>',
   youtube: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
   tiktok: '<path d="M9 12a4 4 0 1 0 4 4V3a5 5 0 0 0 5 5"/>',
   "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>',
@@ -161,34 +164,24 @@ function header(active) {
 const footer = `<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-org">
+      <div class="footer-col footer-org">
         <a class="brand on-dark" href="index.html" aria-label="Hand of Goodness">
           <span class="brand-mark" style="width:52px"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
           <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
         </a>
-        <div style="margin-top:1.4rem">
-          <p class="footer-strong" style="font-weight:600">${L("مؤسسة هاند چودنس غير ربحية", "Hand of Goodness")}</p>
-          <p>${L("تأسست في يوليو 2024", "Founded July 2024")}</p>
-          <p>${L("مؤسسة مسجلة رسمياً لدى الدوائر الحكومية في رام الله", "Registered with the Government of Ramallah")}</p>
-          <p>${L("نطاق العمل: غزة، فلسطين.", "Where we work: Gaza, Palestine.")}</p>
-        </div>
-        <div class="social" style="justify-content:flex-start;margin-top:1.4rem">
+        <p class="footer-strong">${L("مؤسسة هاند چودنس - منظمة غير ربحية", "Hand of Goodness Foundation - a non-profit organization")}</p>
+        <p class="footer-note">${L("مسجلة رسمياً لدى الدوائر الحكومية في رام الله", "Officially registered with government offices in Ramallah")}</p>
+      </div>
+      <div class="footer-col">
+        <h4>${L("تواصل معنا", "Contact Us")}</h4>
+        <div class="social footer-social">
           ${socialLinks()}
-          <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("message-circle")}</a>
+          <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("whatsapp")}</a>
           <a href="mailto:handgoodness1@gmail.com" aria-label="Email">${I("mail")}</a>
         </div>
+        <p class="footer-note">${L("نبذل قصارى جهدنا للرد على رسائلكم في أقرب وقت ممكن", "We do our best to reply to your messages as soon as possible")}</p>
       </div>
-      <div>
-        <h4>${L("تواصل معنا", "Contact Us")}</h4>
-        <p data-l="ar" class="footer-note">نرحب باستفساراتكم عبر القنوات التالية:</p>
-        <div class="footer-contact">
-          <a href="mailto:handgoodness1@gmail.com">${I("mail")}<span class="ltr">handgoodness1@gmail.com</span></a>
-          <a href="https://wa.me/972567090719" target="_blank" rel="noopener">${I("message-circle")}<span>${L("واتساب", "WhatsApp")}: <span class="ltr">+972 56 709 0719</span></span></a>
-        </div>
-        <p class="footer-note">${L("نبذل قصارى جهدنا للرد على رسائلكم خلال 3 إلى 5 أيام عمل", "We do our best to reply within 3 to 5 working days")}</p>
-        <p class="footer-note">${L("كما نوفر قناة سرية للملاحظات والشكاوى، التزاماً منا بمبدأ المساءلة وضمان تواصل مسؤول وشفاف مع الجميع.", "We also offer a confidential channel for feedback and complaints, to stay accountable and transparent with everyone.")}</p>
-      </div>
-      <div>
+      <div class="footer-col">
         <h4>${L("روابط سريعة", "Quick Links")}</h4>
         <ul class="footer-links">
           ${QUICK.map(([href, , ar, en]) => `<li><a href="${href}">${L(ar, en)}</a></li>`).join("\n          ")}
@@ -197,12 +190,15 @@ const footer = `<footer class="site-footer">
     </div>
     <div class="footer-bottom">
       <p>&copy; 2024–<span id="year">2026</span> ${L("هاند چودنس. جميع الحقوق محفوظة. | غزة، فلسطين", "Hand of Goodness. All rights reserved. | Gaza, Palestine")}</p>
-      <button type="button" class="install-app" hidden>${I("download")}${L("ثبّت الموقع على جهازك", "Install the app")}</button>
-      <p class="ltr">handgoodness.org</p>
+      <button type="button" class="install-app">${I("download")}${L("ثبّت الموقع على جهازك", "Install the site on your device")}</button>
     </div>
   </div>
-</footer>
-<a class="wa-float" href="https://wa.me/972567090719" target="_blank" rel="noopener" ${attr("aria-label", "تواصل عبر واتساب", "Chat on WhatsApp")}>${WA_SVG}</a>`;
+</footer>`;
+// inner pages: no footer, just a way back to the home page (start side: right in Arabic, left in English)
+const pageEnd = `<nav class="page-end" ${attr("aria-label", "العودة للرئيسية", "Back to home")}>
+  <div class="container"><a class="btn btn-outline home-btn" href="index.html">${I("home")}${L("الرئيسية", "Home")}</a></div>
+</nav>`;
+const waFloat = `<a class="wa-float" href="https://wa.me/972567090719" target="_blank" rel="noopener" ${attr("aria-label", "تواصل عبر واتساب", "Chat on WhatsApp")}>${WA_SVG}</a>`;
 
 /* ---------------- head: previews, security, cache-busting ---------------- */
 const crypto = require("crypto");
@@ -277,7 +273,8 @@ ${header(active)}
 <main id="main">
 ${body}
 </main>
-${footer}
+${file === "index.html" ? footer : pageEnd}
+${waFloat}
 ${scripts ? `<script src="assets/js/data.js?v=${ver("assets/js/data.js")}" defer></script>
 <script src="assets/js/app.js?v=${ver("assets/js/app.js")}" defer></script>` : ""}
 </body>
@@ -828,7 +825,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
   <div class="container">
     <div class="grid grid-3">
       <a class="card hover contact-card reveal" href="mailto:handgoodness1@gmail.com"><div class="icon-box">${I("mail")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("البريد الإلكتروني", "Email")}</h2><span class="value">handgoodness1@gmail.com</span><span class="go">${L("انقر للإرسال", "Click to send")}${I("arrow-right", "flip")}</span></a>
-      <a class="card hover contact-card reveal" href="https://wa.me/972567090719" target="_blank" rel="noopener"><div class="icon-box">${I("message-circle")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("واتساب", "WhatsApp")}</h2><span class="value">+972 56-709-0719</span><span class="go">${L("افتح واتساب", "Open WhatsApp")}${I("arrow-right", "flip")}</span></a>
+      <a class="card hover contact-card reveal" href="https://wa.me/972567090719" target="_blank" rel="noopener"><div class="icon-box">${I("whatsapp")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("واتساب", "WhatsApp")}</h2><span class="value">+972 56-709-0719</span><span class="go">${L("افتح واتساب", "Open WhatsApp")}${I("arrow-right", "flip")}</span></a>
       <div class="card contact-card reveal"><div class="icon-box">${I("map-pin")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("الموقع الميداني", "Location")}</h2><span class="value" style="direction:inherit">${L("غزة، فلسطين", "Gaza, Palestine")}</span></div>
     </div>
   </div>
@@ -866,7 +863,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
       <a class="btn btn-dark btn-lg" href="donate.html" style="margin-top:1rem">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
     </div>
     <div class="card reveal" style="padding:clamp(2rem,5vw,3.5rem);border-radius:var(--radius-lg)">
-      <div class="icon-box ink">${I("message-circle")}</div>
+      <div class="icon-box ink">${I("whatsapp")}</div>
       <h2>${L("المساءلة والشفافية (الملاحظات والشكاوى)", "Accountability (feedback & complaints)")}</h2>
       ${ALT("المساءلة والشفافية (الملاحظات والشكاوى)", "Accountability (feedback & complaints)")}
       ${P("التزاماً منا بمبدأ النزاهة، خصصنا قناةً سرّية لتلقي الملاحظات والشكاوى عبر البريد الإلكتروني أو الواتساب. نضمن لكم التعامل مع رسائلكم بمنتهى الجدية والخصوصية لضمان تحسين جودة خدماتنا وتعزيز تواصلنا المسؤول.", "Committed to integrity, we run a confidential channel for feedback and complaints by email or WhatsApp. We treat your messages seriously and privately, to improve our services.")}
@@ -880,7 +877,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
     <h2>${L("تابعونا", "Follow Us")}</h2>
     <div class="social" style="margin:1.2rem 0">
       ${socialLinks()}
-      <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("message-circle")}</a>
+      <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("whatsapp")}</a>
     </div>
     ${P("تواصل معنا عبر قنواتنا الاجتماعية أو الواتساب.", "Contact us on social media or WhatsApp.", "muted")}
   </div>

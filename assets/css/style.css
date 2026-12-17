@@ -1598,3 +1598,44 @@ html:not([data-theme="dark"]) .bg-brand .form-note, html:not([data-theme="dark"]
 .quick-link, html[dir="ltr"] .quick-link { padding-block: .35rem; padding-inline: 6px 1rem; gap: .55rem; }
 /* light mode: black circle with a white icon */
 html:not([data-theme="dark"]) .quick-link .ql-icon { background: var(--ink); color: #fff; }
+
+/* ---------- icons drawn from the team's images (they take the text colour) ---------- */
+.i.ic-whatsapp, .i.ic-linkedin { stroke: none; background-color: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.i.ic-whatsapp { --ic: url("../img/icons/whatsapp.png"); }
+.i.ic-linkedin { --ic: url("../img/icons/linkedin.png"); width: 1.1em; height: 1.1em; }
+
+/* ---------- footer (home page) ---------- */
+.site-footer .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: clamp(1rem, 2.5vw, 1.75rem); }
+.footer-col { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .9rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem); border: 1px solid #2c2c29; border-radius: var(--radius-lg, 20px); }
+.footer-col h4 { margin: 0; }
+.footer-col p { margin: 0; text-align: center !important; }
+.footer-org .brand { justify-content: center; }
+.footer-org .footer-strong { font-weight: 600; }
+.footer-social { display: grid; grid-template-columns: repeat(4, 48px); justify-content: center; gap: .6rem; max-width: none; margin: 0; }
+.footer-links { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .55rem .6rem; width: 100%; max-width: 360px; margin: 0; padding: 0; list-style: none; }
+.footer-links li { display: flex; }
+.footer-links a { flex: 1; justify-content: center; min-height: 42px; padding: .35rem .9rem; border: 1px solid #3a3a36; border-radius: 999px; color: #f5f4ec; white-space: nowrap; }
+.site-footer .footer-links a:hover { border-color: var(--brand); color: var(--brand); text-decoration: none; }
+.footer-bottom { justify-content: center; text-align: center; flex-direction: column; gap: .8rem; }
+.footer-bottom p { margin: 0; }
+.install-app[hidden] { display: none !important; }
+.install-tip { margin: 0; font-size: .88rem; color: #cfcec4; max-width: 36rem; }
+html:not([data-theme="dark"]) .footer-col { border-color: var(--line); background: var(--surface); }
+html:not([data-theme="dark"]) .footer-links a { border-color: var(--line-strong); color: var(--text); }
+html:not([data-theme="dark"]) .site-footer .footer-links a:hover { border-color: var(--ink); color: var(--text); text-decoration: none; }
+html:not([data-theme="dark"]) .install-tip { color: var(--text-2); }
+@media (max-width: 900px) {
+  .site-footer .footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .footer-links { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-social { grid-template-columns: repeat(4, 44px); }
+  .footer-social a { width: 44px; height: 44px; }
+}
+
+/* ---------- inner pages: back-to-home button where the footer was ---------- */
+.page-end { padding-block: clamp(1.5rem, 4vw, 2.5rem); border-top: 1px solid var(--line); background: var(--bg); }
+.page-end .container { display: flex; justify-content: flex-start; }
+.page-end .home-btn { gap: .5rem; }
+.site-footer .footer-bottom p, .site-footer .install-tip { text-align: center !important; text-align-last: center; }

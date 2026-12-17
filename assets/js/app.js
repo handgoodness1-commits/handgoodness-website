@@ -41,7 +41,7 @@
   }
   function LT(o) { return o ? L(o.ar, o.en) : ""; }
   function icon(name, cls) {
-    return '<svg class="i ' + (cls || "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    return '<svg class="i ic-' + name + ' ' + (cls || "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   }
   function money(n) {
     return "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -528,7 +528,7 @@
       '<p class="muted">' + L("مشاركتك بتوصّل الحملة لناس أكثر.", "Sharing brings the campaign to more people.") + "</p>" +
       '<div class="share-row">' +
       (navigator.share ? '<button type="button" class="btn btn-primary share-native" data-title="' + esc(title) + '" data-url="' + esc(url) + '">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
-      '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("message-circle") + "</a>" +
+      '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("whatsapp") + "</a>" +
       '<a class="share-btn fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Facebook">' + icon("facebook") + "</a>" +
       '<a class="share-btn tg" href="https://t.me/share/url?url=' + encodeURIComponent(url) + "&text=" + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer" aria-label="Telegram">' + icon("send") + "</a>" +
       '<a class="share-btn xx" href="https://x.com/intent/post?url=' + encodeURIComponent(url) + "&text=" + encodeURIComponent(title) + '" target="_blank" rel="noopener noreferrer" aria-label="X">' + icon("x-logo") + "</a>" +
@@ -546,7 +546,7 @@
     box.innerHTML = '<h3 class="h3">' + icon("heart") + " " + L("ضاعف أثرك: ادعُ صاحب يساهم معك", "Double your impact: invite a friend") + "</h3>" +
       '<p class="muted">' + L("مشاركة واحدة ممكن توصل الحملة لمتبرع جديد.", "One share can bring the campaign a new donor.") + "</p>" +
       '<div class="share-row">' +
-      '<a class="btn btn-primary" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener noreferrer">' + icon("message-circle") + L("أرسل على واتساب", "Send on WhatsApp") + "</a>" +
+      '<a class="btn btn-primary" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener noreferrer">' + icon("whatsapp") + L("أرسل على واتساب", "Send on WhatsApp") + "</a>" +
       (navigator.share ? '<button type="button" class="btn btn-outline invite-native">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
       '<button type="button" class="btn btn-outline invite-copy">' + icon("copy") + L("نسخ الرابط", "Copy link") + "</button>" +
       '<span class="share-done" role="status"></span></div>';
@@ -943,7 +943,7 @@
         '<div class="trust">' + icon("shield") + "<span>" + L("100% من التبرعات تذهب لإغاثة غزة", "100% of donations go to Gaza relief") + "</span></div></div>" +
         shareCard(c) +
         '<div class="card"><h2 class="h3">' + L("تواصل معنا", "Get in touch") + '</h2><ul class="info-list">' +
-        (s.whatsapp ? '<li>' + icon("message-circle") + '<a class="ltr" href="' + wa() + '" target="_blank" rel="noopener">' + esc(s.whatsapp) + "</a></li>" : "") +
+        (s.whatsapp ? '<li>' + icon("whatsapp") + '<a class="ltr" href="' + wa() + '" target="_blank" rel="noopener">' + esc(s.whatsapp) + "</a></li>" : "") +
         (s.email ? "<li>" + icon("mail") + '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + "</a></li>" : "") +
         (s.location ? "<li>" + icon("map-pin") + "<span>" + LT(s.location) + "</span></li>" : "") + "</ul></div></aside></div></section>" +
         (others.length ? '<section class="section bg-soft"><div class="container"><div class="sec-head"><span class="eyebrow">' + L("استمر في العطاء", "Keep giving") + "</span><h2>" + L("حملات أخرى", "Other campaigns") + '</h2><p class="lead">' + L("استكشف مبادراتنا الإنسانية الأخرى", "Explore our other humanitarian initiatives") + '</p></div><div class="grid grid-3">' +
@@ -1333,7 +1333,7 @@
       }
       if (m.wa) {
         html += "<p>" + L(m.wa[0], m.wa[1]) + '</p><div class="kv"><div><div class="k">' + L("واتساب", "WhatsApp") + '</div><div class="v">' + WA_NUM + "</div></div>" +
-          '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحباً، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("message-circle") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
+          '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحباً، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("whatsapp") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
       }
       if (m.link) {
         html += '<p class="muted">' + L(m.link.note[0], m.link.note[1]) + '</p><a class="btn btn-dark" href="' + esc(m.link.url) + '" target="_blank" rel="noopener">' + L(m.link.label[0], m.link.label[1]) + icon("external") + "</a>";
@@ -1524,10 +1524,19 @@
       e.preventDefault(); evt = e;
       if (!standalone) btns.forEach(function (b) { b.hidden = false; });
     });
+    if (standalone) btns.forEach(function (b) { b.hidden = true; });
     window.addEventListener("appinstalled", function () { evt = null; btns.forEach(function (b) { b.hidden = true; }); });
     btns.forEach(function (b) {
       b.addEventListener("click", function () {
-        if (!evt) return;
+        if (!evt) {
+          var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          var tip = b.parentNode.querySelector(".install-tip");
+          if (!tip) { tip = document.createElement("p"); tip.className = "install-tip"; tip.setAttribute("role", "status"); b.parentNode.appendChild(tip); }
+          tip.textContent = ios
+            ? tr("على الآيفون: اضغط زر المشاركة في المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية».", "On iPhone: tap the Share button, then choose “Add to Home Screen”.")
+            : tr("من قائمة المتصفح (⋮)، اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "From the browser menu (⋮), choose “Install app” or “Add to Home screen”.");
+          return;
+        }
         evt.prompt();
         (evt.userChoice || Promise.resolve()).then(function () { evt = null; btns.forEach(function (x) { x.hidden = true; }); });
       });
