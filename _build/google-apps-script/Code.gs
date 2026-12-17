@@ -14,6 +14,7 @@
  */
 
 // ===== Settings =====
+var SCRIPT_VERSION = "2026-12-17 welcome-email";
 var NOTIFY_EMAIL = "handgoodness1@gmail.com";
 var DRIVE_FOLDER = "Hand of Goodness — الإيصالات وصور الآراء";
 var MAX_RECEIPT_MB = 10;
@@ -51,17 +52,17 @@ function doPost(e) {
     var type = String(data.type || "");
     if (!SHEETS[type]) return json_({ ok: false, error: "unknown form" });
 
-    var lock = LockService.getScriptLock();
+    var lock = LockService.getScriptLock(), extra = {};
     lock.waitLock(20000);
     try {
       if (type === "donation") handleDonation_(data);
       else if (type === "volunteer") handleVolunteer_(data);
-      else if (type === "newsletter") handleNewsletter_(data);
+      else if (type === "newsletter") extra.welcome = handleNewsletter_(data);
       else if (type === "contact") handleContact_(data);
     } finally {
       lock.releaseLock();
     }
-    return json_({ ok: true });
+    return json_(Object.assign({ ok: true, version: SCRIPT_VERSION }, extra));
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -70,7 +71,7 @@ function doPost(e) {
 
 /** Health check only (the public reviews feed was removed). */
 function doGet() {
-  return json_({ ok: true, service: "Hand of Goodness forms" });
+  return json_({ ok: true, service: "Hand of Goodness forms", version: SCRIPT_VERSION });
 }
 
 /** Run once from the editor: creates the sheets, the Drive folder and asks for permissions. */
@@ -112,9 +113,9 @@ function handleNewsletter_(d) {
   req_(d.email, "email");
   var sh = sheet_("newsletter"), email = String(d.email).trim().toLowerCase();
   var existing = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues() : [];
-  for (var i = 0; i < existing.length; i++) if (String(existing[i][0]).toLowerCase() === email) return;
+  for (var i = 0; i < existing.length; i++) if (String(existing[i][0]).toLowerCase() === email) return "already subscribed";
   append_("newsletter", [new Date(), email, d.name, d.locale]);
-  try { sendWelcome_(email, d.name, d.locale); } catch (err) { console.error("welcome email: " + err); }
+  try { sendWelcome_(email, d.name, d.locale); return "sent"; } catch (err) { console.error("welcome email: " + err); return "error: " + (err && err.message || err); }
 }
 
 // ===== Welcome email for new newsletter subscribers (site colours: black #121212, yellow #f4e400) =====
