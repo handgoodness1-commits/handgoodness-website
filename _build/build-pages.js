@@ -116,13 +116,18 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 const WA_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>`;
 
 /* ---------------- chrome ---------------- */
-const NAV = [
-  ["index.html", "الرئيسية", "Home", "home"],
-  ["about.html", "من نحن", "About Us", "about"],
-  ["campaigns.html", "حملاتنا", "Our Campaigns", "campaigns"],
-  ["gallery.html", "معرض الأعمال", "Gallery", "gallery"],
-  ["contact.html", "تواصل معنا", "Contact Us", "contact"],
+const QUICK = [
+  ["about.html", "leaf", "من نحن", "About Us", "قصتنا ورسالتنا وقيمنا", "Our story, mission & values"],
+  ["campaigns.html", "layers", "حملاتنا", "Our Campaigns", "جميع مبادراتنا الإنسانية", "All our humanitarian initiatives"],
+  ["gallery.html", "image", "معرض الأعمال", "Gallery", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
+  ["donate.html", "heart", "تبرع", "Donate", "طرق التبرع المتاحة", "Ways to give"],
+  ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "ماذا يقول الناس عنّا", "What people say about us"],
+  ["contact.html", "mail", "تواصل معنا", "Contact Us", "البريد وواتساب", "Email & WhatsApp"],
 ];
+// header and footer show the same pages as the home "browse" buttons, in the same order
+// (the yellow Donate button already stands for "تبرع", so the text menu leaves it out)
+const PAGE_KEY = { "about.html": "about", "campaigns.html": "campaigns", "gallery.html": "gallery", "reviews.html": "reviews", "contact.html": "contact", "donate.html": "donate" };
+const NAV = [["index.html", "الرئيسية", "Home", "home"], ...QUICK.filter((q) => q[0] !== "donate.html").map(([href, , ar, en]) => [href, ar, en, PAGE_KEY[href]])];
 const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-label", "هاند چودنس — الصفحة الرئيسية", "Hand of Goodness — home")}>
   <span class="brand-mark"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
   <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
@@ -146,7 +151,6 @@ function header(active) {
   </div>
   <nav class="mobile-nav" id="mobile-nav" ${attr("aria-label", "التنقل الرئيسي", "Main navigation")}>
     ${mlinks}
-    <a href="reviews.html">${L("آراء الداعمين", "Testimonials")}${I("chevron-left", "flip")}</a>
     <a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
   </nav>
 </header>`;
@@ -185,12 +189,7 @@ const footer = `<footer class="site-footer">
       <div>
         <h4>${L("روابط سريعة", "Quick Links")}</h4>
         <ul class="footer-links">
-          <li><a href="about.html">${L("من نحن", "About Us")}</a></li>
-          <li><a href="campaigns.html">${L("الحملات", "Campaigns")}</a></li>
-          <li><a href="donate.html">${L("تبرع", "Make a Donation")}</a></li>
-          <li><a href="reviews.html">${L("آراء الداعمين", "Testimonials")}</a></li>
-          <li><a href="gallery.html">${L("معرض الأعمال", "Gallery")}</a></li>
-          <li><a href="contact.html">${L("تواصل معنا", "Contact Us")}</a></li>
+          ${QUICK.map(([href, , ar, en]) => `<li><a href="${href}">${L(ar, en)}</a></li>`).join("\n          ")}
         </ul>
       </div>
     </div>
@@ -340,14 +339,6 @@ const stats = `<section class="stats-band" ${attr("aria-label", "أرقامنا"
 </section>`;
 
 // Homepage quick links: one small box per separate page
-const QUICK = [
-  ["about.html", "leaf", "من نحن", "About Us", "قصتنا ورسالتنا وقيمنا", "Our story, mission & values"],
-  ["campaigns.html", "layers", "حملاتنا", "Our Campaigns", "جميع مبادراتنا الإنسانية", "All our humanitarian initiatives"],
-  ["gallery.html", "image", "معرض الأعمال", "Gallery", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
-  ["donate.html", "heart", "تبرع", "Donate", "طرق التبرع المتاحة", "Ways to give"],
-  ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "ماذا يقول الناس عنّا", "What people say about us"],
-  ["contact.html", "mail", "تواصل معنا", "Contact Us", "البريد وواتساب", "Email & WhatsApp"],
-];
 
 const galleryFilters = (id) => `<div class="filters" id="${id}" role="group" ${attr("aria-label", "تصفية المعرض", "Filter gallery")}>
   <button type="button" class="chip" data-filter="ALL" aria-pressed="true">${I("grid")}${L("الكل", "All")}</button>
@@ -796,7 +787,7 @@ ${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["معر
    REVIEWS
    ====================================================================== */
 layout({
-  file: "reviews.html", page: "reviews", active: "",
+  file: "reviews.html", page: "reviews", active: "reviews",
   titleAr: "جميع الآراء | هاند چودنس", titleEn: "All Reviews | Hand of Goodness",
   descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
   descEn: "Real stories from people who have walked with Hand of Goodness.",
