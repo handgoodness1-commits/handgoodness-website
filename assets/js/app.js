@@ -2025,13 +2025,7 @@
         el.style.fontSize = (base * k) + "px"; el.setAttribute("data-lf", "fit");
       });
     }
-    // rule 2: two lines with a short second line -> split the two lines evenly
-    items.forEach(function (el) {
-      var tops = lfLines(el);
-      if (tops.length === 2 && lfLastRatio(el, tops) < 0.42 && !el.closest(".sec-head")) {
-        el.style.textWrap = "balance"; el.style.textAlign = "start"; el.setAttribute("data-lf", (el.getAttribute("data-lf") || "") + " even");
-      }
-    });
+    // (no even-split rule: every line but the last is justified edge to edge)
   }
   function initLineFit() {
     var run = function () { try { fitLines(); } catch (e) {} };
@@ -2082,8 +2076,37 @@
       }
     });
   }
+  // the icon line under the hero buttons spans exactly the width of the description's longest line (items spread evenly)
+  function fitHeroValues() {
+    var hv = document.querySelector(".hero-values"), p = document.querySelector(".hero-lead");
+    if (!hv) return;
+    hv.style.width = ""; hv.classList.remove("is-spread");
+    var lead = Array.prototype.filter.call(document.querySelectorAll(".hero-lead"), function (x) { return x.offsetParent; })[0];
+    if (!lead || lead.classList.contains("is-wrapped")) return;
+    var widest = 0;
+    Array.prototype.forEach.call(lead.querySelectorAll(".ln"), function (l) { widest = Math.max(widest, l.getBoundingClientRect().width); });
+    var need = 0, items = hv.children, gap = 16;
+    for (var i = 0; i < items.length; i++) need += items[i].getBoundingClientRect().width + (i ? gap : 0);
+    if (widest > 0 && need <= widest) { hv.style.width = Math.round(widest) + "px"; hv.classList.add("is-spread"); }
+  }
+  // footer: the registration line takes the exact width of the line above it (font grows or shrinks to match)
+  function fitFooterOrg() {
+    var org = document.querySelector(".footer-org");
+    if (!org) return;
+    var top = org.querySelector(".footer-strong"), note = org.querySelector(".footer-note");
+    if (!top || !note) return;
+    note.style.fontSize = ""; top.style.fontSize = "";
+    var vis = function (el) { return Array.prototype.filter.call(el.querySelectorAll("[data-l]"), function (x) { return x.offsetParent || x.getClientRects().length; })[0] || el; };
+    var cs = getComputedStyle(org), avail = org.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var tw0 = vis(top).getBoundingClientRect().width;
+    if (tw0 > avail) top.style.fontSize = (Math.floor(parseFloat(getComputedStyle(top).fontSize) * avail / tw0 * 100) / 100) + "px";
+    var tw = vis(top).getBoundingClientRect().width, nw = vis(note).getBoundingClientRect().width;
+    if (!tw || !nw) return;
+    var base = parseFloat(getComputedStyle(note).fontSize);
+    note.style.fontSize = (Math.floor(base * tw / nw * 100) / 100) + "px";
+  }
   function initHeroLead() {
-    var run = function () { try { fitHeroLead(); } catch (e) {} };
+    var run = function () { try { fitHeroLead(); } catch (e) {} try { fitHeroValues(); } catch (e) {} try { fitFooterOrg(); } catch (e) {} };
     run();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
     window.addEventListener("load", run);

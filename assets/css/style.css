@@ -1639,3 +1639,15 @@ html:not([data-theme="dark"]) .install-tip { color: var(--text-2); }
 .page-end .container { display: flex; justify-content: flex-start; }
 .page-end .home-btn { gap: .5rem; }
 .site-footer .footer-bottom p, .site-footer .install-tip { text-align: center !important; text-align-last: center; }
+
+/* hero icon line spread evenly across the width of the description */
+.hero-values.is-spread { flex-wrap: nowrap; justify-content: space-between; gap: 1rem; }
+.hero-values.is-spread span { white-space: nowrap; }
+/* footer registration line: same width as the line above; keep it on one line */
+.footer-org .footer-note { white-space: nowrap; }
+.footer-col p { text-align-last: center; }
+.footer-org .footer-strong { white-space: nowrap; }
+/* justify everywhere ("الضبط"): every line edge to edge, only the last line may be shorter */
+main blockquote, .review-card blockquote { text-align: justify; text-align-last: start; hyphens: none; }
+/* centred footer texts: justified lines, the last line centred (no "indented" first line) */
+.site-footer .footer-col p, .site-footer .footer-bottom p, .site-footer .install-tip { text-align: justify !important; text-align-last: center !important; }

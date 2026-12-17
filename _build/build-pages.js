@@ -169,8 +169,8 @@ const footer = `<footer class="site-footer">
           <span class="brand-mark" style="width:52px"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
           <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
         </a>
-        <p class="footer-strong">${L("مؤسسة هاند چودنس - منظمة غير ربحية", "Hand of Goodness Foundation - a non-profit organization")}</p>
-        <p class="footer-note">${L("مسجلة رسمياً لدى الدوائر الحكومية في رام الله", "Officially registered with government offices in Ramallah")}</p>
+        <p class="footer-strong">${L("مؤسسة هاند چودنس - منظمة غير ربحية", "Hand of Goodness - Non-profit Organization")}</p>
+        <p class="footer-note">${L("مسجلة رسمياً لدى الدوائر الحكومية في رام الله", "Registered with the government in Ramallah")}</p>
       </div>
       <div class="footer-col">
         <h4>${L("تواصل معنا", "Contact Us")}</h4>
