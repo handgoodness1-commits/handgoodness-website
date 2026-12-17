@@ -1425,3 +1425,52 @@ a.pp-item:hover { border-color: var(--text-2); color: var(--text); }
 /* logo: both words share one width (the English line is stretched to the Arabic word by JS) */
 .brand-text { display: inline-flex; align-items: flex-start; }
 .brand-ar, .brand-en { display: block; width: max-content; white-space: nowrap; }
+
+/* ==================================================================
+   Pass 19: calmer spacing, text that starts on the line, justified
+   ================================================================== */
+/* spacing: less air between sections and between items */
+.section { padding-block: clamp(2.75rem, 6vw, 4.5rem); }
+.section-tight { padding-block: clamp(2rem, 4.5vw, 3rem); }
+.sec-head { margin-bottom: clamp(1.3rem, 3vw, 2.1rem); }
+.hero-inner { min-height: min(80vh, 720px); gap: 1.8rem; padding-block: clamp(5rem, 11vh, 7rem) clamp(2rem, 4.5vw, 3rem); }
+.page-hero .container { padding-block: clamp(2.75rem, 6.5vw, 4.5rem) clamp(2.25rem, 5vw, 3.5rem); }
+.detail-hero { min-height: 400px; }
+.detail-hero .container { padding-block: 4rem 2.5rem; }
+.hero-grid { gap: clamp(1.5rem, 3.5vw, 2.75rem); }
+.split { gap: clamp(1.5rem, 4vw, 3rem); }
+.footer-grid { gap: clamp(1.5rem, 4vw, 3rem); padding-bottom: 2.25rem; }
+.cta-panel { padding: clamp(1.6rem, 4vw, 2.75rem); }
+.video-band .container { padding-block: clamp(3.5rem, 9vw, 6rem); }
+#home-partners + p { margin-top: 1.4rem; }
+.partners-past { margin-top: 1.5rem; }
+
+/* line length: a sentence that fits on one line stays on one line (no narrow text columns) */
+.sec-head, .hero .lead, .page-hero .lead, .statement, .detail-hero h1, .detail-hero p,
+.container-sm .stack.lead > p, .container-sm .sec-head p { max-width: none; }
+
+/* direction: Arabic starts on the right line, English on the left line, in every block of text */
+.center, .sec-head.center, .statement, .video-band .container, .success-box, .notfound, #camp-none,
+.follow-us, .partners-past, .invite-box:not(:empty), .empty, .cta-panel, .section.center, .container.center { text-align: start; }
+.sec-head.center { margin-inline: 0; }
+.sec-head.center .eyebrow, .center .btn-row, .btn-row.center, .invite-box .share-row, .follow-us .social, .pp-list { justify-content: flex-start; }
+.notfound { place-items: center start; }
+#camp-none { justify-items: start; }
+.success-box .ok { margin-inline: 0; }
+.pp-title { text-align: start; }
+@media (max-width: 640px) {
+  .partner-main { justify-items: start; text-align: start; }
+  .pm-country { justify-content: flex-start; }
+}
+@media (max-width: 760px) { .member-detail { text-align: start; } .member-detail .avatar { margin-inline: 0; } }
+
+/* justified paragraphs ("الضبط"): even edges on both lines; the last line starts on the reading side */
+main p:not(.eyebrow):not(.pp-title), main li, .desc, figcaption, .site-footer p {
+  text-align: justify; text-align-last: start; hyphens: none;
+}
+:is(.stat, .pp-item, .btn, .chip, .method, .dropzone, .badge, .lb-caption, .form-note, .field) :is(p, li) { text-align: inherit; text-align-last: auto; }
+.campaign-card .actions { flex-wrap: wrap; }
+.campaign-card .actions .btn { flex: 1 1 max-content; }
+
+/* one language per version: the small other-language subtitle under headings is not shown */
+.alt-title { display: none; }

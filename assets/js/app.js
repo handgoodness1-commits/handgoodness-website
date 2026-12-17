@@ -489,10 +489,10 @@
      ------------------------------------------------------------------ */
   // Homepage spotlight: the four flagship programmes, with their own titles and photos
   var FEATURED = [
-    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "القسائم الشرائية", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
-    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "سقيا الماء", img: "/assets/img/photos/water-distribution.jpg" },
-    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "الترفيه والدعم النفسي", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
-    { keys: ["isharat amal", "إشارة أمل"], titleAr: "التمكين الاقتصادي", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
+    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "القسائم الشرائية", titleEn: "Shopping Vouchers", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
+    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "سقيا الماء", titleEn: "Water Access", img: "/assets/img/photos/water-distribution.jpg" },
+    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "الترفيه والدعم النفسي", titleEn: "Play & Emotional Support", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
+    { keys: ["isharat amal", "إشارة أمل"], titleAr: "التمكين الاقتصادي", titleEn: "Economic Empowerment", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
   ];
   function featuredCampaigns() {
     var out = [];
@@ -501,7 +501,7 @@
         var t = ((x.title.ar || "") + " " + (x.title.en || "")).toLowerCase();
         return f.keys.some(function (k) { return t.indexOf(k.toLowerCase()) !== -1; });
       })[0];
-      if (c) out.push(Object.assign({}, c, { title: { ar: f.titleAr, en: c.title.en }, cover: f.img }));
+      if (c) out.push(Object.assign({}, c, { title: { ar: f.titleAr, en: f.titleEn || c.title.en }, cover: f.img }));
     });
     return out.length ? out : DATA.campaigns.slice(0, 4);
   }
@@ -511,7 +511,7 @@
     while (s.length > 40 && s.indexOf("-") > 0) s = s.slice(0, s.lastIndexOf("-"));
     return s;
   }
-  function campaignSlug(c) { return slugify(c.title && c.title.en) || c.id; }
+  function campaignSlug(c) { return c.slug || slugify(c.title && c.title.en) || c.id; }
   function campaignUrl(c) { return "/campaigns/" + campaignSlug(c); }
   // Donate buttons keep clean URLs: the chosen campaign is passed via sessionStorage
   // Light copy of a photo for cards and grids (assets/img/thumbs, 640px wide).
@@ -524,7 +524,7 @@
     var title = (c.title && (c.title[lang()] || c.title.ar || c.title.en)) || document.title;
     var text = encodeURIComponent(title + "\n" + url);
     return '<div class="card share-card"><h2 class="h3">' + icon("share") + " " + L("شارك الحملة", "Share this campaign") + "</h2>" +
-      '<p class="muted">' + L("مشاركتك بتوصّل الحملة لناس أكثر.", "Sharing helps this campaign reach more people.") + "</p>" +
+      '<p class="muted">' + L("مشاركتك بتوصّل الحملة لناس أكثر.", "Sharing brings the campaign to more people.") + "</p>" +
       '<div class="share-row">' +
       (navigator.share ? '<button type="button" class="btn btn-primary share-native" data-title="' + esc(title) + '" data-url="' + esc(url) + '">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
       '<a class="share-btn wa" href="https://wa.me/?text=' + text + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + icon("message-circle") + "</a>" +
@@ -603,7 +603,7 @@
     if (c.raised > 0) {
       return '<span class="raised-pill">' + icon("heart") + L("تم جمعه لهذه الحملة", "Raised for this campaign") + ": <strong>" + money(c.raised) + "</strong></span>";
     }
-    return compact ? "" : '<span class="raised-pill">' + icon("heart") + L("مستمرة — كل تبرع يصنع فرقاً", "Ongoing — every contribution counts") + "</span>";
+    return compact ? "" : '<span class="raised-pill">' + icon("heart") + L("مستمرة — كل تبرع يصنع فرقاً", "Ongoing: every donation makes a difference") + "</span>";
   }
 
   function campaignCard(c) {
@@ -625,15 +625,18 @@
       donateLink(c, "btn btn-primary btn-sm", icon("heart") + cta) + "</div></div></article>";
   }
 
+  // a review can be one text, or {ar, en}: each language version shows its own text
+  function biText(v) { return v && typeof v === "object" ? L(esc(v.ar || v.en || ""), esc(v.en || v.ar || "")) : esc(v || ""); }
   function reviewCard(r) {
-    var av = r.image ? '<img src="' + esc(r.image) + '" alt="">' : initial(r.name);
+    var nm = r.name && typeof r.name === "object" ? (r.name.en || r.name.ar) : r.name;
+    var av = r.image ? '<img src="' + esc(r.image) + '" alt="">' : initial(nm);
     var stars = "";
     for (var i = 0; i < 5; i++) stars += icon("star", "i-fill");
     return '<article class="card review-card reveal">' + icon("quote", "q i-fill") +
-      '<blockquote dir="auto">“' + esc(r.content) + "”</blockquote>" +
+      "<blockquote>“" + biText(r.content) + "”</blockquote>" +
       '<div class="stars" aria-label="5/5">' + stars + "</div>" +
-      '<div class="who"><div class="avatar">' + av + '</div><div><div class="name" dir="auto">' + esc(r.name) + "</div>" +
-      (r.country ? '<div class="country">' + (flag(r.countryCode) ? flag(r.countryCode) + " " : "") + esc(r.country) + "</div>" : "") +
+      '<div class="who"><div class="avatar">' + av + '</div><div><div class="name">' + biText(r.name) + "</div>" +
+      (r.country ? '<div class="country">' + (flag(r.countryCode) ? flag(r.countryCode) + " " : "") + biText(r.country) + "</div>" : "") +
       "</div></div></article>";
   }
 
@@ -647,13 +650,14 @@
   // Main partner big and first; earlier contributors as a light strip of small logos.
   // Any partner with a "url" (Instagram or other page) becomes clickable.
   function linkHost(u) {
-    if (/instagram\.com/i.test(u)) return ["instagram", "Instagram"];
-    if (/facebook\.com/i.test(u)) return ["facebook", "Facebook"];
-    if (/(x|twitter)\.com/i.test(u)) return ["x-logo", "X"];
-    if (/linkedin\.com/i.test(u)) return ["linkedin", "LinkedIn"];
-    if (/youtube\.com/i.test(u)) return ["youtube", "YouTube"];
-    if (/tiktok\.com/i.test(u)) return ["tiktok", "TikTok"];
-    return ["external", tr("الموقع", "Website")];
+    // platform names in the page's own language (no English words in the Arabic version)
+    if (/instagram\.com/i.test(u)) return ["instagram", L("انستغرام", "Instagram"), "Instagram"];
+    if (/facebook\.com/i.test(u)) return ["facebook", L("فيسبوك", "Facebook"), "Facebook"];
+    if (/(x|twitter)\.com/i.test(u)) return ["x-logo", L("منصة إكس", "X"), "X"];
+    if (/linkedin\.com/i.test(u)) return ["linkedin", L("لينكدإن", "LinkedIn"), "LinkedIn"];
+    if (/youtube\.com/i.test(u)) return ["youtube", L("يوتيوب", "YouTube"), "YouTube"];
+    if (/tiktok\.com/i.test(u)) return ["tiktok", L("تيك توك", "TikTok"), "TikTok"];
+    return ["external", L("الموقع", "Website"), tr("الموقع", "Website")];
   }
   function partnersBlock(list) {
     var main = list.filter(function (p) { return p.main; }), past = list.filter(function (p) { return !p.main; });
@@ -662,16 +666,16 @@
       var name = LT(p.name), h = p.url ? linkHost(p.url) : null;
       var logo = p.logo ? '<img src="' + esc(p.logo) + '" alt="' + esc(name) + '" loading="lazy" decoding="async">' : '<span class="initial">' + initial(p.name.en) + "</span>";
       return '<div class="partner-main reveal">' +
-        (p.url ? '<a class="pm-logo" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + " — " + h[1]) + '">' + logo + "</a>" : '<span class="pm-logo">' + logo + "</span>") +
+        (p.url ? '<a class="pm-logo" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + " — " + h[2]) + '">' + logo + "</a>" : '<span class="pm-logo">' + logo + "</span>") +
         '<div class="pm-body"><span class="badge pm-badge">' + icon("heart") + L("شريكنا الدائم", "Our ongoing partner") + "</span>" +
         '<h3 class="pm-name">' + name + "</h3>" +
         (p.country ? '<p class="muted pm-country">' + icon("map-pin") + LT(p.country) + "</p>" : "") +
-        '<p class="pm-text">' + L("نعمل معهم بشكل مستمر لإيصال المساعدات لأهلنا في غزة.", "We work with them continuously to deliver aid to families in Gaza.") + "</p>" +
+        '<p class="pm-text">' + L("نعمل معهم بشكل مستمر لإيصال المساعدات لأهلنا في غزة.", "We work with them continuously to bring aid to our people in Gaza.") + "</p>" +
         (p.url ? '<a class="btn btn-outline btn-sm" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + icon(h[0]) + L("تابعهم على ", "Follow them on ") + h[1] + "</a>" : "") +
         "</div></div>";
     }).join("");
     if (past.length) {
-      out += '<div class="partners-past reveal"><p class="pp-title">' + L("ساهموا معنا سابقاً — شكراً لهم", "They supported us before — thank you") + "</p><ul class=\"pp-list\">" +
+      out += '<div class="partners-past reveal"><p class="pp-title">' + L("ساهموا معنا سابقاً — شكراً لهم", "They supported us before; thank you") + "</p><ul class=\"pp-list\">" +
         past.map(function (p) {
           var name = LT(p.name);
           var inner = (p.logo ? '<img src="' + esc(p.logo) + '" alt="" loading="lazy" decoding="async">' : '<span class="initial">' + initial(p.name.en) + "</span>") + '<span class="pp-name">' + name + "</span>";
@@ -695,7 +699,7 @@
   function renderGallery(container, items, filter, limit) {
     var shown = items.filter(function (x) { return filter === "ALL" || x.type === filter; });
     if (limit) shown = shown.slice(0, limit);
-    if (!shown.length) { container.innerHTML = '<p class="empty">' + L("لا توجد عناصر في المعرض", "No gallery items available") + "</p>"; return; }
+    if (!shown.length) { container.innerHTML = '<p class="empty">' + L("لا توجد عناصر في المعرض", "No gallery items yet") + "</p>"; return; }
     container.innerHTML = shown.map(galleryItem).join("");
     $$(".g-item", container).forEach(function (b) {
       b.addEventListener("click", function () {
@@ -755,7 +759,7 @@
 
     campaigns: function () {
       var gEl = $("#campaigns-grid");
-      if (gEl) { gEl.innerHTML = DATA.campaigns.length ? DATA.campaigns.map(campaignCard).join("") : '<p class="empty">' + L("لا توجد حملات متاحة حالياً", "No campaigns available at the moment") + "</p>"; observe(gEl); }
+      if (gEl) { gEl.innerHTML = DATA.campaigns.length ? DATA.campaigns.map(campaignCard).join("") : '<p class="empty">' + L("لا توجد حملات متاحة حالياً", "No campaigns available right now") + "</p>"; observe(gEl); }
       var q = $("#camp-q");
       if (q && !q.dataset.ready) {
         q.dataset.ready = "1";
@@ -855,7 +859,7 @@
       }
       if (!c) {
         rootEl.innerHTML = '<section class="section"><div class="container center"><h1>' + L("الحملة غير موجودة", "Campaign not found") + '</h1><p class="lead">' +
-          L("ربما انتهت هذه الحملة أو تغيّر رابطها.", "This campaign may have ended or its link has changed.") +
+          L("ربما انتهت هذه الحملة أو تغيّر رابطها.", "This campaign may have ended or moved.") +
           '</p><div class="btn-row center"><a class="btn btn-primary" href="/campaigns/">' + L("العودة للحملات", "Back to campaigns") + "</a></div></div></section>";
         return;
       }
@@ -1064,8 +1068,8 @@
     var note = $(".err-count", form);
     if (!note) { note = document.createElement("p"); note.className = "err-count"; note.setAttribute("role", "alert"); var sb = $("button[type=submit]", form); if (sb) sb.parentNode.insertBefore(note, sb); }
     var n = bad.length;
-    note.textContent = n ? (n === 1 ? tr("في حقل واحد ناقص، علّمناه بالأحمر.", "One field needs attention, marked in red.")
-      : n === 2 ? tr("في حقلين ناقصين، علّمناهم بالأحمر.", "Two fields need attention, marked in red.")
+    note.textContent = n ? (n === 1 ? tr("في حقل واحد ناقص، علّمناه بالأحمر.", "One field is missing; we marked it in red.")
+      : n === 2 ? tr("في حقلين ناقصين، علّمناهم بالأحمر.", "Two fields are missing; we marked them in red.")
       : tr("في " + n + " حقول ناقصة، علّمناها بالأحمر.", n + " fields need attention, marked in red.")) : "";
     if (!form.dataset.errWatch) {
       form.dataset.errWatch = "1";
@@ -1076,7 +1080,7 @@
   }
   function busy(btn, on) {
     if (!btn) return;
-    if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + L("جارٍ الإرسال...", "Submitting..."); }
+    if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + L("جارٍ الإرسال", "Submitting"); }
     else { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
   }
   function showAlert(box, html, kind) {
@@ -1085,13 +1089,13 @@
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function fallbackHtml(waText) {
-    return L("تعذّر الإرسال الآن. يمكنك إرسال بياناتك إلينا مباشرة عبر واتساب أو البريد الإلكتروني:", "We couldn't submit right now. You can send your details to us directly by WhatsApp or email:") +
+    return L("تعذّر الإرسال الآن. يمكنك إرسال بياناتك إلينا مباشرة عبر واتساب أو البريد الإلكتروني:", "Sending failed. You can send us your details directly by WhatsApp or email:") +
       ' <a class="link-arrow" href="' + wa(waText) + '" target="_blank" rel="noopener">WhatsApp</a> · <a class="link-arrow" href="mailto:' + CONFIG.email + '">' + CONFIG.email + "</a>";
   }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var MSG = {
     required: function () { return tr("هذا الحقل مطلوب.", "This field is required."); },
-    email: function () { return tr("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); },
+    email: function () { return tr("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email."); },
     min: function (n) { return tr("الرجاء كتابة " + n + " حرفاً على الأقل.", "Please write at least " + n + " characters."); },
     country: function () { return tr("الرجاء اختيار بلدك.", "Please select your country."); }
   };
@@ -1203,14 +1207,14 @@
         var email = ($("input[type=email]", form).value || "").trim();
         var name = ($("input[name=name]", form) || {}).value || "";
         var msg = $(".msg", form);
-        if (!EMAIL_RE.test(email)) { msg.innerHTML = L("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); return; }
+        if (!EMAIL_RE.test(email)) { msg.innerHTML = L("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email."); return; }
         var btn = $("button[type=submit]", form);
         busy(btn, true);
         sendForm("newsletter", { email: email, name: name.trim(), locale: lang(), website: honeypot(form) }).then(function () {
           form.reset();
-          msg.innerHTML = icon("check-circle") + " " + L("تم الاشتراك. شكراً لك!", "You're subscribed. Thank you!");
+          msg.innerHTML = icon("check-circle") + " " + L("تم الاشتراك. شكراً لك!", "Subscribed. Thank you!");
         }).catch(function () {
-          msg.innerHTML = L("حدث خطأ. حاول مرة أخرى.", "Something went wrong. Please try again.");
+          msg.innerHTML = L("حدث خطأ. حاول مرة أخرى.", "Something went wrong. Try again.");
         }).then(function () { busy(btn, false); });
       });
     });
@@ -1222,25 +1226,25 @@
   var WA_NUM = "+972 567090719";
   var METHODS = [
     { id: "palestine-bank", icon: "building", name: ["بنك فلسطين", "Bank of Palestine"], title: ["تفاصيل بنك فلسطين", "Bank of Palestine details"],
-      fields: [[["اسم البنك", "Bank name"], "Bank of Palestine"], [["اسم صاحب الحساب", "Account holder name"], "Dina Nader Suliman Abo Amra"], [["آيبان", "IBAN"], "PS60PALS044813278520013100000"], [["رمز السويفت / BIC", "SWIFT / BIC"], "PALSPS22"]] },
+      fields: [[["اسم البنك", "Bank name"], "Bank of Palestine"], [["اسم صاحب الحساب", "Account holder"], "Dina Nader Suliman Abo Amra"], [["آيبان", "IBAN"], "PS60PALS044813278520013100000"], [["رمز السويفت / BIC", "SWIFT / BIC"], "PALSPS22"]] },
     { id: "credit-card", icon: "credit-card", name: ["بطاقة ائتمان/خصم", "Credit/Debit card"], title: ["الدفع بالبطاقة", "Card payment"],
-      link: { url: CONFIG.ensany, label: ["تبرع مباشرة عبر منصة إنساني", "Donate directly through Ensany"], note: ["سيتم تحويلك إلى صفحة حملة هاند چودنس على منصة إنساني.", "You will be redirected to Hand of Goodness' campaign page on Ensany."] } },
-    { id: "crypto", icon: "bitcoin", name: ["العملة المشفرة", "Cryptocurrency"], title: ["محافظ العملات المشفرة", "Cryptocurrency wallets"],
+      link: { url: CONFIG.ensany, label: ["تبرع مباشرة عبر منصة إنساني", "Donate directly on Ensany"], note: ["سيتم تحويلك إلى صفحة حملة هاند چودنس على منصة إنساني.", "You'll be taken to our campaign page on Ensany."] } },
+    { id: "crypto", icon: "bitcoin", name: ["العملة المشفرة", "Cryptocurrency"], title: ["محافظ العملات المشفرة", "Crypto wallets"],
       fields: [[["USDT (TRC20)", "USDT (TRC20)"], "TQbvB2eUViPurYsV1LaybznGkhNzCcfZLa"]] },
     { id: "paypal", icon: "dollar", name: ["باي بال", "PayPal"], title: ["تفاصيل باي بال", "PayPal details"],
-      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام بيانات حساب باي بال.", "Feel free to send us a message on WhatsApp to receive our PayPal account details."] },
+      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام بيانات حساب باي بال.", "Message us on WhatsApp to get our PayPal details."] },
     { id: "vodafone", icon: "smartphone", name: ["فودافون كاش", "Vodafone Cash"], title: ["فودافون كاش", "Vodafone Cash"],
-      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام تفاصيل حساب فودافون.", "Feel free to send us a message on WhatsApp to receive our Vodafone account details."] },
+      wa: ["لا تتردد في مراسلتنا على واتساب لاستلام تفاصيل حساب فودافون.", "Message us on WhatsApp to get our Vodafone details."] },
     { id: "jawwal", icon: "smartphone", name: ["جوال باي", "Jawwal Pay"], title: ["تفاصيل جوال باي", "Jawwal Pay details"],
       fields: [[["جوال باي", "Jawwal Pay"], "0595192331"]] },
     { id: "arab-bank", icon: "building", name: ["البنك العربي", "Arab Bank"], title: ["تحويل البنك العربي", "Arab Bank transfer"],
-      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام التفاصيل البنكية المناسبة لبلدك.", "Feel free to contact us via WhatsApp to receive bank details suitable for your country."] },
+      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام التفاصيل البنكية المناسبة لبلدك.", "Contact us on WhatsApp to get the bank details for your country."] },
     { id: "international", icon: "globe", name: ["بنك دولي", "International bank"], title: ["تحويل بنكي دولي", "International wire transfer"],
-      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام معلومات عن طرق الدفع المناسبة لبلدك.", "Feel free to contact us via WhatsApp to receive information on payment options for your country."] },
-    { id: "ccp", icon: "wallet", name: ["حساب بريدي (CCP)", "CCP (Algeria Post)"], title: ["حساب بريدي (CCP)", "CCP (Algeria Post)"],
-      wa: ["راسلنا على واتساب لاستلام إحداثيات الدفع عبر CCP.", "Send us a message on WhatsApp to receive CCP payment coordinates."] },
+      wa: ["لا تتردد في التواصل معنا عبر واتساب لاستلام معلومات عن طرق الدفع المناسبة لبلدك.", "Contact us on WhatsApp to learn the payment options for your country."] },
+    { id: "ccp", icon: "wallet", name: ["الحساب البريدي الجاري", "CCP (Algeria Post)"], title: ["الحساب البريدي الجاري (بريد الجزائر)", "CCP (Algeria Post)"],
+      wa: ["راسلنا على واتساب لاستلام إحداثيات الدفع عبر CCP.", "Message us on WhatsApp to get the CCP payment details."] },
     { id: "baridimob", icon: "smartphone", name: ["بريدي موب", "Baridi Mob"], title: ["بريدي موب (Baridi Mob)", "Baridi Mob (بريدي موب)"],
-      wa: ["راسلنا على واتساب لاستلام تفاصيل الدفع عبر بريدي موب.", "Send us a message on WhatsApp to receive Baridi Mob payment details."] },
+      wa: ["راسلنا على واتساب لاستلام تفاصيل الدفع عبر بريدي موب.", "Message us on WhatsApp to get the Baridi Mob payment details."] },
     { id: "sadapay", icon: "banknote", name: ["ساداباي", "SadaPay"], title: ["ساداباي (SadaPay)", "SadaPay"],
       fields: [[["الخدمة", "Service"], "SadaPay"], [["رقم ساداباي", "SadaPay number"], "03346321234"], [["صاحب الحساب", "Account holder"], "Muhammad Essa Zeeshan"]] }
   ];
@@ -1294,7 +1298,7 @@
       if (!m) { box.innerHTML = ""; return; }
       var html = '<div class="pay-details"><h3>' + icon(m.icon) + L(m.title[0], m.title[1]) + "</h3>";
       if (m.fields) {
-        html += '<p class="muted">' + L("انسخ التفاصيل أدناه لإكمال الدفع", "Copy the details below to complete your payment") + "</p>";
+        html += '<p class="muted">' + L("انسخ التفاصيل أدناه لإكمال الدفع", "Copy the details below to complete payment") + "</p>";
         m.fields.forEach(function (f) {
           // the IBAN stays one unbroken line, exactly as the bank writes it
           var isIban = f[0][1] === "IBAN";
@@ -1316,7 +1320,7 @@
         html += '<p class="muted">' + L(m.link.note[0], m.link.note[1]) + '</p><a class="btn btn-dark" href="' + esc(m.link.url) + '" target="_blank" rel="noopener">' + L(m.link.label[0], m.link.label[1]) + icon("external") + "</a>";
       }
       html += '<div class="alert info" style="margin-top:1rem">' + icon("alert-circle") + "<div><strong>" + L("مهم:", "Important:") + "</strong> " +
-        L("بعد إتمام الدفع، يرجى ملء النموذج أدناه ورفع إيصال الدفع.", "After completing your payment, please fill out the form below and upload your receipt.") + "</div></div></div>";
+        L("بعد إتمام الدفع، يرجى ملء النموذج أدناه ورفع إيصال الدفع.", "After paying, please fill in the form below and upload the receipt.") + "</div></div></div>";
       box.innerHTML = html;
       applyLangAttrs(box);
       var ca = $(".copy-all", box);
@@ -1352,7 +1356,7 @@
         '<div class="row"><span>' + L("الحملة", "Campaign") + "</span><span>" + (zakat ? L("زكاة", "Zakat") : c ? LT(c.title) : "—") + "</span></div>" +
         '<div class="row"><span>' + L("طريقة الدفع", "Payment method") + "</span><span>" + (m ? L(m.name[0], m.name[1]) : L("غير محدد", "Not selected")) + "</span></div>" +
         '<div class="row"><span>' + L("المبلغ", "Amount") + "</span><span>" + (amt > 0 ? money(amt) : "—") + "</span></div>" +
-        '<div class="row"><span>' + L("العملة", "Currency") + "</span><span>" + L("دولار أمريكي (USD)", "USD") + "</span></div>";
+        '<div class="row"><span>' + L("العملة", "Currency") + "</span><span>" + L("دولار أمريكي", "USD") + "</span></div>";
     },
     init: function () {
       var form = $("#donate-form");
@@ -1386,17 +1390,17 @@
         box.innerHTML = "";
         var v = function (id) { return ($("#" + id).value || "").trim(); };
         if (!donate.method) {
-          showAlert(box, L("يرجى اختيار طريقة الدفع (الخطوة 2) — انقر أحد الرموز أعلاه.", "Please select a payment method (step 2) — tap one of the icons."));
+          showAlert(box, L("يرجى اختيار طريقة الدفع (الخطوة 2) — انقر أحد الرموز أعلاه.", "Please choose a payment method (step 2): tap one of the icons above."));
           $("#step-2").scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
         var ok = true;
         var amount = parseFloat(v("d-amount").replace(/,/g, "."));
         if (!v("d-name")) { fieldError(form, "name", tr("يرجى إدخال الاسم الكامل.", "Please enter your full name.")); ok = false; }
-        if (!EMAIL_RE.test(v("d-email"))) { fieldError(form, "email", tr("يرجى إدخال بريد إلكتروني صالح.", "Please enter a valid email address.")); ok = false; }
+        if (!EMAIL_RE.test(v("d-email"))) { fieldError(form, "email", tr("يرجى إدخال بريد إلكتروني صالح.", "Please enter a valid email.")); ok = false; }
         if (!v("d-country")) { fieldError(form, "country", tr("يرجى اختيار بلدك.", "Please select your country.")); ok = false; }
-        if (!(amount > 0)) { fieldError(form, "amount", tr("يرجى إدخال مبلغ أكبر من الصفر.", "Please enter a donation amount greater than zero.")); ok = false; }
-        if (!zone._file) { fieldError(form, "receipt", tr("يرجى رفع إيصال الدفع (صورة أو PDF).", "Please upload a payment receipt (image or PDF).")); ok = false; }
+        if (!(amount > 0)) { fieldError(form, "amount", tr("يرجى إدخال مبلغ أكبر من الصفر.", "Please enter an amount above zero.")); ok = false; }
+        if (!zone._file) { fieldError(form, "receipt", tr("يرجى رفع إيصال الدفع (صورة أو PDF).", "Please upload the payment receipt (image or PDF).")); ok = false; }
         if (!ok) { focusFirstError(form); return; }
         var zakat = $("#d-zakat").checked, c = donate.current();
         var m = METHODS.filter(function (x) { return x.id === donate.method; })[0];
@@ -1420,7 +1424,7 @@
           window.scrollTo({ top: 0, behavior: "smooth" });
         }).catch(function () {
           var text = "تبرع — Donation\n" + body.full_name + "\n" + body.email + "\n" + (c ? c.title.en : "") + (zakat ? " (Zakat)" : "") + "\n$" + body.amount + " USD — " + body.payment_method + "\n\n" + tr("سأرفق إيصال الدفع هنا.", "I will attach the payment receipt here.");
-          showAlert(box, fallbackHtml(text) + "<br>" + L("لا تنسَ إرفاق صورة الإيصال في المحادثة.", "Please attach the receipt image in the chat."));
+          showAlert(box, fallbackHtml(text) + "<br>" + L("لا تنسَ إرفاق صورة الإيصال في المحادثة.", "Don't forget to attach the receipt image in the chat."));
         }).then(function () { busy(btn, false); });
       });
     }
@@ -1573,7 +1577,7 @@
         var h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Gaza", hour: "numeric", hourCycle: "h23" }).format(now);
         var awake = h >= 8 && h < 23;
         el.innerHTML = icon("clock") + "<span>" + tr("الساعة الآن بغزة: ", "Time in Gaza now: ") + "<strong>" + esc(t) + "</strong> · " +
-          (awake ? tr("فريقنا عادةً متواجد", "our team is usually around") : tr("وقت متأخر هناك، رح نرد عليك الصبح", "it's late there, we'll reply in the morning")) + "</span>";
+          (awake ? tr("فريقنا عادةً متواجد", "our team is usually around") : tr("وقت متأخر هناك، رح نرد عليك الصبح", "it's late there; we'll reply in the morning")) + "</span>";
         el.classList.toggle("is-night", !awake);
       } catch (e) {}
     };
@@ -1630,6 +1634,7 @@
     initKeyboards();
     initOfflinePage();
     initBrandFit();
+    initLineFit();
     initDonateSave();
     initTooltips();
     initWaTuck();
@@ -1669,8 +1674,8 @@
     document.addEventListener("hg:queued", function () {
       clearTimeout(hideT);
       bar.className = "net-notice is-on offline";
-      bar.innerHTML = icon("clock") + "<span>" + tr("ما في إنترنت هلأ. طلبك محفوظ، وبينبعت لحاله أول ما يرجع الاتصال. خلّي الصفحة مفتوحة.", "You're offline. Your form is saved and will send by itself when the connection is back. Keep this page open.") + "</span>";
-      $$("button[disabled]").forEach(function (b) { if ($(".spinner", b)) b.innerHTML = '<span class="spinner"></span>' + L("بانتظار رجوع النت…", "Waiting for connection…"); });
+      bar.innerHTML = icon("clock") + "<span>" + tr("ما في إنترنت هلأ. طلبك محفوظ، وبينبعت لحاله أول ما يرجع الاتصال. خلّي الصفحة مفتوحة.", "No internet right now. Your form is saved and will send by itself once you're back online. Keep the page open.") + "</span>";
+      $$("button[disabled]").forEach(function (b) { if ($(".spinner", b)) b.innerHTML = '<span class="spinner"></span>' + L("بانتظار رجوع النت", "Waiting for connection"); });
     });
     window.addEventListener("online", function () { show(true); });
     if (navigator.onLine === false) show(false);
@@ -1852,7 +1857,7 @@
         if (/^00[1-9]/.test(v)) { el.value = "+" + v.slice(2); v = el.value; el.dispatchEvent(new Event("input", { bubbles: true })); }
         var local = /^0[1-9]/.test(v.replace(/[\s-]/g, "")) && v.replace(/\D/g, "").length >= 7;
         box.hidden = !local;
-        box.innerHTML = local ? tr("اكتب الرقم مع رمز الدولة عشان نقدر نتواصل معك على واتساب، مثلاً ", "Please add your country code so we can reach you on WhatsApp, e.g. ") + '<bdi dir="ltr"><b>+970 59…</b></bdi>' : "";
+        box.innerHTML = local ? tr("اكتب الرقم مع رمز الدولة عشان نقدر نتواصل معك على واتساب، مثلاً ", "Add the country code so we can reach you on WhatsApp, e.g. ") + '<bdi dir="ltr"><b>+970 59 123 4567</b></bdi>' : "";
       };
       el.addEventListener("blur", check);
       el.addEventListener("input", function () { if (!box.hidden) check(); });
@@ -1898,6 +1903,116 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
     window.addEventListener("load", fitBrand);
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fitBrand, 120); }, { passive: true });
+  }
+
+  /* -------------------------------------------------------
+     Line rules for text (team rule, 2026-12-17)
+     1. English takes the same number of lines as the Arabic of the same text
+        (up to 15% smaller if it is longer; same size for all cards in one row).
+     2. Text runs edge to edge between the header lines; if a 2-line text would leave
+        only a few words (about 5 or fewer) on the 2nd line, the two lines are split evenly.
+     ------------------------------------------------------- */
+  var LF_SEL = "main :is(h1, h2, h3, h4, p, li, blockquote, .lead, .desc)";
+  var LF_SKIP = ".btn, .chip, .stat, .pp-item, .method, .dropzone, .field, .badge, .quick-link, .recent-pill, .crumbs, .stars, .lb-caption, [hidden]";
+  function lfLines(el) {
+    var r = document.createRange(); r.selectNodeContents(el);
+    var tops = [];
+    Array.prototype.forEach.call(r.getClientRects(), function (q) {
+      if (q.width < 1) return;
+      var t = Math.round(q.top);
+      if (!tops.some(function (x) { return Math.abs(x - t) < 4; })) tops.push(t);
+    });
+    tops.sort(function (a, b) { return a - b; });
+    return tops;
+  }
+  function lfLastRatio(el, tops) {
+    // width of the last line compared to the text box
+    var r = document.createRange(); r.selectNodeContents(el);
+    var last = tops[tops.length - 1], w = 0;
+    Array.prototype.forEach.call(r.getClientRects(), function (q) { if (Math.abs(Math.round(q.top) - last) < 4) w += q.width; });
+    var box = el.getBoundingClientRect().width;
+    return box ? w / box : 1;
+  }
+  function lfReset(el) { el.style.fontSize = ""; el.style.maxWidth = ""; el.style.textWrap = ""; el.style.textAlign = ""; el.removeAttribute("data-lf"); }
+  // the Arabic twin of a visible English text: inline spans inside el, or a sibling <p data-l="ar">
+  function lfArabicLines(el) {
+    var en = el.getAttribute("data-l") === "en" ? el : null;
+    if (en) {
+      var tw = en.previousElementSibling;
+      if (!tw || tw.getAttribute("data-l") !== "ar" || tw.tagName !== en.tagName) return 0;
+      en.style.setProperty("display", "none", "important"); tw.style.setProperty("display", "block", "important");
+      var n = lfLines(tw).length;
+      tw.style.removeProperty("display"); en.style.removeProperty("display");
+      return n;
+    }
+    var a = el.querySelector(':scope > [data-l="ar"]'), e = el.querySelector(':scope > [data-l="en"]');
+    if (!a || !e) return 0;
+    a.style.setProperty("display", "inline", "important"); e.style.setProperty("display", "none", "important");
+    var m = lfLines(el).length;
+    a.style.removeProperty("display"); e.style.removeProperty("display");
+    return m;
+  }
+  // the group an element belongs to: same tag and class inside the same grid or list,
+  // so cards side by side always keep one font size (balance rule)
+  function lfGroup(el) {
+    var p = el.parentElement, depth = 0;
+    while (p && depth < 6) {
+      var d = getComputedStyle(p).display;
+      if ((d === "grid" || d === "flex") && p.children.length > 1) break;
+      p = p.parentElement; depth++;
+    }
+    return p && depth < 6 ? p : el;
+  }
+  var LF_FLOOR = 0.85;
+  function fitLines() {
+    var isEn = lang() === "en", items = [];
+    Array.prototype.forEach.call(document.querySelectorAll(LF_SEL), function (el) {
+      if (el.closest(LF_SKIP)) return;
+      lfReset(el);
+      if (!el.offsetParent || el.textContent.trim().length < 12) return;
+      if (el.querySelector("p, li, h1, h2, h3, h4, ul, ol, div")) return; // only leaf text blocks
+      items.push(el);
+    });
+    // rule 1: English takes the same number of lines as the Arabic (a little smaller if needed)
+    if (isEn) {
+      var need = new Map();
+      items.forEach(function (el) {
+        var target = lfArabicLines(el), tops = lfLines(el);
+        if (!target || tops.length <= target) return;
+        var base = parseFloat(getComputedStyle(el).fontSize), k = 1;
+        while (tops.length > target && k > LF_FLOOR) { k -= 0.01; el.style.fontSize = (base * k) + "px"; tops = lfLines(el); }
+        el.style.fontSize = "";
+        need.set(el, { k: Math.max(k, LF_FLOOR), base: base });
+      });
+      var groups = new Map();
+      need.forEach(function (v, el) {
+        var g = lfGroup(el), key = el.tagName + "." + el.className;
+        var m = groups.get(g) || {}; m[key] = Math.min(m[key] || 1, v.k); groups.set(g, m);
+      });
+      items.forEach(function (el) {
+        var g = groups.get(lfGroup(el)); if (!g) return;
+        var k = g[el.tagName + "." + el.className]; if (!k || k >= 1) return;
+        var base = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = (base * k) + "px"; el.setAttribute("data-lf", "fit");
+      });
+    }
+    // rule 2: two lines with a short second line -> split the two lines evenly
+    items.forEach(function (el) {
+      var tops = lfLines(el);
+      if (tops.length === 2 && lfLastRatio(el, tops) < 0.42) {
+        el.style.textWrap = "balance"; el.style.textAlign = "start"; el.setAttribute("data-lf", (el.getAttribute("data-lf") || "") + " even");
+      }
+    });
+  }
+  function initLineFit() {
+    var run = function () { try { fitLines(); } catch (e) {} };
+    run();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    window.addEventListener("load", run);
+    document.addEventListener("hg:lang", function () { setTimeout(run, 30); });
+    var t, w0 = window.innerWidth;
+    window.addEventListener("resize", function () { if (window.innerWidth === w0) return; w0 = window.innerWidth; clearTimeout(t); t = setTimeout(run, 150); }, { passive: true });
+    window.hgFitLines = run; // re-run after lists are drawn by JS
   }
 
   function initOfflinePage() {
