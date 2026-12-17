@@ -46,6 +46,8 @@ function pageHero({ eyebrow, title, lead, img, back, extra = "" }) {
 /* ---------------- icon sprite ---------------- */
 const ICONS = {
   heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M7 5v14l12-7Z"/>',
   "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   "chevron-right": '<path d="m9 18 6-6-6-6"/>',
@@ -333,8 +335,8 @@ const stats = `<section class="stats-band" ${attr("aria-label", "أرقامنا"
     <div class="stat"><div class="stat-num" data-count="22000" data-suffix="+">22,000+</div><div class="stat-label">${L("مستفيد", "Beneficiaries")}</div></div>
     <div class="stat"><div class="stat-num" data-count="50" data-suffix="+">50+</div><div class="stat-label">${L("متطوع", "Volunteers")}</div></div>
     <div class="stat"><div class="stat-num" data-count="13">13</div><div class="stat-label">${L("مشروعاً", "Projects")}</div></div>
-    <div class="stat"><div class="stat-num" data-count="5">5</div><div class="stat-label">${L("جهات شريكة", "Partner Organizations")}</div></div>
-    <div class="stat"><div class="stat-num">2024</div><div class="stat-label">${L("نعمل منذ", "Operating since")}</div></div>
+    <div class="stat"><div class="stat-num" data-count="6">6</div><div class="stat-label">${L("جهات شريكة", "Partner Organizations")}</div></div>
+    <div class="stat stat-year"><div class="stat-num" data-count="2024" data-from="2015" data-plain="1">2024</div><div class="stat-label">${L("نعمل منذ", "Operating since")}</div></div>
   </div>
 </section>`;
 
@@ -362,14 +364,15 @@ layout({
   <div class="container hero-inner">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="hero-tag">${L("بقيادة محلية • شفافية • الكرامة أولاً", "Locally led • Transparent • Dignity first")}</span>
+        <span class="hero-tag">${L("عطاءٌ لغزة وأملٌ لأهلها", "Giving for Gaza, hope for its people")}</span>
         <h1>${L('يداً بيد، نُعيد لغزة <span class="hl">الأمل</span>', 'Hand in Hand, Let\'s Restore <span class="hl">Hope</span> in Gaza')}</h1>
-        ${P("كل فعل خير يقرّب غزة من استعادة الحياة. بدعمكم، تصل المساعدة للعائلات بكرامة، ويحظى الأطفال برعاية واهتمام", "Every good deed brings Gaza closer to life. With your support, aid reaches families with dignity, and children receive care.", "lead")}
+        ${P('<span class="ln">بيد واحدة نبدأ، وبأيديكم نعيد الأمل لغزة.</span><br><span class="ln">ادعم مساعدات إنسانية تصل العائلات بكرامة وتمنح الأطفال الرعاية التي يستحقونها.</span>', '<span class="ln">With one hand we begin, and with yours we bring hope back to Gaza.</span><br><span class="ln">Support aid that reaches families with dignity and gives children the care they deserve.</span>', "lead hero-lead")}
         <div class="btn-row" style="margin-top:1.8rem">
           <a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("تبرّع الآن", "Donate Now")}</a>
           <a class="btn btn-ghost-light btn-lg" href="#campaigns">${L("تصفّح المشاريع", "Browse Projects")}${I("arrow-right", "flip")}</a>
         </div>
       </div>
+      <div class="fc-wrap">
       <aside class="feature-card" id="hero-feature" ${attr("aria-label", "حملة مميزة", "Featured campaign")}>
         <div class="label">${L("حملة مميزة", "Featured Campaign")}</div>
         <div class="fc-media" aria-hidden="true"></div>
@@ -378,6 +381,12 @@ layout({
         <a class="btn btn-primary btn-block" href="campaigns.html">${I("heart")}${L("استكشف", "Explore")}${I("arrow-right", "flip")}</a>
         <div class="dots" aria-hidden="true"></div>
       </aside>
+        <div class="fc-controls" id="hero-feature-ctl">
+          <button type="button" class="fc-btn fc-prev" ${attr("aria-label", "الحملة السابقة", "Previous campaign")}>${I("chevron-left", "flip")}</button>
+          <button type="button" class="fc-btn fc-play" aria-pressed="false" ${attr("aria-label", "إيقاف التنقل", "Pause")}>${I("pause", "i-pause")}${I("play", "i-play")}</button>
+          <button type="button" class="fc-btn fc-next" ${attr("aria-label", "الحملة التالية", "Next campaign")}>${I("chevron-right", "flip")}</button>
+        </div>
+      </div>
     </div>
     <div class="hero-values">
       <span>${I("map-pin")}${L("غزة، فلسطين", "Gaza, Palestine")}</span>

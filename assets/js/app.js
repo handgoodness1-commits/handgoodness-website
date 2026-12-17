@@ -253,16 +253,17 @@
   }
   function countUp(el) {
     el.classList.add("counted");
-    var target = parseFloat(el.getAttribute("data-count")) || 0;
+    var target = parseFloat(el.getAttribute("data-count")) || 0, from = parseFloat(el.getAttribute("data-from")) || 0;
+    var plain = el.hasAttribute("data-plain"), fmt = function (v) { return plain ? String(v) : v.toLocaleString("en-US"); };
     var prefix = el.getAttribute("data-prefix") || "", suffix = el.getAttribute("data-suffix") || "";
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || target < 10) { el.textContent = prefix + target.toLocaleString("en-US") + suffix; return; }
+    if (reduce || target < 10) { el.textContent = prefix + fmt(target) + suffix; return; }
     var start = null, dur = 1400;
     function step(ts) {
       if (!start) start = ts;
-      var p = Math.min(1, (ts - start) / dur), v = Math.round(target * (1 - Math.pow(1 - p, 3)));
-      el.textContent = prefix + v.toLocaleString("en-US") + suffix;
-      if (p < 1) requestAnimationFrame(step);
+      var p = Math.min(1, (ts - start) / dur), v = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+      el.textContent = prefix + fmt(v) + suffix;
+      if (p < 1) requestAnimationFrame(step); else el.classList.add("count-done");
     }
     requestAnimationFrame(step);
   }
@@ -743,9 +744,23 @@
           $$("img", media).forEach(function (im, k) { im.classList.toggle("on", k === i); });
           $$("span", dots).forEach(function (d, k) { d.className = k === i ? "on" : ""; });
         };
-        show();
-        clearInterval(featureTimer);
-        if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) featureTimer = setInterval(function () { i = (i + 1) % list.length; show(); }, 5000);
+        var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, paused = !!still;
+        var ctl = $("#hero-feature-ctl") || feat, playBtn = $(".fc-play", ctl);
+        var run = function () {
+          clearInterval(featureTimer);
+          if (!paused) featureTimer = setInterval(function () { i = (i + 1) % list.length; show(); }, 5000);
+          feat.classList.toggle("is-paused", paused); ctl.classList.toggle("is-paused", paused);
+          if (playBtn) { playBtn.setAttribute("aria-pressed", paused ? "true" : "false"); var lbl = paused ? tr("تشغيل التنقل", "Play") : tr("إيقاف التنقل", "Pause"); playBtn.setAttribute("aria-label", lbl); playBtn.title = lbl; }
+        };
+        var go = function (d) { i = (i + d + list.length) % list.length; show(); run(); };
+        if (!feat.dataset.ctl) {
+          feat.dataset.ctl = "1";
+          var pv = $(".fc-prev", ctl), nx = $(".fc-next", ctl);
+          if (pv) pv.addEventListener("click", function () { go(-1); });
+          if (nx) nx.addEventListener("click", function () { go(1); });
+          if (playBtn) playBtn.addEventListener("click", function () { paused = !paused; run(); });
+        }
+        show(); run();
       }
       var hc = $("#home-campaigns");
       if (hc) { hc.innerHTML = featuredCampaigns().map(campaignCard).join(""); observe(hc); }
@@ -1642,6 +1657,7 @@
     initDonateSave();
     initTooltips();
     initSelectableText();
+    initHeroLead();
     initWaTuck();
     initPrefetch();
     initWaMessage();
@@ -1917,7 +1933,7 @@
         only a few words (about 5 or fewer) on the 2nd line, the two lines are split evenly.
      ------------------------------------------------------- */
   var LF_SEL = "main :is(h1, h2, h3, h4, p, li, blockquote, .lead, .desc)";
-  var LF_SKIP = ".btn, .chip, .stat, .pp-item, .method, .dropzone, .field, .badge, .quick-link, .recent-pill, .crumbs, .stars, .lb-caption, [hidden]";
+  var LF_SKIP = ".hero-lead, .btn, .chip, .stat, .pp-item, .method, .dropzone, .field, .badge, .quick-link, .recent-pill, .crumbs, .stars, .lb-caption, [hidden]";
   function lfLines(el) {
     var r = document.createRange(); r.selectNodeContents(el);
     var tops = [];
@@ -2036,6 +2052,34 @@
         if (link) { if (e.ctrlKey || e.metaKey) window.open(link.href, "_blank"); else location.href = link.href; }
       }
     }, true);
+  }
+
+
+  // hero description: always exactly the two lines the team wrote; the font steps down only as far as needed to fit
+  function fitHeroLead() {
+    Array.prototype.forEach.call(document.querySelectorAll(".hero-lead"), function (p) {
+      p.style.fontSize = ""; p.classList.remove("is-wrapped");
+      if (!p.offsetParent) return;
+      var lines = p.querySelectorAll(".ln"), avail = p.clientWidth, widest = 0;
+      Array.prototype.forEach.call(lines, function (l) {
+        var m = l.cloneNode(true); m.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:inherit"; p.appendChild(m);
+        widest = Math.max(widest, m.getBoundingClientRect().width); m.remove();
+      });
+      var base = parseFloat(getComputedStyle(p).fontSize);
+      if (widest > avail && widest > 0) {
+        var need = Math.floor(base * avail / widest * 10) / 10 - 0.2;
+        // on narrow phones two lines would make the text too small to read: each sentence then starts its own line and wraps
+        if (need < 15) p.classList.add("is-wrapped"); else p.style.fontSize = need + "px";
+      }
+    });
+  }
+  function initHeroLead() {
+    var run = function () { try { fitHeroLead(); } catch (e) {} };
+    run();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    window.addEventListener("load", run);
+    document.addEventListener("hg:lang", function () { setTimeout(run, 30); });
+    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(run, 120); }, { passive: true });
   }
 
   function initOfflinePage() {

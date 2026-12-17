@@ -1503,3 +1503,43 @@ a, img { -webkit-user-drag: none; }
 .campaign-card :is(.desc, .meta, .funding, h3) { cursor: text; }
 @media (max-width: 400px) { .feature-card .fc-desc { font-size: .84rem; } .feature-card h3 { font-size: 1.08rem; } }
 @media (max-width: 340px) { .feature-card .fc-desc { font-size: .76rem; } .feature-card h3 { font-size: 1rem; } }
+
+/* text selected on yellow areas shows dark, so it can be seen and copied */
+:is(.bg-brand, .stats-band, .btn-primary, .cta-panel.brand, .badge, .hl) ::selection { background: var(--ink); color: var(--brand); }
+:is(.bg-brand, .stats-band, .btn-primary, .cta-panel.brand, .badge, .hl)::selection { background: var(--ink); color: var(--brand); }
+.hl::selection { background: var(--ink); color: var(--brand); }
+
+/* hero description: two lines, broken exactly where the team wrote it */
+.hero .hero-lead { max-width: none; text-align: start !important; }
+.hero .hero-lead .ln { white-space: nowrap; }
+
+/* "since 2024": the year counts up and the number gets a soft underline */
+.stat-year .stat-num { position: relative; display: inline-block; }
+.stat-year .stat-num::after { content: ""; position: absolute; inset-inline: 10%; bottom: -.35rem; height: 3px; border-radius: 3px; background: var(--ink); transform: scaleX(0); transition: transform .9s var(--ease) .1s; }
+.stat-year .stat-num.count-done::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .stat-year .stat-num::after { transform: scaleX(1); transition: none; } }
+
+/* featured box: a bit larger, glass like the header, controls under it */
+.hero .feature-card { padding: 1.7rem; background: rgb(18 18 18 / .38); border: 1px solid rgb(255 255 255 / .22);
+  backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); box-shadow: 0 18px 50px rgb(0 0 0 / .28); min-height: 19rem; display: flex; flex-direction: column; }
+html:not([data-theme="dark"]) .hero .feature-card { background: rgb(255 255 255 / .62); }
+.hero .feature-card h3 { font-size: 1.35rem; margin-top: auto; }
+.hero .feature-card .fc-media img.on { opacity: .26; }
+html:not([data-theme="dark"]) .hero .feature-card .fc-media img.on { opacity: .22; }
+.fc-wrap { min-width: 0; align-self: end; }
+@media (max-width: 900px) { .fc-wrap { width: 100%; } }
+.fc-controls { display: flex; justify-content: center; gap: .6rem; margin-top: .8rem; }
+.fc-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
+  background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background-color .2s, border-color .2s; }
+.fc-btn:hover { background: rgb(255 255 255 / .2); border-color: #fff; }
+.fc-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+html:not([data-theme="dark"]) .fc-btn { color: var(--ink); background: rgb(255 255 255 / .6); border-color: rgb(18 18 18 / .3); }
+html:not([data-theme="dark"]) .fc-btn:hover { background: #fff; border-color: var(--ink); }
+.fc-play .i-play { display: none; }
+.fc-controls.is-paused .fc-play .i-play { display: block; }
+.fc-controls.is-paused .fc-play .i-pause { display: none; }
+.feature-card.is-paused .dots span.on::after { animation: none; transform: scaleX(1); }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+.hero-copy { min-width: 0; }
+.hero .hero-lead { overflow: hidden; }
+.hero .hero-lead.is-wrapped .ln { white-space: normal; }
