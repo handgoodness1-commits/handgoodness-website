@@ -1030,6 +1030,7 @@
       busy(btn, true);
       sendForm("contact", body).then(function () {
         form.hidden = true; $("#contact-success").hidden = false;
+        try { sessionStorage.removeItem("hg-draft-contact-form"); } catch (err) {}
         $("#contact-success").scrollIntoView({ behavior: "smooth", block: "center" });
       }).catch(function () {
         showAlert(box, fallbackHtml("رسالة — Message\n" + body.full_name + "\n" + body.email + (body.phone ? "\n" + body.phone : "") + "\n" + body.subject + "\n\n" + body.message));
@@ -1482,7 +1483,11 @@
     initContactCopy();
     observe(document);
     initNetNotice();
-    ["donate-form", "volunteer-form"].forEach(keepDraft);
+    ["donate-form", "volunteer-form", "contact-form"].forEach(keepDraft);
+    initDigits();
+    initEmailHints();
+    initPhoneHints();
+    initKeyboards();
     initPrefetch();
     initWaMessage();
     initLiveValidation();
@@ -1622,6 +1627,113 @@
     });
   }
 
+  /* ---------------- UX pass 14: friendlier forms on phones ---------------- */
+
+  // 1. Arabic / Persian digits (١٢٣ / ۱۲۳) become 123 in numbers, phones and emails, so the form accepts them
+  function initDigits() {
+    var ARABIC = /[٠-٩۰-۹٫٬]/g;
+    document.addEventListener("input", function (e) {
+      var el = e.target;
+      if (!el || !el.matches || !el.matches('input[type=tel], input[type=email], input[inputmode=decimal], input[inputmode=numeric]')) return;
+      var v = el.value;
+      if (!ARABIC.test(v)) return;
+      ARABIC.lastIndex = 0;
+      var pos = el.selectionStart;
+      el.value = v.replace(ARABIC, function (c) {
+        var code = c.charCodeAt(0);
+        if (c === "٫") return ".";   // Arabic decimal separator
+        if (c === "٬") return ",";   // Arabic thousands separator
+        return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+      });
+      try { if (pos != null) el.setSelectionRange(pos, pos); } catch (err) {}
+    }, true);
+  }
+
+  // 2. "Did you mean @gmail.com?" for common email typos
+  function editDistance(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  function suggestEmail(v) {
+    var at = v.lastIndexOf("@");
+    if (at < 1) return "";
+    var user = v.slice(0, at), dom = v.slice(at + 1).toLowerCase();
+    var KNOWN = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "live.com", "msn.com", "aol.com", "protonmail.com", "hotmail.co.uk", "yahoo.co.uk", "outlook.sa"];
+    if (!dom || KNOWN.indexOf(dom) > -1) return "";
+    var best = "", bestD = 3;
+    KNOWN.forEach(function (k) { var dd = editDistance(dom, k); if (dd < bestD) { bestD = dd; best = k; } });
+    if (!best) {
+      var fixed = dom.replace(/\.(con|cmo|ocm|cm|comm|om|co)$/, ".com");
+      if (fixed !== dom && /^(gmail|hotmail|outlook|yahoo|icloud|live)\./.test(fixed)) best = fixed;
+    }
+    return best ? user + "@" + best : "";
+  }
+  function initEmailHints() {
+    $$('input[type=email]').forEach(function (el) {
+      var field = el.closest(".field") || el.parentNode;
+      var box = document.createElement("p");
+      box.className = "email-hint"; box.hidden = true; box.setAttribute("aria-live", "polite");
+      (el.closest(".field") ? field : el).insertAdjacentElement(el.closest(".field") ? "beforeend" : "afterend", box);
+      var check = function () {
+        var s = suggestEmail(String(el.value || "").trim());
+        if (!s) { box.hidden = true; box.innerHTML = ""; return; }
+        box.innerHTML = tr("قصدك ", "Did you mean ") + '<bdi dir="ltr"><b>' + esc(s) + "</b></bdi>" + tr("؟ ", "? ") +
+          '<button type="button" class="link-btn">' + tr("صحّحه", "Fix it") + "</button>";
+        box.hidden = false;
+        $("button", box).addEventListener("click", function () {
+          el.value = s; box.hidden = true; box.innerHTML = "";
+          el.dispatchEvent(new Event("input", { bubbles: true })); el.focus();
+        });
+      };
+      el.addEventListener("change", check);
+      el.addEventListener("blur", check);
+      el.addEventListener("input", function () { if (!box.hidden && !suggestEmail(String(el.value || "").trim())) box.hidden = true; });
+    });
+  }
+
+  // 3. Phone numbers: "00970..." becomes "+970...", and a local number (059...) gets a gentle reminder to add the country code
+  function initPhoneHints() {
+    $$('input[type=tel]').forEach(function (el) {
+      var field = el.closest(".field"); if (!field) return;
+      var box = document.createElement("p");
+      box.className = "email-hint phone-hint"; box.hidden = true; box.setAttribute("aria-live", "polite");
+      field.appendChild(box);
+      var check = function () {
+        var v = String(el.value || "").trim();
+        if (/^00[1-9]/.test(v)) { el.value = "+" + v.slice(2); v = el.value; el.dispatchEvent(new Event("input", { bubbles: true })); }
+        var local = /^0[1-9]/.test(v.replace(/[\s-]/g, "")) && v.replace(/\D/g, "").length >= 7;
+        box.hidden = !local;
+        box.innerHTML = local ? tr("اكتب الرقم مع رمز الدولة عشان نقدر نتواصل معك على واتساب، مثلاً ", "Please add your country code so we can reach you on WhatsApp, e.g. ") + '<bdi dir="ltr"><b>+970 59…</b></bdi>' : "";
+      };
+      el.addEventListener("blur", check);
+      el.addEventListener("input", function () { if (!box.hidden) check(); });
+    });
+  }
+
+  // 4. The phone keyboard fits each field, and "Enter" moves to the next one instead of sending half a form
+  function initKeyboards() {
+    $$("form[novalidate]").forEach(function (form) {
+      var inputs = $$("input, select, textarea", form).filter(function (f) { return f.type !== "hidden" && f.type !== "file" && f.type !== "checkbox" && f.type !== "radio" && !f.closest(".hp"); });
+      inputs.forEach(function (f, i) {
+        if (f.type === "email") { f.setAttribute("autocapitalize", "off"); f.setAttribute("autocorrect", "off"); f.spellcheck = false; f.setAttribute("inputmode", "email"); }
+        if (f.type === "tel") f.setAttribute("inputmode", "tel");
+        if (f.tagName === "INPUT") f.setAttribute("enterkeyhint", i === inputs.length - 1 ? "send" : "next");
+      });
+      form.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.key !== "Enter" || e.isComposing || t.tagName !== "INPUT" || t.type === "checkbox") return;
+        var i = inputs.indexOf(t);
+        if (i < 0 || i === inputs.length - 1) return;   // last field: Enter sends as usual
+        e.preventDefault();
+        inputs[i + 1].focus();
+      });
+    });
+  }
+
   // 404: suggest the closest campaign for a mistyped address, plus the main pages
   function init404() {
     var box = $("#nf-suggest");
@@ -1640,10 +1752,10 @@
   }
 
   function initCounters() {
-    ["v-about", "v-why", "v-how"].forEach(function (id) {
+    ["v-about", "v-why", "v-how", "c-message"].forEach(function (id) {
       var ta = document.getElementById(id);
       if (!ta) return;
-      var min = 20, out = document.createElement("span");
+      var min = id === "c-message" ? 10 : 20, out = document.createElement("span");
       out.className = "char-count"; out.setAttribute("aria-live", "polite");
       ta.insertAdjacentElement("afterend", out);
       var upd = function () {
