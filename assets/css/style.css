@@ -1594,3 +1594,7 @@ html:not([data-theme="dark"]) :is(.bg-brand, .cta-panel.brand) .btn-dark:hover {
 html:not([data-theme="dark"]) .bg-brand .input { background: #fff; color: var(--ink); border-color: rgb(255 255 255 / .3); }
 html:not([data-theme="dark"]) .bg-brand .input::placeholder { color: #77756b; opacity: 1; }
 html:not([data-theme="dark"]) .bg-brand .form-note, html:not([data-theme="dark"]) .bg-brand .msg { color: rgb(255 255 255 / .72) !important; }
+/* quick links: the circle sits on the start side with the same gap all round, in both languages */
+.quick-link, html[dir="ltr"] .quick-link { padding-block: .35rem; padding-inline: 6px 1rem; gap: .55rem; }
+/* light mode: black circle with a white icon */
+html:not([data-theme="dark"]) .quick-link .ql-icon { background: var(--ink); color: #fff; }
