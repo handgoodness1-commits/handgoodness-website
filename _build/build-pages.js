@@ -372,7 +372,9 @@ layout({
       </div>
       <aside class="feature-card" id="hero-feature" ${attr("aria-label", "حملة مميزة", "Featured campaign")}>
         <div class="label">${L("حملة مميزة", "Featured Campaign")}</div>
+        <div class="fc-media" aria-hidden="true"></div>
         <h3>${L("حملاتنا الإنسانية في غزة", "Our humanitarian campaigns in Gaza")}</h3>
+        <p class="fc-desc"></p>
         <a class="btn btn-primary btn-block" href="campaigns.html">${I("heart")}${L("استكشف", "Explore")}${I("arrow-right", "flip")}</a>
         <div class="dots" aria-hidden="true"></div>
       </aside>
@@ -398,7 +400,7 @@ ${stats}
 
 <section class="section bg-soft" id="partners">
   <div class="container">
-    ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة، وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع وتعمل لأجله.", "We work with select local and international partners to coordinate and widen our reach, while staying a local initiative rooted in our community."] })}
+    ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة، وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع \"الغزي\" وتعمل لأجله.", "We work with select local and international partners to coordinate and widen our reach, while staying a local initiative rooted in and serving the \"Gazan\" community."] })}
     <div id="home-partners"></div>
     ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
   </div>
@@ -408,7 +410,7 @@ ${stats}
   <div class="container newsletter">
     <div>
       <h2 style="margin-bottom:.4rem">${L("النشرة البريدية", "Newsletter")}</h2>
-      ${P("تواصل على اطلاع بآخر أخبار حملاتنا وأثرها في غزة.", "Follow our campaigns and their impact in Gaza.", "lead")}
+      ${P("كن على اطلاع بآخر أخبار حملاتنا وأثرها في غزة", "Stay updated on our campaigns and their impact in Gaza", "lead")}
     </div>
     <form class="newsletter-form" novalidate>
       <label class="sr-only" for="nl-email">${L("البريد الإلكتروني", "Email")}</label>

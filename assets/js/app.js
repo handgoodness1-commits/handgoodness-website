@@ -489,10 +489,10 @@
      ------------------------------------------------------------------ */
   // Homepage spotlight: the four flagship programmes, with their own titles and photos
   var FEATURED = [
-    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "القسائم الشرائية", titleEn: "Shopping Vouchers", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
-    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "سقيا الماء", titleEn: "Water Access", img: "/assets/img/photos/water-distribution.jpg" },
-    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "الترفيه والدعم النفسي", titleEn: "Play & Emotional Support", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
-    { keys: ["isharat amal", "إشارة أمل"], titleAr: "التمكين الاقتصادي", titleEn: "Economic Empowerment", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
+    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "حملة القسائم الشرائية", titleEn: "Shopping Vouchers Campaign", descAr: "قسائم تتيح للعائلات شراء احتياجاتها بكرامة.", descEn: "Vouchers for family needs, with dignity.", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
+    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "مشروع سقيا الماء", titleEn: "Water Access Project", descAr: "مياه شرب نظيفة وآمنة للعائلات النازحة.", descEn: "Safe water for displaced families.", img: "/assets/img/photos/water-distribution.jpg" },
+    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "حملات تعليم وترفيه الأطفال", titleEn: "Children's Learning & Play", descAr: "تعليم وأنشطة ترفيهية تعيد للأطفال طفولتهم.", descEn: "Learning and play to restore childhood.", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
+    { keys: ["isharat amal", "إشارة أمل"], titleAr: "حملات التمكين الاقتصادي", titleEn: "Economic Empowerment", descAr: "مساحات عمل وتعلّم تفتح للشباب أبواب الدخل.", descEn: "Work spaces that open income for youth.", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
   ];
   function featuredCampaigns() {
     var out = [];
@@ -501,7 +501,7 @@
         var t = ((x.title.ar || "") + " " + (x.title.en || "")).toLowerCase();
         return f.keys.some(function (k) { return t.indexOf(k.toLowerCase()) !== -1; });
       })[0];
-      if (c) out.push(Object.assign({}, c, { title: { ar: f.titleAr, en: f.titleEn || c.title.en }, cover: f.img }));
+      if (c) out.push(Object.assign({}, c, { title: { ar: f.titleAr, en: f.titleEn || c.title.en }, short: { ar: f.descAr, en: f.descEn }, cover: f.img }));
     });
     return out.length ? out : DATA.campaigns.slice(0, 4);
   }
@@ -731,17 +731,21 @@
     home: function () {
       var feat = $("#hero-feature");
       if (feat && DATA.campaigns.length) {
-        var list = DATA.campaigns, i = 0, h = $("h3", feat), a = $("a", feat), dots = $(".dots", feat);
-        dots.innerHTML = list.slice(0, 6).map(function () { return "<span></span>"; }).join("");
+        // the four flagship campaigns, each with its photo faded inside the box and a one-line description
+        var list = featuredCampaigns(), i = 0, h = $("h3", feat), p = $(".fc-desc", feat), a = $("a", feat), dots = $(".dots", feat), media = $(".fc-media", feat);
+        media.innerHTML = list.map(function (c) { return '<img src="' + esc(thumb(c.cover)) + '" alt="" loading="lazy" decoding="async">'; }).join("");
+        dots.innerHTML = list.map(function () { return "<span></span>"; }).join("");
         var show = function () {
-          var c = list[i % list.length];
+          var c = list[i];
           h.innerHTML = LT(c.title);
+          if (p) p.innerHTML = c.short ? LT(c.short) : "";
           a.setAttribute("href", campaignUrl(c));
-          $$("span", dots).forEach(function (d, k) { d.className = k === (i % Math.min(6, list.length)) ? "on" : ""; });
+          $$("img", media).forEach(function (im, k) { im.classList.toggle("on", k === i); });
+          $$("span", dots).forEach(function (d, k) { d.className = k === i ? "on" : ""; });
         };
         show();
         clearInterval(featureTimer);
-        featureTimer = setInterval(function () { i = (i + 1) % Math.min(6, list.length); show(); }, 5000);
+        if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) featureTimer = setInterval(function () { i = (i + 1) % list.length; show(); }, 5000);
       }
       var hc = $("#home-campaigns");
       if (hc) { hc.innerHTML = featuredCampaigns().map(campaignCard).join(""); observe(hc); }
@@ -1637,6 +1641,7 @@
     initLineFit();
     initDonateSave();
     initTooltips();
+    initSelectableText();
     initWaTuck();
     initPrefetch();
     initWaMessage();
@@ -2012,6 +2017,25 @@
     var t, w0 = window.innerWidth;
     window.addEventListener("resize", function () { if (window.innerWidth === w0) return; w0 = window.innerWidth; clearTimeout(t); t = setTimeout(run, 150); }, { passive: true });
     window.hgFitLines = run; // re-run after lists are drawn by JS
+  }
+
+
+  // Every text on the site can be selected and copied: link text selects instead of dragging the link,
+  // a click that ends a selection does not open the link, and campaign cards open on click without a cover layer.
+  function initSelectableText() {
+    var sel = function () { var x = window.getSelection && window.getSelection(); return x && String(x).trim().length > 0; };
+    var mark = function (root) { Array.prototype.forEach.call((root || document).querySelectorAll("a[href]"), function (a) { a.setAttribute("draggable", "false"); }); };
+    mark();
+    if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) { if (n.matches && n.matches("a[href]")) n.setAttribute("draggable", "false"); mark(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (a && sel() && window.getSelection().containsNode(a, true)) { e.preventDefault(); return; }
+      var card = !a && e.target.closest && e.target.closest(".campaign-card");
+      if (card && !e.target.closest("button, input, select, textarea, label, .desc, .meta, .funding, h3") && !sel()) {
+        var link = card.querySelector("h3 a[href]");
+        if (link) { if (e.ctrlKey || e.metaKey) window.open(link.href, "_blank"); else location.href = link.href; }
+      }
+    }, true);
   }
 
   function initOfflinePage() {
