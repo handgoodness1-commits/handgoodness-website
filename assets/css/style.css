@@ -1293,3 +1293,39 @@ html[data-theme="dark"] :is(.campaign-card, .g-item, .thumbs button):hover img {
 
 /* hover zoom stays smooth: the card photo gets its own layer while the pointer is over it */
 :is(.campaign-card, .g-item, .thumbs button):hover img { will-change: transform; }
+
+/* ==================================================================
+   UX pass 16: better "thank you" screens, tooltips, WhatsApp bubble
+   ================================================================== */
+.invite-box:not(:empty) { margin: 1.8rem auto 0; max-width: 520px; padding: 1.3rem; border-radius: 16px; background: var(--bg-soft); border: 1px solid var(--line); text-align: center; }
+.invite-box h3 { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-bottom: .3rem; }
+.invite-box h3 .i { color: var(--danger, #d33); }
+.invite-box .share-row { justify-content: center; flex-wrap: wrap; margin-top: .9rem; }
+.follow-us { margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--line); text-align: center; }
+.follow-us .social { margin-top: .8rem; }
+
+/* WhatsApp bubble hides when the footer (which has WhatsApp too) is on screen */
+.wa-float { transition: transform .3s var(--ease), opacity .3s var(--ease); }
+.wa-float.is-tucked { opacity: 0; transform: translateY(20px) scale(.6); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+
+/* "Save summary (PDF)": print only the thank-you box */
+@media print {
+  body.print-success *:not(:has(#donate-success)):not(#donate-success):not(#donate-success *) { display: none !important; }
+  body.print-success #donate-success :is(.btn-row, .invite-box, .follow-us) { display: none !important; }
+  body.print-success *:has(#donate-success) { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  body.print-success #donate-success { border: 0; box-shadow: none; color: #000; }
+  body.print-success #donate-success * { color: #000 !important; }
+}
+
+/* WhatsApp bubble: a light, eye-catching "call me" motion
+   - two soft green rings ripple out every few seconds
+   - the icon gives a quick little shake now and then
+   (stops on hover, while hidden at the footer, and for people who turned motion off) */
+.wa-float::before, .wa-float::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; opacity: 0; pointer-events: none; animation: waRipple 3.2s ease-out infinite; }
+.wa-float::after { animation-delay: .5s; }
+.wa-float svg { animation: waShake 6.4s ease-in-out 1.5s infinite; transform-origin: 50% 60%; }
+@keyframes waRipple { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes waShake { 0%, 84%, 100% { transform: rotate(0); } 86% { transform: rotate(-14deg); } 88% { transform: rotate(12deg); } 90% { transform: rotate(-9deg); } 92% { transform: rotate(6deg); } 94% { transform: rotate(0); } }
+.wa-float:hover::before, .wa-float:hover::after, .wa-float:hover svg, .wa-float.is-tucked::before, .wa-float.is-tucked::after, .wa-float.is-tucked svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .wa-float::before, .wa-float::after, .wa-float svg { animation: none; } }

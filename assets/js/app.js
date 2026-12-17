@@ -535,6 +535,60 @@
       '<button type="button" class="share-btn share-print" data-ar-aria-label="طباعة / حفظ PDF" data-en-aria-label="Print / save PDF" aria-label="' + (lang() === "ar" ? "طباعة / حفظ PDF" : "Print / save PDF") + '">' + icon("printer") + "</button>" +
       '<span class="share-done" role="status"></span></div></div>';
   }
+  // After a donation: "bring a friend" — the same campaign, ready to send on WhatsApp or copy
+  function donateInvite(c) {
+    var box = $("#donate-invite");
+    if (!box) return;
+    var url = location.origin + (c ? campaignUrl(c) : "/campaigns/");
+    var name = c ? (c.title[lang()] || c.title.ar) : tr("حملات هاند چودنس في غزة", "Hand of Goodness campaigns in Gaza");
+    var msg = tr("تبرعت لـ " + name + " — كل مساهمة بتفرق. شاركني الأجر 🤍\n", "I just donated to " + name + " — every bit helps. Join me 🤍\n") + url;
+    box.innerHTML = '<h3 class="h3">' + icon("heart") + " " + L("ضاعف أثرك: ادعُ صاحب يساهم معك", "Double your impact: invite a friend") + "</h3>" +
+      '<p class="muted">' + L("مشاركة واحدة ممكن توصل الحملة لمتبرع جديد.", "One share can bring the campaign a new donor.") + "</p>" +
+      '<div class="share-row">' +
+      '<a class="btn btn-primary" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener noreferrer">' + icon("message-circle") + L("أرسل على واتساب", "Send on WhatsApp") + "</a>" +
+      (navigator.share ? '<button type="button" class="btn btn-outline invite-native">' + icon("share") + L("مشاركة", "Share") + "</button>" : "") +
+      '<button type="button" class="btn btn-outline invite-copy">' + icon("copy") + L("نسخ الرابط", "Copy link") + "</button>" +
+      '<span class="share-done" role="status"></span></div>';
+    var done = $(".share-done", box);
+    var cp = $(".invite-copy", box);
+    if (cp) cp.addEventListener("click", function () {
+      var ok = function () { done.textContent = tr("تم نسخ الرابط ✓", "Link copied ✓"); buzz(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () {}); else ok();
+    });
+    var nt = $(".invite-native", box);
+    if (nt) nt.addEventListener("click", function () { navigator.share({ title: name, text: msg.replace(url, "").trim(), url: url }).catch(function () {}); });
+  }
+  function initDonateSave() {
+    var b = $("#donate-save");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      document.body.classList.add("print-success");
+      var off = function () { document.body.classList.remove("print-success"); window.removeEventListener("afterprint", off); };
+      window.addEventListener("afterprint", off);
+      window.print();
+      setTimeout(off, 1500);
+    });
+  }
+
+  // 4. icon-only buttons show their name on hover (mouse), in the current language
+  function initTooltips() {
+    document.addEventListener("mouseover", function (e) {
+      var el = e.target.closest && e.target.closest("a[aria-label], button[aria-label]");
+      if (!el || el.textContent.trim()) return;
+      var t = el.getAttribute("aria-label");
+      if (t && el.getAttribute("title") !== t) el.setAttribute("title", t);
+    }, { passive: true });
+  }
+
+  // 5. the WhatsApp bubble steps aside at the bottom of the page, so it never covers the footer links
+  function initWaTuck() {
+    var wa = $(".wa-float"), foot = $(".site-footer");
+    if (!wa || !foot || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (en) { wa.classList.toggle("is-tucked", en.isIntersecting); document.body.classList.toggle("at-footer", en.isIntersecting); });
+    }, { rootMargin: "0px 0px -140px 0px" }).observe(foot);
+  }
+
   function donateLink(c, cls, inner) {
     return '<a class="' + cls + '" href="/donate" data-campaign="' + esc(c.id) + '">' + inner + "</a>";
   }
@@ -1325,6 +1379,7 @@
           form.closest(".donate-main").hidden = true;
           $("#donate-success").hidden = false;
           $("#donate-success-summary").innerHTML = $("#d-summary").innerHTML;
+          donateInvite(zakat ? null : c);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }).catch(function () {
           var text = "تبرع — Donation\n" + body.full_name + "\n" + body.email + "\n" + (c ? c.title.en : "") + (zakat ? " (Zakat)" : "") + "\n$" + body.amount + " USD — " + body.payment_method + "\n\n" + tr("سأرفق إيصال الدفع هنا.", "I will attach the payment receipt here.");
@@ -1537,6 +1592,9 @@
     initPhoneHints();
     initKeyboards();
     initOfflinePage();
+    initDonateSave();
+    initTooltips();
+    initWaTuck();
     initPrefetch();
     initWaMessage();
     initLiveValidation();

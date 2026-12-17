@@ -925,7 +925,9 @@ ${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع لغزة ال�
       <h2>${L("شكراً لك!", "Thank You!")}</h2>
       ${P("تم إرسال تبرعك بنجاح. سنقوم بمعالجته وإرسال تأكيد لك.", "Your donation has been submitted successfully. We will process it and send you a confirmation.", "lead")}
       <div style="max-width:420px;margin:1.5rem auto;text-align:start"><strong>${L("ملخص التبرع:", "Donation Summary:")}</strong><div class="summary" id="donate-success-summary" style="position:static"></div></div>
-      <a class="btn btn-primary" href="index.html">${L("العودة للصفحة الرئيسية", "Return to Homepage")}</a>
+      <div class="btn-row center"><button class="btn btn-outline" type="button" id="donate-save">${I("download")}${L("احفظ الملخص (PDF)", "Save summary (PDF)")}</button><a class="btn btn-primary" href="index.html">${L("العودة للصفحة الرئيسية", "Return to Homepage")}</a></div>
+      <div class="invite-box" id="donate-invite"></div>
+      <div class="follow-us"><p class="muted">${L("تابعونا عشان تشوفوا أثر مساعدتكم أول بأول:", "Follow us to see the impact of your help:")}</p><div class="social">${socialLinks()}</div></div>
     </div>
   </div>
 </section>
@@ -976,6 +978,7 @@ ${pageHero({ eyebrow: ["طلب التطوع", "Volunteer application"], title: [
           <h2>${L("شكرًا لتقديم طلبك!", "Thank you for applying!")}</h2>
           ${P("لقد استلمنا طلبك وسيتواصل معك فريقنا قريبًا عبر البريد أو واتساب. نتطلع لمعرفة المزيد عنك.", "We received your application and our team will reach out to you shortly by email or WhatsApp. We can't wait to hear more from you.", "lead")}
           <div class="btn-row center"><a class="btn btn-outline" href="index.html">${L("العودة إلى الرئيسية", "Back to home")}</a><button class="btn btn-primary" type="button" id="volunteer-again">${L("إرسال طلب آخر", "Submit another application")}</button></div>
+          <div class="follow-us"><p class="muted">${L("تابعونا عشان تشوفوا أثر مساعدتكم أول بأول:", "Follow us to see the impact of your help:")}</p><div class="social">${socialLinks()}</div></div>
         </div>
         <form class="form-card" id="volunteer-form" novalidate>
           <div id="volunteer-alert"></div>
@@ -1066,6 +1069,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
       <h2>${L("وصلتنا رسالتك، شكرًا لك!", "Message received, thank you!")}</h2>
       ${P("فريقنا رح يرد عليك على بريدك الإلكتروني أو واتساب خلال 3 إلى 5 أيام عمل.", "Our team will reply by email or WhatsApp within 3–5 business days.")}
       <div class="btn-row center"><a class="btn btn-outline" href="index.html">${L("العودة إلى الرئيسية", "Back to home")}</a><button class="btn btn-primary" type="button" id="contact-again">${L("إرسال رسالة أخرى", "Send another message")}</button></div>
+      <div class="follow-us"><p class="muted">${L("تابعونا عشان تشوفوا أثر مساعدتكم أول بأول:", "Follow us to see the impact of your help:")}</p><div class="social">${socialLinks()}</div></div>
     </div>
     <form class="form-card reveal" id="contact-form" novalidate>
       <div id="contact-alert"></div>
