@@ -1708,3 +1708,8 @@ html[data-theme="dark"] .approval .ap-dark { display: block; }
 .approval :is(.ap-light, .ap-dark)::after { display: none; }
 .approval :is(.ap-light, .ap-dark):hover img { transform: scale(1.02); }
 html[data-theme="dark"] .approval .ap-dark img { filter: none; }
+/* About: extra intro paragraphs flow straight after the hero lead */
+.page-hero .hero-more { margin-top: 0; }
+.page-hero .reveal:has(> .hero-more) > p.lead { margin-bottom: .6rem; }
+.page-hero .hero-more .lead { margin: 0 0 .6rem; }
+.page-hero .hero-more .lead:last-child { margin-bottom: 0; }

@@ -459,18 +459,10 @@ layout({
   og: { img: "about-who", w: 1200, h: 800 },
   body: `
 ${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about-banner.jpg",
-  lead: ["هاند چودنس – مؤسسة غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه، انطلقت في يوليو 2024 من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لكي تمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة والمسؤولية والاحترام التام.", "Hand Goodness is a local nonprofit organization that beats with the spirit of its community and draws its strength from its solidarity. It began in July 2024 from the heart of suffering during the war on Gaza, as an initiative born of hardship to extend a helping hand to children and families, with values rooted in dignity, responsibility and full respect."] })}
-
-<section class="section-tight">
-  <div class="container">
-    <div class="container-sm" style="margin:0 auto">
-      <div class="stack lead reveal">
-        ${P("نحن مؤسسة مسجلة قانونياً لدى الدوائر الرسمية في رام الله، ونعتمد في عملنا نهجاً ميدانياً يضع الاحتياجات الفعلية لأهلنا على رأس الأولويات، مع الالتزام بأخلاقيات العمل الإنساني ومعايير الشفافية.", "We are a legally registered organization with the official authorities in Ramallah. We work in the field, putting our people's real needs first, while upholding humanitarian ethics and standards of transparency.")}
-        ${P('<span class="hl">ينطلق عملنا من إيمانٍ راسخٍ بأن العطاءَ الحقيقي هو ما يصون عزة النفس ولا ينال منها</span>، وأن التغيير المنشود يُبنى بجسور الثقة وفعل الخير المشترك.', 'Our work rests on a firm belief: <span class="hl">true giving protects dignity and never takes from it</span>, and the change we seek is built on bridges of trust and shared good deeds.')}
-      </div>
-    </div>
-  </div>
-</section>
+  lead: ["هاند چودنس – مؤسسة غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه، انطلقت في يوليو 2024 من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لكي تمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة والمسؤولية والاحترام التام.", "Hand Goodness is a local nonprofit organization that beats with the spirit of its community and draws its strength from its solidarity. It began in July 2024 from the heart of suffering during the war on Gaza, as an initiative born of hardship to extend a helping hand to children and families, with values rooted in dignity, responsibility and full respect."], extra: `<div class="hero-more">
+    ${P("نحن مؤسسة مسجلة قانونياً لدى الدوائر الرسمية في رام الله، ونعتمد في عملنا نهجاً ميدانياً يضع الاحتياجات الفعلية لأهلنا على رأس الأولويات، مع الالتزام بأخلاقيات العمل الإنساني ومعايير الشفافية.", "We are a legally registered organization with the official authorities in Ramallah. We work in the field, putting our people's real needs first, while upholding humanitarian ethics and standards of transparency.", "lead")}
+    ${P('<span class="hl">ينطلق عملنا من إيمانٍ راسخٍ بأن العطاءَ الحقيقي هو ما يصون عزة النفس ولا ينال منها</span>، وأن التغيير المنشود يُبنى بجسور الثقة وفعل الخير المشترك.', 'Our work rests on a firm belief: <span class="hl">true giving protects dignity and never takes from it</span>, and the change we seek is built on bridges of trust and shared good deeds.', "lead")}
+    </div>` })}
 
 <section class="section bg-soft">
   <div class="container split story-split">
