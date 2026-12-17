@@ -13,7 +13,7 @@ function sendWelcome_(email, name, locale) {
     subject: T.subject,
     htmlBody: welcomeHtml_(T, en),
     body: [T.hello, "", T.p1, "", T.p2, "", T.sign, T.team, "", T.why].join("\n"),
-    name: en ? "Hand of Goodness" : "هاند چودنس",
+    name: en ? "Hand Goodness" : "هاند چودنس",
     replyTo: NOTIFY_EMAIL
   });
 }
@@ -21,11 +21,11 @@ function sendWelcome_(email, name, locale) {
 function welcomeText_(name, en) {
   var who = name && String(name).trim() ? String(name).trim() : "";
   return en ? {
-    subject: "Thank you for subscribing to the Hand of Goodness newsletter",
+    subject: "Thank you for subscribing to the Hand Goodness newsletter",
     hello: who ? "Hello " + who + "," : "Hello,",
     p1: "Thank you for subscribing to our newsletter. From now on, we will share with you news of our work with families in Gaza and the impact of your support.",
     p2: "You can follow our campaigns at any time on our website: " + SITE.replace("https://", ""),
-    sign: "With gratitude,", team: "The Hand of Goodness team",
+    sign: "With gratitude,", team: "The Hand Goodness team",
     why: "You received this message because you subscribed on our website. To unsubscribe, simply reply to this email."
   } : {
     subject: "شكراً لاشتراكك في نشرة هاند چودنس",

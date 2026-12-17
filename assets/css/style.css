@@ -1672,3 +1672,24 @@ html:not([data-theme="dark"]) .newsletter .msg.is-done .i { color: #121212; }
 .newsletter .msg.is-done .nl-row { display: flex; align-items: flex-start; gap: .6rem; }
 .newsletter .msg.is-done .nl-row .i { flex: none; }
 .newsletter .msg.is-done .nl-row + .nl-row .i { animation-delay: .55s; }
+/* ===== Reviews wall: balanced columns (no half-empty last row), cards keep their natural height ===== */
+.reviews-wall { columns: 3 320px; column-gap: 1.4rem; }
+.reviews-wall > * { break-inside: avoid; margin: 0 0 1.4rem; width: 100%; }
+.reviews-wall .empty { column-span: all; }
+.review-card { position: relative; gap: 1.1rem; padding: 1.6rem 1.6rem 1.4rem; border-radius: 22px; overflow: hidden;
+  transition: transform .35s var(--ease, ease), box-shadow .35s var(--ease, ease), border-color .35s; }
+.review-card::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; height: 4px; background: var(--brand); transform: scaleX(.18); transform-origin: var(--rv-origin, right); transition: transform .5s var(--ease, ease); }
+html[dir="ltr"] .review-card::before { --rv-origin: left; }
+.review-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgb(0 0 0 / .14); }
+.review-card:hover::before { transform: scaleX(1); }
+.review-card .rv-top { display: flex; align-items: center; justify-content: space-between; }
+.review-card .q { width: 40px; height: 40px; }
+.review-card .stars { display: flex; gap: 2px; color: #f5b301; }
+.review-card .stars .i { width: 16px; height: 16px; }
+.review-card blockquote { font-size: 1.02rem; line-height: 1.95; }
+.review-card .who { padding-top: 1rem; border-top: 1px solid var(--line); }
+html .review-card .avatar, html[data-theme="dark"] .review-card .avatar { background: var(--brand); color: #121212; border: 0; font-weight: 700; }
+.review-card .country { display: flex; align-items: center; gap: .35rem; }
+.review-card .flag { font-size: 1.05rem; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .review-card, .review-card::before { transition: none; } }
+.review-card .country .i { width: 14px; height: 14px; color: var(--brand); flex: none; }

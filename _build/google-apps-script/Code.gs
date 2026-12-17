@@ -1,5 +1,5 @@
 /**
- * Hand of Goodness — forms backend (Google Apps Script)
+ * Hand Goodness — forms backend (Google Apps Script)
  * ------------------------------------------------------
  * Replaces the old dashboard + API. The website sends its forms here:
  *   • donations          → sheet "التبرعات"        + email with the receipt attached
@@ -16,7 +16,7 @@
 // ===== Settings =====
 var SCRIPT_VERSION = "2026-12-18 brevo-ready";
 var NOTIFY_EMAIL = "handgoodness1@gmail.com";
-var DRIVE_FOLDER = "Hand of Goodness — الإيصالات وصور الآراء";
+var DRIVE_FOLDER = "Hand Goodness — الإيصالات وصور الآراء";
 var MAX_RECEIPT_MB = 10;
 var MAX_PHOTO_MB = 3;
 
@@ -71,7 +71,7 @@ function doPost(e) {
 
 /** Health check only (the public reviews feed was removed). */
 function doGet() {
-  return json_({ ok: true, service: "Hand of Goodness forms", version: SCRIPT_VERSION });
+  return json_({ ok: true, service: "Hand Goodness forms", version: SCRIPT_VERSION });
 }
 
 /** Run once from the editor: creates the sheets, the Drive folder and asks for permissions. */
@@ -125,12 +125,12 @@ function sendWelcome_(email, name, locale) {
   var en = String(locale || "").toLowerCase().indexOf("en") === 0;
   var msg = {
     to: email,
-    subject: en ? "Welcome to the Hand of Goodness family" : "أهلاً بك في عائلة هاند چودنس",
+    subject: en ? "Welcome to the Hand Goodness family" : "أهلاً بك في عائلة هاند چودنس",
     htmlBody: welcomeHtml_(name, en),
     body: en
-      ? "Thank you for subscribing to the Hand of Goodness newsletter. You will now receive the latest news about our campaigns and their impact in Gaza. " + SITE
+      ? "Thank you for subscribing to the Hand Goodness newsletter. You will now receive the latest news about our campaigns and their impact in Gaza. " + SITE
       : "شكراً لاشتراكك في النشرة البريدية لهاند چودنس. من اليوم ستصلك آخر أخبار حملاتنا وأثرها في غزة. " + SITE,
-    name: en ? "Hand of Goodness" : "هاند چودنس",
+    name: en ? "Hand Goodness" : "هاند چودنس",
     replyTo: NOTIFY_EMAIL
   };
   return sendMail_(msg);
@@ -140,11 +140,11 @@ function welcomeHtml_(name, en) {
   var who = name && String(name).trim() ? esc_(String(name).trim()) : "";
   var T = en ? {
     hello: who ? "Hello " + who + "," : "Hello,",
-    title: "Welcome to the Hand of Goodness family",
+    title: "Welcome to the Hand Goodness family",
     p1: "Thank you for subscribing to our newsletter. From today, you will receive the latest news about our campaigns and their impact in Gaza.",
     p2: "Every act of giving brings hope to a family. Thank you for being part of it.",
     cta: "Browse our campaigns", donate: "Donate now", follow: "Follow us",
-    foot: "Hand of Goodness Foundation - Non-profit organization", unsub: "To unsubscribe, simply reply to this email."
+    foot: "Hand Goodness Foundation - Non-profit organization", unsub: "To unsubscribe, simply reply to this email."
   } : {
     hello: who ? "أهلاً " + who + "،" : "أهلاً بك،",
     title: "أهلاً بك في عائلة هاند چودنس",
@@ -163,7 +163,7 @@ function welcomeHtml_(name, en) {
   '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="' + dir + '" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;' + font + '">' +
     // header: black with the logo
     '<tr><td align="center" style="background:#121212;padding:30px 24px 26px;">' +
-      '<img src="' + SITE + '/assets/img/brand/mark.png" width="60" alt="Hand of Goodness" style="display:block;width:60px;height:auto;border:0;margin:0 auto 12px;">' +
+      '<img src="' + SITE + '/assets/img/brand/mark.png" width="60" alt="Hand Goodness" style="display:block;width:60px;height:auto;border:0;margin:0 auto 12px;">' +
       '<div style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:.3px;">هاند چودنس</div>' +
       '<div style="color:#cfcec4;font-size:11px;letter-spacing:3px;margin-top:4px;">HANDGOODNESS</div>' +
     '</td></tr>' +
@@ -223,7 +223,7 @@ function sendMail_(m) {
 }
 
 /** Run once from the editor to see the welcome email in your own inbox. */
-function testWelcome() { sendWelcome_(NOTIFY_EMAIL, "هاند چودنس", "ar"); sendWelcome_(NOTIFY_EMAIL, "Hand of Goodness", "en"); }
+function testWelcome() { sendWelcome_(NOTIFY_EMAIL, "هاند چودنس", "ar"); sendWelcome_(NOTIFY_EMAIL, "Hand Goodness", "en"); }
 
 function handleContact_(d) {
   req_(d.full_name, "full_name"); req_(d.email, "email"); req_(d.message, "message");

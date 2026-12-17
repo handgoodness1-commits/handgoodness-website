@@ -1,9 +1,9 @@
-/* Hand of Goodness — service worker
+/* Hand Goodness — service worker
    Makes repeat visits faster and keeps the site readable on a weak or dropped connection.
    - Pages: network first (always fresh), saved copy only when offline.
    - CSS/JS (versioned with ?v=), fonts and images: served from the saved copy, fetched once.
    - Anything on another site (Google forms, YouTube) is never touched. */
-var VERSION = "hg-v6";
+var VERSION = "hg-v7";
 var PAGES = VERSION + "-pages", ASSETS = VERSION + "-assets";
 var MAX_ASSETS = 220;
 

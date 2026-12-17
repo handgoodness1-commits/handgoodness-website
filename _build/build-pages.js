@@ -1,4 +1,4 @@
-// Generates the static HTML pages of the Hand of Goodness site.
+// Generates the static HTML pages of the Hand Goodness site.
 const fs = require("fs");
 const path = require("path");
 const OUT = process.argv[2];
@@ -133,7 +133,7 @@ const QUICK = [
 // (the yellow Donate button already stands for "تبرع", so the text menu leaves it out)
 const PAGE_KEY = { "about.html": "about", "campaigns.html": "campaigns", "gallery.html": "gallery", "reviews.html": "reviews", "contact.html": "contact", "donate.html": "donate" };
 const NAV = [["index.html", "الرئيسية", "Home", "home"], ...QUICK.filter((q) => q[0] !== "donate.html").map(([href, , ar, en]) => [href, ar, en, PAGE_KEY[href]])];
-const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-label", "هاند چودنس — الصفحة الرئيسية", "Hand of Goodness — home")}>
+const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-label", "هاند چودنس — الصفحة الرئيسية", "Hand Goodness — home")}>
   <span class="brand-mark"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
   <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
 </a>`;
@@ -165,11 +165,11 @@ const footer = `<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div class="footer-col footer-org">
-        <a class="brand on-dark" href="index.html" aria-label="Hand of Goodness">
+        <a class="brand on-dark" href="index.html" aria-label="Hand Goodness">
           <span class="brand-mark" style="width:52px"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
           <span class="brand-text"><span class="brand-ar">هاند چودنس</span><span class="brand-en">HANDGOODNESS</span></span>
         </a>
-        <p class="footer-strong">${L("مؤسسة هاند چودنس - منظمة غير ربحية", "Hand of Goodness - Non-profit Organization")}</p>
+        <p class="footer-strong">${L("مؤسسة هاند چودنس - منظمة غير ربحية", "Hand Goodness - Non-profit Organization")}</p>
         <p class="footer-note">${L("مسجلة رسمياً لدى الدوائر الحكومية في رام الله", "Registered with the government in Ramallah")}</p>
       </div>
       <div class="footer-col">
@@ -189,7 +189,7 @@ const footer = `<footer class="site-footer">
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2024–<span id="year">2026</span> ${L("هاند چودنس. جميع الحقوق محفوظة. | غزة، فلسطين", "Hand of Goodness. All rights reserved. | Gaza, Palestine")}</p>
+      <p>&copy; 2024–<span id="year">2026</span> ${L("هاند چودنس. جميع الحقوق محفوظة. | غزة، فلسطين", "Hand Goodness. All rights reserved. | Gaza, Palestine")}</p>
       <button type="button" class="install-app">${I("download")}${L("ثبّت الموقع على جهازك", "Install the site on your device")}</button>
     </div>
   </div>
@@ -239,7 +239,7 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <meta name="description" content="${descAr}" data-ar-content="${descAr}" data-en-content="${descEn}">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Hand of Goodness — هاند چودنس">
+<meta property="og:site_name" content="Hand Goodness — هاند چودنس">
 <meta property="og:title" content="${titleAr}">
 <meta property="og:description" content="${descAr}">
 <meta property="og:image" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
@@ -348,13 +348,13 @@ const galleryFilters = (id) => `<div class="filters" id="${id}" role="group" ${a
 layout({
   file: "index.html",
   jsonld: (() => { const sb = { window: {} }; require("vm").runInNewContext(fs.readFileSync(path.join(OUT, "assets/js/data.js"), "utf8"), sb); const st = sb.window.HG_DATA.settings;
-    return { "@context": "https://schema.org", "@type": "NGO", name: "Hand of Goodness", alternateName: ["هاند چودنس"],
+    return { "@context": "https://schema.org", "@type": "NGO", name: "Hand Goodness", alternateName: ["هاند چودنس"],
       url: "https://handgoodness.org/", logo: "https://handgoodness.org/assets/img/brand/logo.png",
       email: st.email, telephone: st.phone, areaServed: "Gaza Strip", sameAs: Object.values(st.social || {}).filter(Boolean) }; })(), page: "home", active: "home",
   titleAr: "هاند چودنس | يداً بيد، نُعيد لغزة الأمل",
-  titleEn: "Hand of Goodness | Hand in Hand, Let's Restore Hope in Gaza",
+  titleEn: "Hand Goodness | Hand in Hand, Let's Restore Hope in Gaza",
   descAr: "هاند چودنس مؤسسة إنسانية مجتمعية من غزة، تأسست في يوليو 2024، تُعيد الأمل وتصون كرامة العائلات والأطفال عبر الإغاثة والتعليم والدعم المجتمعي.",
-  descEn: "Hand of Goodness is a community-led humanitarian organization in Gaza, founded in July 2024, restoring hope and dignity to children and families through relief, education and community support.",
+  descEn: "Hand Goodness is a community-led humanitarian organization in Gaza, founded in July 2024, restoring hope and dignity to children and families through relief, education and community support.",
   body: `
 <section class="hero">
   <div class="hero-media"><img src="assets/img/photos/hero-home.jpg" alt="" width="1887" height="731" fetchpriority="high"></div>
@@ -450,12 +450,12 @@ const approach = [
 ];
 layout({
   file: "about.html", page: "about", active: "about",
-  titleAr: "من نحن | هاند چودنس", titleEn: "About Us | Hand of Goodness",
+  titleAr: "من نحن | هاند چودنس", titleEn: "About Us | Hand Goodness",
   descAr: "تعرّف على هاند چودنس: مؤسسة غير ربحية مجتمعية من غزة، مسجلة رسمياً، تعمل منذ يوليو 2024 بقيم الكرامة والشفافية والمسؤولية.",
-  descEn: "Meet Hand of Goodness: a registered, community-led humanitarian organization from Gaza working since July 2024 with dignity, transparency and responsibility.",
+  descEn: "Meet Hand Goodness: a registered, community-led humanitarian organization from Gaza working since July 2024 with dignity, transparency and responsibility.",
   body: `
 ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who We Are"], img: "assets/img/photos/gaza-food-aid.jpg",
-  lead: ["هاند چودنس – مؤسسية غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه. انطلقت مسيرتنا في يوليو 2024، من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لتمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة، والمسؤولية، والاحترام التام.", "Hand of Goodness is a community-led humanitarian organization founded in July 2024, during the war in Gaza, as a local effort to extend a hand of care to children and families guided by dignity, responsibility, and respect."] })}
+  lead: ["هاند چودنس – مؤسسية غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه. انطلقت مسيرتنا في يوليو 2024، من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لتمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة، والمسؤولية، والاحترام التام.", "Hand Goodness is a community-led humanitarian organization founded in July 2024, during the war in Gaza, as a local effort to extend a hand of care to children and families guided by dignity, responsibility, and respect."] })}
 
 <section class="section-tight">
   <div class="container">
@@ -480,16 +480,16 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
       <h2>${L("بداية القصة", "Why We Exist")}</h2>
       ${ALT("بداية القصة", "Why We Exist")}
       <div class="stack">
-        ${P("بدأت هاند چودنس من أفعال خير بسيطة، في وقت كان فيه التكاتف هو طوق النجاة الوحيد.", "Hand of Goodness began with simple good deeds, when unity was the only lifeline.", "lead")}
+        ${P("بدأت هاند چودنس من أفعال خير بسيطة، في وقت كان فيه التكاتف هو طوق النجاة الوحيد.", "Hand Goodness began with simple good deeds, when unity was the only lifeline.", "lead")}
         ${P("ومع تعطّل تفاصيل الحياة اليومية في غزة وتفاقم الصعاب، اخترنا أن نركز على تقديم دعم عملي وإنساني ملموس، يساعد العائلات على تأمين احتياجاتها الأساسية، بمنهجيةٍ تحفظ كرامتهم وتصون عزة نفوسهم. وبدلاً من الاكتفاء برواية مآسي الأزمة، نحرص أن يكون عملنا تجسيداً حياً للأمل، وقوة الإرادة، وقيمة التكافل المجتمعي.", "As daily life in Gaza broke down and hardships grew, we chose to focus on practical, humane support that helps families meet their basic needs in a way that protects their dignity and self-respect. Rather than only telling the story of the crisis, we make our work a living picture of hope, will and solidarity.")}
         ${P("إن كل خطوة نخطوها اليوم ما كانت لترى النور لولا شراكة داعمينا الذين اختاروا الوقوف معنا بوعي تام ومسؤولية صادقة.", "Every step we take today is made possible by supporters who chose to stand with us, aware and responsible.")}
       </div>
     </div>
     <div class="reveal">
-      <h3>${L("تعريف بهاند چودنس", "About Hand of Goodness")}</h3>
-      ${ALT("تعريف بهاند چودنس", "About Hand of Goodness")}
+      <h3>${L("تعريف بهاند چودنس", "About Hand Goodness")}</h3>
+      ${ALT("تعريف بهاند چودنس", "About Hand Goodness")}
       <div class="frame-accent"><div class="media-frame" style="aspect-ratio:16/10">
-        <video src="assets/video/handgoodness-introduction.mp4" poster="assets/img/photos/children-supplies.jpg" controls playsinline preload="none" ${attr("aria-label", "تعريف بهاند چودنس", "About Hand of Goodness")}></video>
+        <video src="assets/video/handgoodness-introduction.mp4" poster="assets/img/photos/children-supplies.jpg" controls playsinline preload="none" ${attr("aria-label", "تعريف بهاند چودنس", "About Hand Goodness")}></video>
       </div></div>
     </div>
   </div>
@@ -538,7 +538,7 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
       <h2>${L("المساءلة وبناء الثقة", "Accountability and Trust")}</h2>
       ${ALT("المساءلة وبناء الثقة", "Accountability and Trust")}
       <div class="stack">
-        ${P("نؤمن يقيناً أن الثقة هي حجر الزاوية في العمل الإنساني، وهي لا تُمنح هبة بل تُكتسب بالعمل الدؤوب، لذا تلتزم مؤسسة هاند چودنس بنهج تواصل مسؤول، وإجراءات شفافة، وتعلّم مستمر لتطوير أدائنا. نلتزم بتزويد داعمينا بتحديثات وتقارير دورية توثق مسار العطاء وأثره. كما خصصنا قناة سرية للملاحظات والشكاوى، متاحة لكل من نخدمهم وداعمينا على حد سواء، لضمان أعلى مستويات النزاهة والمساءلة.", "We believe trust is the cornerstone of humanitarian work; it is earned, not given. So Hand of Goodness is committed to responsible communication, transparent procedures and constant learning. We send our supporters regular updates and reports on giving and its impact, and run a confidential channel for feedback and complaints, open to those we serve and our supporters alike.")}
+        ${P("نؤمن يقيناً أن الثقة هي حجر الزاوية في العمل الإنساني، وهي لا تُمنح هبة بل تُكتسب بالعمل الدؤوب، لذا تلتزم مؤسسة هاند چودنس بنهج تواصل مسؤول، وإجراءات شفافة، وتعلّم مستمر لتطوير أدائنا. نلتزم بتزويد داعمينا بتحديثات وتقارير دورية توثق مسار العطاء وأثره. كما خصصنا قناة سرية للملاحظات والشكاوى، متاحة لكل من نخدمهم وداعمينا على حد سواء، لضمان أعلى مستويات النزاهة والمساءلة.", "We believe trust is the cornerstone of humanitarian work; it is earned, not given. So Hand Goodness is committed to responsible communication, transparent procedures and constant learning. We send our supporters regular updates and reports on giving and its impact, and run a confidential channel for feedback and complaints, open to those we serve and our supporters alike.")}
         ${P("نحرص على مشاركة المعلومات بوعي تام، موازنين بدقة بين مبدأ الشفافية وبين ضرورة الحفاظ على سلامة وخصوصية فرقنا الميدانية وأهلنا المستفيدين.", "We share information thoughtfully, balancing openness with the safety of both beneficiaries and field teams.")}
       </div>
     </div>
@@ -556,7 +556,7 @@ ${pageHero({ eyebrow: ["قصتنا", "Our story"], title: ["من نحن", "Who W
   <div class="container">
     <div class="statement reveal">
       ${I("quote", "i-fill")}
-      ${P("نشأت هاند چودنس لأن ثمة قلوباً اختارت أن تبادر، ونفوساً آمنت بقيمة العطاء الواعي الممزوج بالأمل. ومعاً، نواصل مسيرتنا بكل مسؤولية، مسترشدين بقيم الكرامة الإنسانية، ومؤمنين بأن الخير المشترك هو السبيل الأسمى للتغيير.", "Hand of Goodness exists because people choose to care with humility, intention, and hope. Together, we continue this work responsibly, guided by dignity and collective goodwill.")}
+      ${P("نشأت هاند چودنس لأن ثمة قلوباً اختارت أن تبادر، ونفوساً آمنت بقيمة العطاء الواعي الممزوج بالأمل. ومعاً، نواصل مسيرتنا بكل مسؤولية، مسترشدين بقيم الكرامة الإنسانية، ومؤمنين بأن الخير المشترك هو السبيل الأسمى للتغيير.", "Hand Goodness exists because people choose to care with humility, intention, and hope. Together, we continue this work responsibly, guided by dignity and collective goodwill.")}
       <div class="btn-row center" style="margin-top:2rem"><a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("ساند رسالتنا", "Support Our Mission")}${I("arrow-right", "flip")}</a></div>
     </div>
   </div>
@@ -577,9 +577,9 @@ const cats = [
 ];
 layout({
   file: "campaigns/index.html", page: "campaigns", active: "campaigns",
-  titleAr: "جميع الحملات الإنسانية | هاند چودنس", titleEn: "All relief campaigns | Hand of Goodness",
+  titleAr: "جميع الحملات الإنسانية | هاند چودنس", titleEn: "All relief campaigns | Hand Goodness",
   descAr: "استكشف جميع مبادرات هاند چودنس الإنسانية لمساعدة العائلات النازحة في غزة: المأوى، الغذاء، المياه، التعليم، والدعم النفسي.",
-  descEn: "Explore all Hand of Goodness humanitarian initiatives helping displaced families in Gaza: shelter, food, water, education and psychosocial support.",
+  descEn: "Explore all Hand Goodness humanitarian initiatives helping displaced families in Gaza: shelter, food, water, education and psychosocial support.",
   body: `
 ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع الحملات الإنسانية", "All relief campaigns"], img: "assets/img/photos/water-distribution.jpg",
   lead: ["استكشف جميع مبادراتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة. كل حملة مصممة لتلبية احتياجات حرجة وجلب الأمل لمن هم في محنة.", "Explore all our humanitarian initiatives for displaced families in Gaza. Each campaign meets urgent needs and brings hope to those in hardship."] })}
@@ -630,7 +630,7 @@ ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع ا�
       <div class="icon-box">${I("trending-up")}</div>
       <h2>${L("أثرنا الجماعي", "Our Collective Impact")}</h2>
       ${ALT("أثرنا الجماعي", "Our Collective Impact")}
-      ${P("من خلال حملاتنا، أحدثت هاند چودنس فرقاً ملموساً في حياة آلاف الأشخاص في جميع أنحاء غزة. كل حملة مصممة بهدف محدد، تلبي احتياجات حقيقية يحددها فريقنا على الأرض.", "Through our campaigns, Hand of Goodness has made a real difference to thousands of lives across Gaza. Each campaign has a clear goal, meeting real needs identified by our field team.", "lead")}
+      ${P("من خلال حملاتنا، أحدثت هاند چودنس فرقاً ملموساً في حياة آلاف الأشخاص في جميع أنحاء غزة. كل حملة مصممة بهدف محدد، تلبي احتياجات حقيقية يحددها فريقنا على الأرض.", "Through our campaigns, Hand Goodness has made a real difference to thousands of lives across Gaza. Each campaign has a clear goal, meeting real needs identified by our field team.", "lead")}
     </div>
     <ul class="check-list reveal">
       <li>${I("check")}<span>${L("نهج شامل للمساعدات الإنسانية يغطي الغذاء والماء والرعاية الصحية والتعليم والإغاثة الطارئة", "Full approach to aid: food, water, health care, education and emergency relief")}</span></li>
@@ -673,7 +673,7 @@ HG.campaigns.forEach((c) => {
   const shortDesc = (t) => String(t || "").replace(/\s+/g, " ").slice(0, 160);
   layout({
     file: `campaigns/${slug}.html`, page: "campaign", active: "campaigns", bodyAttrs: ` data-campaign-id="${escA(c.id)}"`,
-    titleAr: escA(c.title.ar) + " | هاند چودنس", titleEn: escA(c.title.en) + " | Hand of Goodness",
+    titleAr: escA(c.title.ar) + " | هاند چودنس", titleEn: escA(c.title.en) + " | Hand Goodness",
     descAr: escA(shortDesc(c.desc.ar)), descEn: escA(shortDesc(c.desc.en)),
     body: `<div id="campaign-root"><section class="section"><div class="container center"><span class="spinner" style="margin:auto"></span></div></section></div>`,
     jsonld: { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -695,9 +695,9 @@ const fld = (name, label, control, opts = {}) => `<div class="field${opts.full ?
 </div>`;
 layout({
   file: "donate.html", page: "donate", active: "",
-  titleAr: "تبرع لغزة الآن | هاند چودنس", titleEn: "Donate to Gaza | Hand of Goodness",
+  titleAr: "تبرع لغزة الآن | هاند چودنس", titleEn: "Donate to Gaza | Hand Goodness",
   descAr: "تبرع لحملات هاند چودنس في غزة عبر بنك فلسطين، البطاقة، العملات المشفرة، جوال باي وغيرها. 100% من التبرعات تذهب لإغاثة غزة.",
-  descEn: "Donate to Hand of Goodness campaigns in Gaza via Bank of Palestine, card, crypto, Jawwal Pay and more. 100% of donations go to Gaza relief.",
+  descEn: "Donate to Hand Goodness campaigns in Gaza via Bank of Palestine, card, crypto, Jawwal Pay and more. 100% of donations go to Gaza relief.",
   body: `
 ${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع لغزة الآن", "Donate to Gaza"], lead: ["اختر الحملة التي تود دعمها وطريقة التبرع الأنسب لك.", "Choose the campaign you want to support and the payment method that suits you."] })}
 
@@ -772,9 +772,9 @@ ${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع لغزة ال�
    ====================================================================== */
 layout({
   file: "gallery.html", page: "gallery", active: "gallery",
-  titleAr: "معرض الأعمال | هاند چودنس", titleEn: "Our Gallery | Hand of Goodness",
+  titleAr: "معرض الأعمال | هاند چودنس", titleEn: "Our Gallery | Hand Goodness",
   descAr: "صور وفيديوهات توثق رحلة هاند چودنس الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.",
-  descEn: "Photos and videos documenting Hand of Goodness' humanitarian journey in Gaza. Every image tells a story of hope and resilience.",
+  descEn: "Photos and videos documenting Hand Goodness's humanitarian journey in Gaza. Every image tells a story of hope and resilience.",
   body: `
 ${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["معرض الأعمال", "Our Gallery"], img: "assets/img/photos/gaza-children-aid.jpg",
   lead: ["استكشف صورنا وفيديوهاتنا التي توثق رحلتنا الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.", "Explore our photos and videos of our humanitarian journey in Gaza. Every picture tells a story of hope and resilience."] })}
@@ -796,15 +796,15 @@ ${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["معر
    ====================================================================== */
 layout({
   file: "reviews.html", page: "reviews", active: "reviews",
-  titleAr: "جميع الآراء | هاند چودنس", titleEn: "All Reviews | Hand of Goodness",
+  titleAr: "جميع الآراء | هاند چودنس", titleEn: "All Reviews | Hand Goodness",
   descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
-  descEn: "Real stories from people who have walked with Hand of Goodness.",
+  descEn: "Real stories from people who have walked with Hand Goodness.",
   body: `
 ${pageHero({ eyebrow: ["آراء", "Testimonials"], title: ["جميع الآراء", "All reviews"], back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
   lead: ["قصص حقيقية من أشخاص رافقونا في طريقنا.", "Real stories from people who walked with us."] })}
 <section class="section-tight">
   <div class="container">
-    <div class="grid grid-3" id="reviews-list"></div>
+    <div class="reviews-wall" id="reviews-list"></div>
   </div>
 </section>
 `,
@@ -815,9 +815,9 @@ ${pageHero({ eyebrow: ["آراء", "Testimonials"], title: ["جميع الآرا
    ====================================================================== */
 layout({
   file: "contact.html", page: "contact", active: "contact",
-  titleAr: "تواصل معنا | هاند چودنس", titleEn: "Contact Us | Hand of Goodness",
+  titleAr: "تواصل معنا | هاند چودنس", titleEn: "Contact Us | Hand Goodness",
   descAr: "تواصل مع هاند چودنس عبر البريد الإلكتروني أو واتساب للاستفسارات والتبرعات والشراكات.",
-  descEn: "Contact Hand of Goodness by email or WhatsApp for questions, donations and partnerships.",
+  descEn: "Contact Hand Goodness by email or WhatsApp for questions, donations and partnerships.",
   body: `
 ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"], title: ["تواصل معنا", "Contact Us"],
   lead: ["نؤمن أن التغيير الحقيقي يبدأ بفتح آفاق الحوار والتعاون. نسعد باستفساراتكم، ودعمكم، وكافة فرص الشراكة الإنسانية.", "Real change starts with dialogue and cooperation. We welcome your questions, your support and every chance to partner."] })}
@@ -888,7 +888,7 @@ ${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"
 /* 404 */
 layout({
   file: "404.html", page: "404", active: "",
-  titleAr: "الصفحة غير موجودة | هاند چودنس", titleEn: "Page not found | Hand of Goodness",
+  titleAr: "الصفحة غير موجودة | هاند چودنس", titleEn: "Page not found | Hand Goodness",
   descAr: "الصفحة غير موجودة.", descEn: "Page not found.",
   // GitHub Pages serves this page for any unknown path. If the path is /campaigns/<slug>
   // of a campaign added later in the dashboard, app.js renders it into #campaign-root.
@@ -906,7 +906,7 @@ layout({
 /* offline: shown by the service worker when there is no connection and the page was never opened before */
 layout({
   file: "offline.html", page: "offline", active: "",
-  titleAr: "ما في اتصال بالإنترنت | هاند چودنس", titleEn: "You're offline | Hand of Goodness",
+  titleAr: "ما في اتصال بالإنترنت | هاند چودنس", titleEn: "You're offline | Hand Goodness",
   descAr: "ما في اتصال بالإنترنت.", descEn: "No internet connection.",
   body: `<section class="section notfound offline-page"><div class="container">
   <div class="off-icon">${I("wifi-off")}</div>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Hand of Goodness — site script
+   Hand Goodness — site script
    Language (AR/EN) · theme (light/dark) · content rendering · forms
    ========================================================================== */
 (function () {
@@ -541,7 +541,7 @@
     var box = $("#donate-invite");
     if (!box) return;
     var url = location.origin + (c ? campaignUrl(c) : "/campaigns/");
-    var name = c ? (c.title[lang()] || c.title.ar) : tr("حملات هاند چودنس في غزة", "Hand of Goodness campaigns in Gaza");
+    var name = c ? (c.title[lang()] || c.title.ar) : tr("حملات هاند چودنس في غزة", "Hand Goodness campaigns in Gaza");
     var msg = tr("تبرعت لـ " + name + " — كل مساهمة بتفرق. شاركني الأجر 🤍\n", "I just donated to " + name + " — every bit helps. Join me 🤍\n") + url;
     box.innerHTML = '<h3 class="h3">' + icon("heart") + " " + L("ضاعف أثرك: ادعُ صاحب يساهم معك", "Double your impact: invite a friend") + "</h3>" +
       '<p class="muted">' + L("مشاركة واحدة ممكن توصل الحملة لمتبرع جديد.", "One share can bring the campaign a new donor.") + "</p>" +
@@ -627,17 +627,19 @@
   }
 
   // a review can be one text, or {ar, en}: each language version shows its own text
-  function biText(v) { return v && typeof v === "object" ? L(esc(v.ar || v.en || ""), esc(v.en || v.ar || "")) : esc(v || ""); }
+  function biText(v) { return v && typeof v === "object" ? L(v.ar || v.en || "", v.en || v.ar || "") : esc(v || ""); }
   function reviewCard(r) {
     var nm = r.name && typeof r.name === "object" ? (r.name.en || r.name.ar) : r.name;
-    var av = r.image ? '<img src="' + esc(r.image) + '" alt="">' : initial(nm);
+    var first = function (t) { return ((t || "?").trim().replace(/^م\.\s*|^M\.\s*/, "")[0] || "?").toUpperCase(); };
+    var av = r.image ? '<img src="' + esc(r.image) + '" alt="">'
+      : (r.name && typeof r.name === "object" ? L(first(r.name.ar || r.name.en), first(r.name.en || r.name.ar)) : initial(nm));
     var stars = "";
     for (var i = 0; i < 5; i++) stars += icon("star", "i-fill");
-    return '<article class="card review-card reveal">' + icon("quote", "q i-fill") +
-      "<blockquote>“" + biText(r.content) + "”</blockquote>" +
-      '<div class="stars" aria-label="5/5">' + stars + "</div>" +
+    return '<article class="card review-card reveal">' +
+      '<div class="rv-top">' + icon("quote", "q i-fill") + '<div class="stars" aria-label="5/5">' + stars + "</div></div>" +
+      "<blockquote>" + biText(r.content) + "</blockquote>" +
       '<div class="who"><div class="avatar">' + av + '</div><div><div class="name">' + biText(r.name) + "</div>" +
-      (r.country ? '<div class="country">' + (flag(r.countryCode) ? flag(r.countryCode) + " " : "") + biText(r.country) + "</div>" : "") +
+      (r.country ? '<div class="country">' + icon("map-pin") + biText(r.country) + "</div>" : "") +
       "</div></div></article>";
   }
 
@@ -690,7 +692,7 @@
     var isVid = x.type === "VIDEO";
     var src = isVid ? ytThumb(x.src) : x.src;
     var t = x.title && (x.title.ar || x.title.en) ? LT(x.title) : "";
-    var tt = (x.title ? (x.title[lang()] || x.title.ar || x.title.en || "") : "") || tr("من أعمال هاند چودنس في غزة", "Hand of Goodness work in Gaza");
+    var tt = (x.title ? (x.title[lang()] || x.title.ar || x.title.en || "") : "") || tr("من أعمال هاند چودنس في غزة", "Hand Goodness work in Gaza");
     return '<button type="button" class="g-item reveal" data-index="' + i + '" aria-label="' + esc((isVid ? tr("تشغيل فيديو", "Play video") : tr("فتح صورة", "Open image")) + (tt ? ": " + tt : "")) + '">' +
       (src ? '<img src="' + esc(thumb(src)) + '" alt="' + esc(tt) + '" loading="lazy" decoding="async">' : "") +
       (isVid ? '<span class="play">' + icon("play", "i-fill") + '</span><span class="badge dark g-badge">' + icon("film") + L("فيديو", "Video") + "</span>" : "") +
@@ -885,7 +887,7 @@
       rememberCampaign(c.id);
       var printUrl = decodeURI(location.origin + campaignUrl(c));
       root.setAttribute("data-title-ar", c.title.ar + " | هاند چودنس");
-      root.setAttribute("data-title-en", c.title.en + " | Hand of Goodness");
+      root.setAttribute("data-title-en", c.title.en + " | Hand Goodness");
       document.title = root.getAttribute("data-title-" + lang());
 
       var showProgress = c.type === "urgent" && c.goal > 0;
@@ -1335,7 +1337,7 @@
         html += '<div class="pay-tools"><button type="button" class="btn btn-sm btn-outline copy-all">' + icon("copy") + L("نسخ كل التفاصيل", "Copy all details") + "</button>" +
           '<button type="button" class="btn btn-sm btn-outline print-details">' + icon("printer") + L("طباعة / حفظ PDF", "Print / save PDF") + "</button>" +
           '<span class="share-done" role="status"></span></div>' +
-          '<p class="print-only">' + L("هاند چودنس · handgoodness.org · واتساب ", "Hand of Goodness · handgoodness.org · WhatsApp ") + '<bdi dir="ltr">' + WA_NUM + "</bdi></p>";
+          '<p class="print-only">' + L("هاند چودنس · handgoodness.org · واتساب ", "Hand Goodness · handgoodness.org · WhatsApp ") + '<bdi dir="ltr">' + WA_NUM + "</bdi></p>";
       }
       if (m.wa) {
         html += "<p>" + L(m.wa[0], m.wa[1]) + '</p><div class="kv"><div><div class="k">' + L("واتساب", "WhatsApp") + '</div><div class="v">' + WA_NUM + "</div></div>" +
@@ -1786,7 +1788,7 @@
         var name = document.title.split(" | ")[0].trim();
         if (name) msg =tr("مرحباً، عندي سؤال عن حملة: ", "Hello, I have a question about the campaign: ") + name;
       } else if (page === "donate") msg = tr("مرحباً، بدي أتبرع وعندي سؤال.", "Hello, I would like to donate and have a question.");
-      else msg = tr("مرحباً هاند چودنس، ", "Hello Hand of Goodness, ");
+      else msg = tr("مرحباً هاند چودنس، ", "Hello Hand Goodness, ");
       b.href = wa(msg);
     };
     set();
@@ -1948,7 +1950,7 @@
         only a few words (about 5 or fewer) on the 2nd line, the two lines are split evenly.
      ------------------------------------------------------- */
   var LF_SEL = "main :is(h1, h2, h3, h4, p, li, blockquote, .lead, .desc)";
-  var LF_SKIP = ".hero-lead, .btn, .chip, .stat, .pp-item, .method, .dropzone, .field, .badge, .quick-link, .recent-pill, .crumbs, .stars, .lb-caption, [hidden]";
+  var LF_SKIP = ".hero-lead, .btn, .chip, .stat, .pp-item, .method, .dropzone, .field, .badge, .quick-link, .recent-pill, .crumbs, .stars, .lb-caption, .review-card, [hidden]";
   function lfLines(el) {
     var r = document.createRange(); r.selectNodeContents(el);
     var tops = [];
