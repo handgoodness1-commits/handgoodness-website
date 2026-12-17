@@ -644,6 +644,43 @@
     return p.url ? '<a class="partner reveal" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>" : '<div class="partner reveal">' + inner + "</div>";
   }
 
+  // Main partner big and first; earlier contributors as a light strip of small logos.
+  // Any partner with a "url" (Instagram or other page) becomes clickable.
+  function linkHost(u) {
+    if (/instagram\.com/i.test(u)) return ["instagram", "Instagram"];
+    if (/facebook\.com/i.test(u)) return ["facebook", "Facebook"];
+    if (/(x|twitter)\.com/i.test(u)) return ["x-logo", "X"];
+    if (/linkedin\.com/i.test(u)) return ["linkedin", "LinkedIn"];
+    if (/youtube\.com/i.test(u)) return ["youtube", "YouTube"];
+    if (/tiktok\.com/i.test(u)) return ["tiktok", "TikTok"];
+    return ["external", tr("الموقع", "Website")];
+  }
+  function partnersBlock(list) {
+    var main = list.filter(function (p) { return p.main; }), past = list.filter(function (p) { return !p.main; });
+    past = past.filter(function (p) { return p.logo; }).concat(past.filter(function (p) { return !p.logo; }));
+    var out = main.map(function (p) {
+      var name = LT(p.name), h = p.url ? linkHost(p.url) : null;
+      var logo = p.logo ? '<img src="' + esc(p.logo) + '" alt="' + esc(name) + '" loading="lazy" decoding="async">' : '<span class="initial">' + initial(p.name.en) + "</span>";
+      return '<div class="partner-main reveal">' +
+        (p.url ? '<a class="pm-logo" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(name + " — " + h[1]) + '">' + logo + "</a>" : '<span class="pm-logo">' + logo + "</span>") +
+        '<div class="pm-body"><span class="badge pm-badge">' + icon("heart") + L("شريكنا الدائم", "Our ongoing partner") + "</span>" +
+        '<h3 class="pm-name">' + name + "</h3>" +
+        (p.country ? '<p class="muted pm-country">' + icon("map-pin") + LT(p.country) + "</p>" : "") +
+        '<p class="pm-text">' + L("نعمل معهم بشكل مستمر لإيصال المساعدات لأهلنا في غزة.", "We work with them continuously to deliver aid to families in Gaza.") + "</p>" +
+        (p.url ? '<a class="btn btn-outline btn-sm" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + icon(h[0]) + L("تابعهم على ", "Follow them on ") + h[1] + "</a>" : "") +
+        "</div></div>";
+    }).join("");
+    if (past.length) {
+      out += '<div class="partners-past reveal"><p class="pp-title">' + L("ساهموا معنا سابقاً — شكراً لهم", "They supported us before — thank you") + "</p><ul class=\"pp-list\">" +
+        past.map(function (p) {
+          var name = LT(p.name);
+          var inner = (p.logo ? '<img src="' + esc(p.logo) + '" alt="" loading="lazy" decoding="async">' : '<span class="initial">' + initial(p.name.en) + "</span>") + '<span class="pp-name">' + name + "</span>";
+          return "<li>" + (p.url ? '<a class="pp-item" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>" : '<span class="pp-item">' + inner + "</span>") + "</li>";
+        }).join("") + "</ul></div>";
+    }
+    return out;
+  }
+
   function galleryItem(x, i) {
     var isVid = x.type === "VIDEO";
     var src = isVid ? ytThumb(x.src) : x.src;
@@ -705,7 +742,7 @@
       var hc = $("#home-campaigns");
       if (hc) { hc.innerHTML = featuredCampaigns().map(campaignCard).join(""); observe(hc); }
       var hp = $("#home-partners");
-      if (hp) { hp.innerHTML = DATA.partners.map(partnerCard).join(""); observe(hp); }
+      if (hp) { hp.innerHTML = partnersBlock(DATA.partners); observe(hp); }
       var hr = $("#home-reviews");
       if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريبًا.", "Reviews coming soon.") + "</p>"; observe(hr); }
       var hg = $("#home-gallery");
@@ -1862,8 +1899,8 @@
         if (seen[p] || p === "/offline" || p === "/404") return;
         seen[p] = 1;
         var nm = NAMES[p], camp = !nm && (DATA.campaigns || []).filter(function (c) { return campaignUrl(c) === p; })[0];
-        if (nm) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon(nm[2]) + "</span>" + L(nm[0], nm[1]) + "</a>");
-        else if (camp) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon("heart") + "</span>" + LT(camp.title) + "</a>");
+        if (nm) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon(nm[2]) + "</span><span class=\"ql-text\">" + L(nm[0], nm[1]) + "</span></a>");
+        else if (camp) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon("heart") + "</span><span class=\"ql-text\">" + LT(camp.title) + "</span></a>");
       });
       if (items.length) { $("#off-list").innerHTML = items.join(""); $("#off-saved").hidden = false; }
     }).catch(function () {});

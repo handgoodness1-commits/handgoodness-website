@@ -411,7 +411,7 @@ ${stats}
   <div class="container">
     <nav class="quick-links">
       <span class="ql-label">${L("تصفّح الموقع", "Explore")}</span>
-      ${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span>${L(ta, te)}</a>`).join("\n      ")}
+      ${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span><span class="ql-text">${L(ta, te)}</span></a>`).join("\n      ")}
     </nav>
   </div>
 </section>
@@ -543,10 +543,10 @@ ${stats}
   </div>
 </section>
 
-<section class="section bg-soft">
+<section class="section bg-soft" id="partners">
   <div class="container">
     ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة.. وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع وتعمل لأجله.", "We collaborate with trusted community and international partners to strengthen coordination and extend reach, while remaining locally led and community-focused."] })}
-    <div class="partners" id="home-partners"></div>
+    <div id="home-partners"></div>
     ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
   </div>
 </section>
@@ -1131,7 +1131,7 @@ layout({
   ${P("ربما تغيّر رابط هذه الصفحة. يمكنك العودة إلى الرئيسية أو تصفح حملاتنا.", "This page may have moved. You can return home or browse our campaigns.", "lead")}
   <div class="nf-suggest" id="nf-suggest" hidden></div>
   <div class="btn-row center" style="margin-top:1.5rem"><a class="btn btn-primary btn-lg" href="index.html">${L("العودة للصفحة الرئيسية", "Return to Homepage")}</a><a class="btn btn-outline btn-lg" href="campaigns.html">${L("حملاتنا", "Our Campaigns")}</a></div>
-  <div class="quick-links nf-links">${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span>${L(ta, te)}</a>`).join("")}</div>
+  <div class="quick-links nf-links">${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span><span class="ql-text">${L(ta, te)}</span></a>`).join("")}</div>
 </div></section>`,
 });
 
