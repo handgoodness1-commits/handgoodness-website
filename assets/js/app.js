@@ -603,7 +603,7 @@
     if (c.raised > 0) {
       return '<span class="raised-pill">' + icon("heart") + L("تم جمعه لهذه الحملة", "Raised for this campaign") + ": <strong>" + money(c.raised) + "</strong></span>";
     }
-    return compact ? "" : '<span class="raised-pill">' + icon("heart") + L("مستمرة — كل تبرع يصنع فرقًا", "Ongoing — every contribution counts") + "</span>";
+    return compact ? "" : '<span class="raised-pill">' + icon("heart") + L("مستمرة — كل تبرع يصنع فرقاً", "Ongoing — every contribution counts") + "</span>";
   }
 
   function campaignCard(c) {
@@ -744,7 +744,7 @@
       var hp = $("#home-partners");
       if (hp) { hp.innerHTML = partnersBlock(DATA.partners); observe(hp); }
       var hr = $("#home-reviews");
-      if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريبًا.", "Reviews coming soon.") + "</p>"; observe(hr); }
+      if (hr) { hr.innerHTML = DATA.reviews.length ? DATA.reviews.slice(0, 6).map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريباً.", "Reviews coming soon.") + "</p>"; observe(hr); }
       var hg = $("#home-gallery");
       if (hg) {
         var draw = function () { renderGallery(hg, DATA.gallery, state.homeGalleryFilter, 8); };
@@ -1006,7 +1006,7 @@
     reviews: function () {
       var el = $("#reviews-list");
       if (!el) return;
-      el.innerHTML = DATA.reviews.length ? DATA.reviews.map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريبًا.", "Reviews coming soon.") + "</p>";
+      el.innerHTML = DATA.reviews.length ? DATA.reviews.map(reviewCard).join("") : '<p class="empty">' + L("ستُضاف الآراء قريباً.", "Reviews coming soon.") + "</p>";
       observe(el);
     },
 
@@ -1092,7 +1092,7 @@
   var MSG = {
     required: function () { return tr("هذا الحقل مطلوب.", "This field is required."); },
     email: function () { return tr("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email address."); },
-    min: function (n) { return tr("الرجاء كتابة " + n + " حرفًا على الأقل.", "Please write at least " + n + " characters."); },
+    min: function (n) { return tr("الرجاء كتابة " + n + " حرفاً على الأقل.", "Please write at least " + n + " characters."); },
     country: function () { return tr("الرجاء اختيار بلدك.", "Please select your country."); }
   };
 
@@ -1184,7 +1184,7 @@
     var label = $(".dz-label", zone);
     var setFile = function (f) {
       if (!f) return;
-      if (opts.maxMB && f.size > opts.maxMB * 1024 * 1024) { alert(tr("حجم الملف كبير جدًا (الحد " + opts.maxMB + " ميغابايت).", "File is too large (max " + opts.maxMB + " MB).")); input.value = ""; return; }
+      if (opts.maxMB && f.size > opts.maxMB * 1024 * 1024) { alert(tr("حجم الملف كبير جداً (الحد " + opts.maxMB + " ميغابايت).", "File is too large (max " + opts.maxMB + " MB).")); input.value = ""; return; }
       zone.classList.add("has-file");
       if (label) label.innerHTML = icon("check-circle") + " " + esc(f.name);
       zone._file = f;
@@ -1306,11 +1306,11 @@
         html += '<div class="pay-tools"><button type="button" class="btn btn-sm btn-outline copy-all">' + icon("copy") + L("نسخ كل التفاصيل", "Copy all details") + "</button>" +
           '<button type="button" class="btn btn-sm btn-outline print-details">' + icon("printer") + L("طباعة / حفظ PDF", "Print / save PDF") + "</button>" +
           '<span class="share-done" role="status"></span></div>' +
-          '<p class="print-only">' + L("هاند چودنس (يد الخير) · handgoodness.org · واتساب ", "Hand of Goodness · handgoodness.org · WhatsApp ") + '<bdi dir="ltr">' + WA_NUM + "</bdi></p>";
+          '<p class="print-only">' + L("هاند چودنس · handgoodness.org · واتساب ", "Hand of Goodness · handgoodness.org · WhatsApp ") + '<bdi dir="ltr">' + WA_NUM + "</bdi></p>";
       }
       if (m.wa) {
         html += "<p>" + L(m.wa[0], m.wa[1]) + '</p><div class="kv"><div><div class="k">' + L("واتساب", "WhatsApp") + '</div><div class="v">' + WA_NUM + "</div></div>" +
-          '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحبًا، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("message-circle") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
+          '<a class="btn btn-sm" style="background:#25d366;color:#fff;border-color:#25d366" href="' + wa(tr("مرحباً، أود التبرع عبر ", "Hello, I would like to donate via ") + m.name[1]) + '" target="_blank" rel="noopener">' + icon("message-circle") + L("افتح واتساب", "Open WhatsApp") + "</a></div>";
       }
       if (m.link) {
         html += '<p class="muted">' + L(m.link.note[0], m.link.note[1]) + '</p><a class="btn btn-dark" href="' + esc(m.link.url) + '" target="_blank" rel="noopener">' + L(m.link.label[0], m.link.label[1]) + icon("external") + "</a>";
@@ -1629,6 +1629,7 @@
     initPhoneHints();
     initKeyboards();
     initOfflinePage();
+    initBrandFit();
     initDonateSave();
     initTooltips();
     initWaTuck();
@@ -1742,10 +1743,10 @@
       var page = document.body.getAttribute("data-page"), msg = "";
       if (page === "campaign") {
         var name = document.title.split(" | ")[0].trim();
-        if (name) msg =tr("مرحبًا، عندي سؤال عن حملة: ", "Hello, I have a question about the campaign: ") + name;
-      } else if (page === "donate") msg = tr("مرحبًا، بدي أتبرع وعندي سؤال.", "Hello, I would like to donate and have a question.");
-      else if (page === "volunteer") msg = tr("مرحبًا، بدي أتطوع معكم.", "Hello, I would like to volunteer with you.");
-      else msg = tr("مرحبًا هاند چودنس، ", "Hello Hand of Goodness, ");
+        if (name) msg =tr("مرحباً، عندي سؤال عن حملة: ", "Hello, I have a question about the campaign: ") + name;
+      } else if (page === "donate") msg = tr("مرحباً، بدي أتبرع وعندي سؤال.", "Hello, I would like to donate and have a question.");
+      else if (page === "volunteer") msg = tr("مرحباً، بدي أتطوع معكم.", "Hello, I would like to volunteer with you.");
+      else msg = tr("مرحباً هاند چودنس، ", "Hello Hand of Goodness, ");
       b.href = wa(msg);
     };
     set();
@@ -1879,6 +1880,26 @@
   }
 
   // Offline page: list the pages saved on this phone, and reopen the wanted page once the connection is back
+  // Logo: "HANDGOODNESS" spans exactly the width of "هاند چودنس" above it (edge to edge)
+  function fitBrand() {
+    Array.prototype.forEach.call(document.querySelectorAll(".brand-text"), function (t) {
+      var ar = t.querySelector(".brand-ar"), en = t.querySelector(".brand-en");
+      if (!ar || !en || !en.offsetParent) return;
+      en.style.letterSpacing = "0px"; en.style.marginInlineEnd = "0px";
+      var target = ar.getBoundingClientRect().width, w0 = en.getBoundingClientRect().width, n = en.textContent.length;
+      if (!target || n < 2) return;
+      var sp = (target - w0) / (n - 1);
+      en.style.letterSpacing = sp + "px";
+      en.style.marginInlineEnd = (-sp) + "px"; // no extra space after the last letter
+    });
+  }
+  function initBrandFit() {
+    fitBrand();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
+    window.addEventListener("load", fitBrand);
+    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fitBrand, 120); }, { passive: true });
+  }
+
   function initOfflinePage() {
     if (document.body.getAttribute("data-page") !== "offline") return;
     var retry = $("#off-retry");

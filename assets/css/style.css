@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Hand of Goodness — هاند چودنس (يد الخير)
+   Hand of Goodness — هاند چودنس
    Design system: brand yellow + ink black + white · light & dark · RTL & LTR
    ========================================================================== */
 
@@ -1401,3 +1401,27 @@ a.pp-item:hover { border-color: var(--text-2); color: var(--text); }
   .social:has(> :nth-child(6):last-child), .social:has(> :nth-child(5):last-child) { max-width: calc(3 * 48px + 2 * .6rem); }
 }
 #home-partners + p { margin-top: 1.8rem; }
+
+/* ==================================================================
+   Grid rule: every box sits between the same two lines as the header
+   (logo edge  <->  "Donate now" edge), on laptop and phone.
+   Long text keeps a readable line length but starts on the line.
+   ================================================================== */
+.container-sm, .contact-form-wrap, .video-band .container { max-width: var(--container, 1200px); }
+.container-sm .stack.lead > p, .container-sm .sec-head p { max-width: 80ch; }
+.camp-search, .recent-camps, .invite-box:not(:empty), .partner-main, .partners-past, .pp-list { max-width: none; }
+.success-summary { margin: 1.5rem 0; text-align: start; }
+@media (max-width: 700px) {
+  /* side-scrolling rows stay inside the lines too (no bleed to the screen edge) */
+  .quick-links { margin-inline: 0; padding-inline: 0; }
+}
+@media (max-width: 560px) {
+  .recent-camps { margin-inline: 0; padding-inline: 0; }
+}
+.campaign-card .actions .btn { min-width: 0; white-space: normal; text-align: center; line-height: 1.3; }
+.campaign-card { min-width: 0; }
+@media (max-width: 900px) { .hero-grid .feature-card { max-width: none; } }
+
+/* logo: both words share one width (the English line is stretched to the Arabic word by JS) */
+.brand-text { display: inline-flex; align-items: flex-start; }
+.brand-ar, .brand-en { display: block; width: max-content; white-space: nowrap; }
