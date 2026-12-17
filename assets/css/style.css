@@ -1651,3 +1651,24 @@ html:not([data-theme="dark"]) .install-tip { color: var(--text-2); }
 main blockquote, .review-card blockquote { text-align: justify; text-align-last: start; hyphens: none; }
 /* centred footer texts: justified lines, the last line centred (no "indented" first line) */
 .site-footer .footer-col p, .site-footer .footer-bottom p, .site-footer .install-tip { text-align: justify !important; text-align-last: center !important; }
+/* newsletter status: icon beside the text, text justified */
+.newsletter .msg:not(:empty) { display: flex; align-items: flex-start; gap: .45rem; }
+.newsletter .msg .i { flex: none; margin-top: .2em; }
+/* newsletter success: a clear highlighted box that slides in (dark box on the yellow band, yellow box on the black band) */
+.newsletter .msg.is-done {
+  display: flex; align-items: flex-start; gap: .6rem; margin-top: .4rem;
+  padding: .85rem 1.1rem; border-radius: 14px; font-size: 1.02rem; font-weight: 600; line-height: 1.65;
+  background: #121212; color: #fff !important; box-shadow: 0 10px 28px rgb(0 0 0 / .22);
+  animation: nlIn .55s var(--ease, ease) both;
+}
+.newsletter .msg.is-done .i { width: 1.35em; height: 1.35em; margin-top: .12em; color: var(--brand); animation: nlPop .6s .35s both; }
+html:not([data-theme="dark"]) .bg-brand .newsletter .msg.is-done,
+html:not([data-theme="dark"]) .newsletter .msg.is-done { background: var(--brand); color: #121212 !important; }
+html:not([data-theme="dark"]) .newsletter .msg.is-done .i { color: #121212; }
+@keyframes nlIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes nlPop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .newsletter .msg.is-done, .newsletter .msg.is-done .i { animation: none; } }
+.newsletter .msg.is-done { flex-direction: column; gap: .35rem; }
+.newsletter .msg.is-done .nl-row { display: flex; align-items: flex-start; gap: .6rem; }
+.newsletter .msg.is-done .nl-row .i { flex: none; }
+.newsletter .msg.is-done .nl-row + .nl-row .i { animation-delay: .55s; }

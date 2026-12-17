@@ -14,7 +14,7 @@
  */
 
 // ===== Settings =====
-var SCRIPT_VERSION = "2026-12-17 welcome-branded";
+var SCRIPT_VERSION = "2026-12-18 brevo-ready";
 var NOTIFY_EMAIL = "handgoodness1@gmail.com";
 var DRIVE_FOLDER = "Hand of Goodness — الإيصالات وصور الآراء";
 var MAX_RECEIPT_MB = 10;
@@ -115,7 +115,7 @@ function handleNewsletter_(d) {
   var existing = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues() : [];
   for (var i = 0; i < existing.length; i++) if (String(existing[i][0]).toLowerCase() === email) return "already subscribed";
   append_("newsletter", [new Date(), email, d.name, d.locale]);
-  try { sendWelcome_(email, d.name, d.locale); return "sent"; } catch (err) { console.error("welcome email: " + err); return "error: " + (err && err.message || err); }
+  try { return sendWelcome_(email, d.name, d.locale) || "sent"; } catch (err) { console.error("welcome email: " + err); return "error: " + (err && err.message || err); }
 }
 
 // ===== Welcome email for new newsletter subscribers (site colours: black #121212, yellow #f4e400) =====
@@ -123,7 +123,7 @@ var SITE = "https://handgoodness.org";
 function sendWelcome_(email, name, locale) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
   var en = String(locale || "").toLowerCase().indexOf("en") === 0;
-  MailApp.sendEmail({
+  var msg = {
     to: email,
     subject: en ? "Welcome to the Hand of Goodness family" : "أهلاً بك في عائلة هاند چودنس",
     htmlBody: welcomeHtml_(name, en),
@@ -132,7 +132,8 @@ function sendWelcome_(email, name, locale) {
       : "شكراً لاشتراكك في النشرة البريدية لهاند چودنس. من اليوم ستصلك آخر أخبار حملاتنا وأثرها في غزة. " + SITE,
     name: en ? "Hand of Goodness" : "هاند چودنس",
     replyTo: NOTIFY_EMAIL
-  });
+  };
+  return sendMail_(msg);
 }
 function welcomeHtml_(name, en) {
   var dir = en ? "ltr" : "rtl", align = en ? "left" : "right";
@@ -192,6 +193,33 @@ function welcomeHtml_(name, en) {
       '<span style="color:#8d8c83;">' + T.unsub + '</span>' +
     '</td></tr>' +
   '</table></td></tr></table></body></html>';
+}
+
+
+/**
+ * Sends one email. With a Brevo key saved in Project Settings → Script Properties
+ * (BREVO_API_KEY, optional BREVO_SENDER e.g. news@handgoodness.org), it goes out through Brevo
+ * from the site's own domain (lands in the inbox). Without the key it falls back to Gmail (MailApp).
+ */
+function sendMail_(m) {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty("BREVO_API_KEY");
+  if (key) {
+    var res = UrlFetchApp.fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "post", contentType: "application/json", muteHttpExceptions: true,
+      headers: { "api-key": key, accept: "application/json" },
+      payload: JSON.stringify({
+        sender: { name: m.name, email: props.getProperty("BREVO_SENDER") || "news@handgoodness.org" },
+        to: [{ email: m.to }], replyTo: { email: m.replyTo || NOTIFY_EMAIL },
+        subject: m.subject, htmlContent: m.htmlBody, textContent: m.body
+      })
+    });
+    var code = res.getResponseCode();
+    if (code >= 200 && code < 300) return "sent via brevo";
+    console.error("brevo " + code + ": " + res.getContentText());
+  }
+  MailApp.sendEmail(m);
+  return key ? "sent via gmail (brevo failed)" : "sent via gmail";
 }
 
 /** Run once from the editor to see the welcome email in your own inbox. */

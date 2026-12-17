@@ -1226,12 +1226,18 @@
         var email = ($("input[type=email]", form).value || "").trim();
         var name = ($("input[name=name]", form) || {}).value || "";
         var msg = $(".msg", form);
+        msg.classList.remove("is-done");
         if (!EMAIL_RE.test(email)) { msg.innerHTML = L("الرجاء إدخال بريد إلكتروني صالح.", "Please enter a valid email."); return; }
         var btn = $("button[type=submit]", form);
         busy(btn, true);
-        sendForm("newsletter", { email: email, name: name.trim(), locale: lang(), website: honeypot(form) }).then(function () {
+        sendForm("newsletter", { email: email, name: name.trim(), locale: lang(), website: honeypot(form) }).then(function (res) {
           form.reset();
-          msg.innerHTML = icon("check-circle") + " " + L("تم الاشتراك. شكراً لك!", "Subscribed. Thank you!");
+          msg.classList.remove("is-done"); void msg.offsetWidth; msg.classList.add("is-done");
+          var row = function (ic, t) { return '<span class="nl-row">' + icon(ic) + "<span>" + t + "</span></span>"; };
+          msg.innerHTML = res && res.welcome === "already subscribed"
+            ? row("check-circle", L("هذا البريد مشترك مسبقاً في نشرتنا. شكراً لك!", "This email is already subscribed. Thank you!"))
+            : row("check-circle", L("تم الاشتراك، شكراً لك!", "Subscribed, thank you!")) +
+              row("alert-circle", L("إذا لم تصلك رسالة الترحيب، تفقّد مجلد الرسائل غير المرغوب فيها.", "If the welcome email does not arrive, please check your spam folder."));
         }).catch(function () {
           msg.innerHTML = L("حدث خطأ. حاول مرة أخرى.", "Something went wrong. Try again.");
         }).then(function () { busy(btn, false); });
