@@ -3,12 +3,15 @@
    - Pages: network first (always fresh), saved copy only when offline.
    - CSS/JS (versioned with ?v=), fonts and images: served from the saved copy, fetched once.
    - Anything on another site (Google forms, YouTube) is never touched. */
-var VERSION = "hg-v1";
+var VERSION = "hg-v2";
 var PAGES = VERSION + "-pages", ASSETS = VERSION + "-assets";
 var MAX_ASSETS = 220;
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(PAGES).then(function (c) { return c.addAll(["/"]); }).catch(function () {}));
+  // the main pages are saved right away, so they open even if the connection drops later
+  e.waitUntil(caches.open(PAGES).then(function (c) {
+    return Promise.all(["/", "/offline", "/donate", "/campaigns/", "/contact", "/volunteer"].map(function (u) { return c.add(u).catch(function () {}); }));
+  }));
   self.skipWaiting();
 });
 
@@ -34,7 +37,7 @@ self.addEventListener("fetch", function (e) {
       if (res.ok) { var copy = res.clone(); caches.open(PAGES).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
-      return caches.match(req).then(function (hit) { return hit || caches.match("/"); });
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match("/offline"); });
     }));
     return;
   }

@@ -107,6 +107,7 @@ const ICONS = {
   linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
   youtube: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
   tiktok: '<path d="M9 12a4 4 0 1 0 4 4V3a5 5 0 0 0 5 5"/>',
+  "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>',
   "x-logo": '<path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78Zm-1.08 16.2h1.7L7.4 4.73H5.57Z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
 };
@@ -272,8 +273,8 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <link rel="icon" type="image/png" href="assets/img/brand/logo.png">
 <link rel="apple-touch-icon" href="/assets/img/brand/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="assets/fonts/IBMPlexSansArabic-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSansArabic-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <script>${THEME_JS}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=${ver("assets/css/style.css")}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
@@ -1127,6 +1128,23 @@ layout({
   <div class="nf-suggest" id="nf-suggest" hidden></div>
   <div class="btn-row center" style="margin-top:1.5rem"><a class="btn btn-primary btn-lg" href="index.html">${L("العودة للصفحة الرئيسية", "Return to Homepage")}</a><a class="btn btn-outline btn-lg" href="campaigns.html">${L("حملاتنا", "Our Campaigns")}</a></div>
   <div class="quick-links nf-links">${QUICK.map(([href, ic, ta, te]) => `<a class="quick-link" href="${href}"><span class="ql-icon">${I(ic)}</span>${L(ta, te)}</a>`).join("")}</div>
+</div></section>`,
+});
+
+/* offline: shown by the service worker when there is no connection and the page was never opened before */
+layout({
+  file: "offline.html", page: "offline", active: "",
+  titleAr: "ما في اتصال بالإنترنت | هاند چودنس", titleEn: "You're offline | Hand of Goodness",
+  descAr: "ما في اتصال بالإنترنت.", descEn: "No internet connection.",
+  body: `<section class="section notfound offline-page"><div class="container">
+  <div class="off-icon">${I("wifi-off")}</div>
+  <h1 style="font-size:2rem">${L("ما في اتصال بالإنترنت هلأ", "You're offline right now")}</h1>
+  ${P("هاي الصفحة بتحتاج إنترنت. أول ما يرجع الاتصال بنفتحها لحالها.", "This page needs a connection. It will open by itself as soon as you're back online.", "lead")}
+  <div class="btn-row center" style="margin-top:1.2rem"><button class="btn btn-primary btn-lg" type="button" id="off-retry">${L("جرّب مرة ثانية", "Try again")}</button></div>
+  <div class="off-saved" id="off-saved" hidden>
+    <h2 class="h3">${L("صفحات بتشتغل بدون إنترنت", "Pages you can open offline")}</h2>
+    <div class="quick-links nf-links" id="off-list" style="margin-top:0"></div>
+  </div>
 </div></section>`,
 });
 

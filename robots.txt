@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /_build/
+Disallow: /offline
 
 Sitemap: https://handgoodness.org/sitemap.xml

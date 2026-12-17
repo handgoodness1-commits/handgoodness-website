@@ -317,9 +317,26 @@
     // phones: swipe sideways for the next / previous photo, swipe down to close
     var tx = 0, ty = 0;
     d.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+    d.addEventListener("touchmove", function (e) {
+      if (d.classList.contains("lb-zoomed") || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty, st = $(".lb-stage", d);
+      if (!st) return;
+      if (dy > 0 && dy > Math.abs(dx)) {
+        st.style.transition = "none";
+        st.style.transform = "translateY(" + dy + "px) scale(" + Math.max(.85, 1 - dy / 1200) + ")";
+        d.style.setProperty("--lb-dim", String(Math.max(.25, 1 - dy / 380)));
+      }
+    }, { passive: true });
+    var settle = function () {
+      var st = $(".lb-stage", d);
+      if (st) { st.style.transition = ""; st.style.transform = ""; }
+      d.style.removeProperty("--lb-dim");
+    };
+    d.addEventListener("touchcancel", settle, { passive: true });
     d.addEventListener("touchend", function (e) {
       if (d.classList.contains("lb-zoomed")) return;
       var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      settle();
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && LB.items.length > 1) lbGo((dx < 0) !== (root.dir === "rtl") ? 1 : -1);
       else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) lbClose();
     }, { passive: true });
@@ -654,12 +671,43 @@
         // Arabic-friendly match: ignore diacritics and alef / ya / ta-marbuta spelling differences
         var norm = function (t) { return String(t || "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); };
         var hay = DATA.campaigns.map(function (c) { return norm([c.title && c.title.ar, c.title && c.title.en, c.desc && c.desc.ar, c.desc && c.desc.en].join(" ")); });
+        // turn a typed word into a pattern that also finds أ/إ/آ, ى/ي, ة/ه and words with tashkeel
+        var pattern = function (w) {
+          var cls = { "ا": "[اأإآ]", "ي": "[يى]", "ه": "[هة]" };
+          return w.split("").map(function (ch) { return (cls[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "[\u064B-\u0652\u0640]*"; }).join("");
+        };
+        var unmark = function (el) { $$("mark.hit", el).forEach(function (m) { m.replaceWith(document.createTextNode(m.textContent)); }); el.normalize(); };
+        var mark = function (el, re) {
+          var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n;
+          while ((n = walk.nextNode())) nodes.push(n);
+          nodes.forEach(function (t) {
+            re.lastIndex = 0;
+            if (!re.test(t.nodeValue)) return;
+            re.lastIndex = 0;
+            var frag = document.createDocumentFragment(), last = 0, m2, s = t.nodeValue;
+            while ((m2 = re.exec(s))) {
+              if (!m2[0]) { re.lastIndex++; continue; }
+              frag.appendChild(document.createTextNode(s.slice(last, m2.index)));
+              var mk = document.createElement("mark"); mk.className = "hit"; mk.textContent = m2[0]; frag.appendChild(mk);
+              last = m2.index + m2[0].length;
+            }
+            frag.appendChild(document.createTextNode(s.slice(last)));
+            t.parentNode.replaceChild(frag, t);
+          });
+        };
+        var highlight = function (words) {
+          var re = words.length ? new RegExp(words.map(pattern).join("|"), "gi") : null;
+          $$(".campaign-card", gEl).forEach(function (card) {
+            $$("h3 a, .desc", card).forEach(function (el) { unmark(el); if (re && !card.hidden) mark(el, re); });
+          });
+        };
         var run = function () {
           var words = norm(q.value).split(/\s+/).filter(Boolean), shown = 0;
           $$(".campaign-card", gEl).forEach(function (card, i) {
             var ok = words.every(function (w) { return hay[i].indexOf(w) > -1; });
             card.hidden = !ok; if (ok) shown++;
           });
+          highlight(words);
           var none = $("#camp-none");
           none.hidden = shown > 0;
           if (!shown && !none.dataset.ready) {
@@ -1488,6 +1536,7 @@
     initEmailHints();
     initPhoneHints();
     initKeyboards();
+    initOfflinePage();
     initPrefetch();
     initWaMessage();
     initLiveValidation();
@@ -1732,6 +1781,34 @@
         inputs[i + 1].focus();
       });
     });
+  }
+
+  // Offline page: list the pages saved on this phone, and reopen the wanted page once the connection is back
+  function initOfflinePage() {
+    if (document.body.getAttribute("data-page") !== "offline") return;
+    var retry = $("#off-retry");
+    var back = function () { location.reload(); };
+    if (retry) retry.addEventListener("click", back);
+    window.addEventListener("online", back);
+    if (!window.caches) return;
+    var NAMES = { "/": ["الرئيسية", "Home", "home"], "/donate": ["تبرع الآن", "Donate", "heart"], "/campaigns/": ["الحملات", "Campaigns", "layers"],
+      "/contact": ["تواصل معنا", "Contact", "mail"], "/volunteer": ["تطوع معنا", "Volunteer", "hand-heart"], "/about": ["من نحن", "About", "users"],
+      "/gallery": ["معرض الأعمال", "Gallery", "image"], "/reviews": ["آراء الناس", "Reviews", "message-circle"] };
+    caches.keys().then(function (keys) {
+      var k = keys.filter(function (x) { return /-pages$/.test(x); })[0];
+      return k ? caches.open(k).then(function (c) { return c.keys(); }) : [];
+    }).then(function (reqs) {
+      var seen = {}, items = [];
+      reqs.forEach(function (rq) {
+        var p = new URL(rq.url).pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+        if (seen[p] || p === "/offline" || p === "/404") return;
+        seen[p] = 1;
+        var nm = NAMES[p], camp = !nm && (DATA.campaigns || []).filter(function (c) { return campaignUrl(c) === p; })[0];
+        if (nm) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon(nm[2]) + "</span>" + L(nm[0], nm[1]) + "</a>");
+        else if (camp) items.push('<a class="quick-link" href="' + p + '"><span class="ql-icon">' + icon("heart") + "</span>" + LT(camp.title) + "</a>");
+      });
+      if (items.length) { $("#off-list").innerHTML = items.join(""); $("#off-saved").hidden = false; }
+    }).catch(function () {});
   }
 
   // 404: suggest the closest campaign for a mistyped address, plus the main pages
