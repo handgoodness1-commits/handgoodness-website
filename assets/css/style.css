@@ -266,7 +266,7 @@ body.menu-open { overflow: hidden; }
 /* ---------- Hero ---------- */
 .hero { position: relative; isolation: isolate; color: #fff; overflow: hidden; background: var(--ink); }
 .hero-media, .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.hero-media img { transform: scale(1.04); animation: heroZoom 18s var(--ease) both; }
+.hero-media img { transform: none; animation: none; object-fit: cover; object-position: center; }
 @keyframes heroZoom { to { transform: scale(1); } }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -1543,3 +1543,22 @@ html:not([data-theme="dark"]) .fc-btn:hover { background: #fff; border-color: va
 .hero-copy { min-width: 0; }
 .hero .hero-lead { overflow: hidden; }
 .hero .hero-lead.is-wrapped .ln { white-space: normal; }
+/* home background photo: the section takes the photo's own proportions (1887x731) on wide screens, so it fills without zooming */
+@media (min-width: 1101px) { .hero .hero-inner { min-height: calc(100vw * 731 / 1887); padding-block: clamp(3.5rem, 7vh, 5rem) clamp(2rem, 4vw, 3rem); } }
+
+/* featured box takes the opposite of the page theme: light box in dark mode, dark box in light mode */
+html[data-theme="dark"] .hero .feature-card { background: rgb(255 255 255 / .84); border-color: rgb(255 255 255 / .6); color: #121212; box-shadow: 0 18px 50px rgb(0 0 0 / .35); }
+html[data-theme="dark"] .hero .feature-card h3 { color: #121212; }
+html[data-theme="dark"] .hero .feature-card .label { color: #4a4a44; }
+html[data-theme="dark"] .hero .feature-card .fc-desc { color: #3a3a35; }
+html[data-theme="dark"] .hero .feature-card .dots span { background: rgb(18 18 18 / .14); }
+html[data-theme="dark"] .hero .feature-card .dots span.on::after { background: #121212; }
+html[data-theme="dark"] .hero .feature-card .fc-media img { filter: none; }
+html[data-theme="dark"] .hero .feature-card .fc-media img.on { opacity: .2; }
+html:not([data-theme="dark"]) .hero .feature-card { background: rgb(18 18 18 / .78); border-color: rgb(255 255 255 / .16); color: #fff; box-shadow: 0 18px 50px rgb(0 0 0 / .3); }
+html:not([data-theme="dark"]) .hero .feature-card h3 { color: #fff; }
+html:not([data-theme="dark"]) .hero .feature-card .label { color: var(--brand); }
+html:not([data-theme="dark"]) .hero .feature-card .fc-desc { color: rgb(255 255 255 / .85); }
+html:not([data-theme="dark"]) .hero .feature-card .dots span { background: rgb(255 255 255 / .22); }
+html:not([data-theme="dark"]) .hero .feature-card .dots span.on::after { background: var(--brand); }
+html:not([data-theme="dark"]) .hero .feature-card .fc-media img.on { opacity: .3; }

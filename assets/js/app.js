@@ -490,10 +490,10 @@
      ------------------------------------------------------------------ */
   // Homepage spotlight: the four flagship programmes, with their own titles and photos
   var FEATURED = [
-    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "حملة القسائم الشرائية", titleEn: "Shopping Vouchers Campaign", descAr: "قسائم تتيح للعائلات شراء احتياجاتها بكرامة.", descEn: "Vouchers for family needs, with dignity.", img: "/assets/img/photos/campaign-shopping-vouchers.jpg" },
-    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "مشروع سقيا الماء", titleEn: "Water Access Project", descAr: "مياه شرب نظيفة وآمنة للعائلات النازحة.", descEn: "Safe water for displaced families.", img: "/assets/img/photos/water-distribution.jpg" },
-    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "حملات تعليم وترفيه الأطفال", titleEn: "Children's Learning & Play", descAr: "تعليم وأنشطة ترفيهية تعيد للأطفال طفولتهم.", descEn: "Learning and play to restore childhood.", img: "/assets/img/photos/campaign-children-entertainment.jpg" },
-    { keys: ["isharat amal", "إشارة أمل"], titleAr: "حملات التمكين الاقتصادي", titleEn: "Economic Empowerment", descAr: "مساحات عمل وتعلّم تفتح للشباب أبواب الدخل.", descEn: "Work spaces that open income for youth.", img: "/assets/img/photos/campaign-economic-empowerment.jpg" }
+    { keys: ["food parcels", "الطرود الغذائية"], titleAr: "حملة القسائم الشرائية", titleEn: "Shopping Vouchers Campaign", descAr: "قسائم تتيح للعائلات شراء احتياجاتها بكرامة.", descEn: "Vouchers for family needs, with dignity.", img: "/assets/img/photos/featured-vouchers.jpg" },
+    { keys: ["water access", "سقيا الماء", "سُقيا الماء"], titleAr: "مشروع سقيا الماء", titleEn: "Water Access Project", descAr: "مياه شرب نظيفة وآمنة للعائلات النازحة.", descEn: "Safe water for displaced families.", img: "/assets/img/photos/featured-water.jpg" },
+    { keys: ["their smile", "ابتسامتهم واجبنا"], titleAr: "حملات تعليم وترفيه الأطفال", titleEn: "Children's Learning & Play", descAr: "تعليم وأنشطة ترفيهية تعيد للأطفال طفولتهم.", descEn: "Learning and play to restore childhood.", img: "/assets/img/photos/featured-education.jpg" },
+    { keys: ["isharat amal", "إشارة أمل"], titleAr: "حملات التمكين الاقتصادي", titleEn: "Economic Empowerment", descAr: "نمكّن الأسر في غزة من بناء مصدر دخل كريم.", descEn: "Helping Gaza families build a dignified income.", img: "/assets/img/photos/featured-empowerment.jpg" }
   ];
   function featuredCampaigns() {
     var out = [];

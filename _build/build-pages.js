@@ -360,7 +360,7 @@ layout({
   descEn: "Hand of Goodness is a community-led humanitarian organization in Gaza, founded in July 2024, restoring hope and dignity to children and families through relief, education and community support.",
   body: `
 <section class="hero">
-  <div class="hero-media"><img src="assets/img/photos/bread-distribution.jpg" alt="" fetchpriority="high"></div>
+  <div class="hero-media"><img src="assets/img/photos/hero-home.jpg" alt="" width="1887" height="731" fetchpriority="high"></div>
   <div class="container hero-inner">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -373,8 +373,8 @@ layout({
         </div>
       </div>
       <div class="fc-wrap">
-      <aside class="feature-card" id="hero-feature" ${attr("aria-label", "حملة مميزة", "Featured campaign")}>
-        <div class="label">${L("حملة مميزة", "Featured Campaign")}</div>
+      <aside class="feature-card" id="hero-feature" ${attr("aria-label", "حملات مميزة", "Featured campaigns")}>
+        <div class="label">${L("حملات مميزة", "Featured Campaigns")}</div>
         <div class="fc-media" aria-hidden="true"></div>
         <h3>${L("حملاتنا الإنسانية في غزة", "Our humanitarian campaigns in Gaza")}</h3>
         <p class="fc-desc"></p>
