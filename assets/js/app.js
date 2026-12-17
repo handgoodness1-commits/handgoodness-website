@@ -306,7 +306,7 @@
     $(".lb-close", d).addEventListener("click", lbClose);
     $(".lb-share", d).addEventListener("click", function () {
       var it = LB.items[LB.index]; if (!it || it.gi == null) return;
-      var url = location.origin + "/gallery?item=" + (it.gi + 1);
+      var url = location.origin + "/work?item=" + (it.gi + 1);
       var toast = $(".lb-toast", d);
       var said = function (m) { buzz(); toast.textContent = m; toast.classList.add("is-on"); setTimeout(function () { toast.classList.remove("is-on"); }, 1800); };
       var copy = function () {
@@ -2131,7 +2131,7 @@
     if (!window.caches) return;
     var NAMES = { "/": ["الرئيسية", "Home", "home"], "/donate": ["تبرع الآن", "Donate", "heart"], "/campaigns/": ["الحملات", "Campaigns", "layers"],
       "/contact": ["تواصل معنا", "Contact", "mail"], "/about": ["من نحن", "About", "users"],
-      "/gallery": ["معرض الأعمال", "Gallery", "image"], "/reviews": ["آراء الناس", "Reviews", "message-circle"] };
+      "/work": ["أعمالنا", "Our Work", "image"], "/gallery": ["أعمالنا", "Our Work", "image"], "/reviews": ["آراء الناس", "Reviews", "message-circle"] };
     caches.keys().then(function (keys) {
       var k = keys.filter(function (x) { return /-pages$/.test(x); })[0];
       return k ? caches.open(k).then(function (c) { return c.keys(); }) : [];

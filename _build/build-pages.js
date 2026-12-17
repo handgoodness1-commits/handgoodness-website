@@ -124,14 +124,14 @@ const WA_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 const QUICK = [
   ["about.html", "leaf", "من نحن", "About Us", "قصتنا ورسالتنا وقيمنا", "Our story, mission & values"],
   ["campaigns.html", "layers", "حملاتنا", "Our Campaigns", "جميع مبادراتنا الإنسانية", "All our humanitarian initiatives"],
-  ["gallery.html", "image", "معرض الأعمال", "Gallery", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
+  ["work.html", "image", "أعمالنا", "Our Work", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
   ["donate.html", "heart", "تبرع", "Donate", "طرق التبرع المتاحة", "Ways to give"],
   ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "ماذا يقول الناس عنّا", "What people say about us"],
   ["contact.html", "mail", "تواصل معنا", "Contact Us", "البريد وواتساب", "Email & WhatsApp"],
 ];
 // header and footer show the same pages as the home "browse" buttons, in the same order
 // (the yellow Donate button already stands for "تبرع", so the text menu leaves it out)
-const PAGE_KEY = { "about.html": "about", "campaigns.html": "campaigns", "gallery.html": "gallery", "reviews.html": "reviews", "contact.html": "contact", "donate.html": "donate" };
+const PAGE_KEY = { "about.html": "about", "campaigns.html": "campaigns", "work.html": "gallery", "reviews.html": "reviews", "contact.html": "contact", "donate.html": "donate" };
 const NAV = [["index.html", "الرئيسية", "Home", "home"], ...QUICK.filter((q) => q[0] !== "donate.html").map(([href, , ar, en]) => [href, ar, en, PAGE_KEY[href]])];
 const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-label", "هاند چودنس — الصفحة الرئيسية", "Hand Goodness — home")}>
   <span class="brand-mark"><img src="assets/img/brand/logo.png" alt="" width="798" height="1056"></span>
@@ -226,10 +226,12 @@ function ogName(file) {
   if (file === "index.html" || file === "404.html") return "home";
   if (file === "campaigns/index.html") return "campaigns";
   if (file.startsWith("campaigns/")) return "campaign-" + file.slice(10, -5);
+  if (file === "work.html") return "gallery";
   return file.replace(/\.html$/, "");
 }
 
-function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, scripts = true, bodyAttrs = "", jsonld = null }) {
+function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, scripts = true, bodyAttrs = "", jsonld = null, og = null }) {
+  const OG = Object.assign({ title: titleAr, desc: descAr, img: ogName(file), w: 1200, h: 630 }, og || {});
   const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-lang="ar" data-theme="light" class="no-js" data-title-ar="${titleAr}" data-title-en="${titleEn}">
 <head>
@@ -240,20 +242,20 @@ function layout({ file, page, active, titleAr, titleEn, descAr, descEn, body, sc
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hand Goodness — هاند چودنس">
-<meta property="og:title" content="${titleAr}">
-<meta property="og:description" content="${descAr}">
-<meta property="og:image" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
-<meta property="og:image:secure_url" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
+<meta property="og:title" content="${OG.title}">
+<meta property="og:description" content="${OG.desc}">
+<meta property="og:image" content="https://handgoodness.org/assets/img/og/${OG.img}.jpg">
+<meta property="og:image:secure_url" content="https://handgoodness.org/assets/img/og/${OG.img}.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${titleAr}">
+<meta property="og:image:width" content="${OG.w}">
+<meta property="og:image:height" content="${OG.h}">
+<meta property="og:image:alt" content="${OG.title}">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${titleAr}">
-<meta name="twitter:description" content="${descAr}">
-<meta name="twitter:image" content="https://handgoodness.org/assets/img/og/${ogName(file)}.jpg">
+<meta name="twitter:title" content="${OG.title}">
+<meta name="twitter:description" content="${OG.desc}">
+<meta name="twitter:image" content="https://handgoodness.org/assets/img/og/${OG.img}.jpg">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
@@ -351,6 +353,7 @@ layout({
     return { "@context": "https://schema.org", "@type": "NGO", name: "Hand Goodness", alternateName: ["هاند چودنس"],
       url: "https://handgoodness.org/", logo: "https://handgoodness.org/assets/img/brand/logo.png",
       email: st.email, telephone: st.phone, areaServed: "Gaza Strip", sameAs: Object.values(st.social || {}).filter(Boolean) }; })(), page: "home", active: "home",
+  og: { title: "يداً بيد، نعيدُ لغزةَ الأمل", desc: "بيد واحدة نبدأ، وبأيديكم نعيد الأمل لغزة. ادعم مساعدات إنسانية تصل العائلات بكرامة وتمنح الأطفال الرعاية التي يستحقونها.", img: "home-welcome", w: 1200, h: 800 },
   titleAr: "هاند چودنس | يداً بيد، نُعيد لغزة الأمل",
   titleEn: "Hand Goodness | Hand in Hand, Let's Restore Hope in Gaza",
   descAr: "هاند چودنس مؤسسة إنسانية مجتمعية من غزة، تأسست في يوليو 2024، تُعيد الأمل وتصون كرامة العائلات والأطفال عبر الإغاثة والتعليم والدعم المجتمعي.",
@@ -620,7 +623,7 @@ ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع ا�
   <div class="container reveal">
     <h2>${L("شاهد أثرنا في غزة", "Witness Our Impact in Gaza")}</h2>
     ${P("كل تبرع يخلق تغييراً حقيقياً. شاهد كيف يحوّل دعمك الحياة ويجلب الأمل للعائلات في غزة.", "Every gift makes real change. See how your support changes lives and brings hope.")}
-    <div class="btn-row center" style="margin-top:1.6rem"><a class="btn btn-primary btn-lg" href="gallery.html">${I("play", "i-fill")}${L("اكتشف أعمالنا", "See Our Work")}</a></div>
+    <div class="btn-row center" style="margin-top:1.6rem"><a class="btn btn-primary btn-lg" href="work.html">${I("play", "i-fill")}${L("اكتشف أعمالنا", "See Our Work")}</a></div>
   </div>
 </section>
 
@@ -771,12 +774,12 @@ ${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع لغزة ال�
    GALLERY
    ====================================================================== */
 layout({
-  file: "gallery.html", page: "gallery", active: "gallery",
-  titleAr: "معرض الأعمال | هاند چودنس", titleEn: "Our Gallery | Hand Goodness",
+  file: "work.html", page: "gallery", active: "gallery",
+  titleAr: "أعمالنا | هاند چودنس", titleEn: "Our Work | Hand Goodness",
   descAr: "صور وفيديوهات توثق رحلة هاند چودنس الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.",
   descEn: "Photos and videos documenting Hand Goodness's humanitarian journey in Gaza. Every image tells a story of hope and resilience.",
   body: `
-${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["معرض الأعمال", "Our Gallery"], img: "assets/img/photos/gaza-children-aid.jpg",
+${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["أعمالنا", "Our Work"], img: "assets/img/photos/gaza-children-aid.jpg",
   lead: ["استكشف صورنا وفيديوهاتنا التي توثق رحلتنا الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.", "Explore our photos and videos of our humanitarian journey in Gaza. Every picture tells a story of hope and resilience."] })}
 <section class="section">
   <div class="container">
@@ -921,7 +924,13 @@ layout({
 });
 
 /* sitemap.xml */
-const urls = ["/", "/about", "/campaigns/", ...CAMPAIGN_SLUGS.map((s) => "/campaigns/" + s), "/gallery", "/donate", "/reviews", "/contact"];
+fs.writeFileSync(path.join(OUT, "gallery.html"), `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أعمالنا | هاند چودنس</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="https://handgoodness.org/work">
+<meta http-equiv="refresh" content="1; url=/work"><script src="/assets/js/go-work.js"></script></head>
+<body><p><a href="/work">أعمالنا</a></p></body></html>
+`);
+const urls = ["/", "/about", "/campaigns/", ...CAMPAIGN_SLUGS.map((s) => "/campaigns/" + s), "/work", "/donate", "/reviews", "/contact"];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>https://handgoodness.org${u}</loc></url>`).join("\n") + `\n</urlset>\n`);
