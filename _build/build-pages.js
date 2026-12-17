@@ -484,12 +484,21 @@ ${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about
       </div>
     </div>
     <div class="reveal">
-      <div class="frame-accent story-video">
-        <button type="button" class="media-frame vp-open" data-vp-base="/assets/video/about-story-" data-vp-q="1080,720,480" data-vp-poster="assets/img/photos/about-story-cover.jpg" ${attr("aria-label", "تشغيل فيديو بداية القصة", "Play the story video")}>
-          <img src="assets/img/photos/about-story-cover.jpg" alt="" width="720" height="1280" loading="lazy">
-          <span class="vp-cta" aria-hidden="true">${I("play")}</span>
-          <span class="vp-len" aria-hidden="true" dir="ltr">${I("film")}0:38</span>
-        </button>
+      <div class="reels">
+        <figure class="reel reel-a">
+          <button type="button" class="vp-open reel-btn" data-vp-base="/assets/video/about-story-" data-vp-q="1080,720,480" data-vp-poster="assets/img/photos/story-cover-whoweare.jpg" ${attr("aria-label", "تشغيل فيديو: من نحن؟", "Play video: Who We Are")}>
+            <img src="assets/img/photos/story-cover-whoweare.jpg" alt="" width="720" height="1280" loading="lazy">
+            <span class="vp-cta" aria-hidden="true">${I("play")}</span>
+            <span class="vp-len" aria-hidden="true" dir="ltr">${I("film")}0:38</span>
+          </button>
+        </figure>
+        <figure class="reel reel-b">
+          <button type="button" class="vp-open reel-btn" data-vp-base="/assets/video/feedback-" data-vp-q="1080,720,480" data-vp-poster="assets/img/photos/story-cover-feedback.jpg" ${attr("aria-label", "تشغيل فيديو: آراء المستفيدين", "Play video: Beneficiaries' Voices")}>
+            <img src="assets/img/photos/story-cover-feedback.jpg" alt="" width="720" height="1280" loading="lazy">
+            <span class="vp-cta" aria-hidden="true">${I("play")}</span>
+            <span class="vp-len" aria-hidden="true" dir="ltr">${I("film")}1:01</span>
+          </button>
+        </figure>
       </div>
     </div>
   </div>

@@ -2231,7 +2231,7 @@
     d.setAttribute("aria-modal", "true");
     d.innerHTML =
       '<div class="vp-box">' +
-        '<video class="vp-video" playsinline preload="metadata"></video>' +
+        '<video class="vp-video" playsinline preload="metadata" controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback></video>' +
         '<div class="vp-spin" aria-hidden="true"></div>' +
         '<button type="button" class="vp-big" tabindex="-1" aria-hidden="true">' + icon("play") + "</button>" +
         '<div class="vp-top">' +
@@ -2401,6 +2401,34 @@
     var b = e.target.closest && e.target.closest(".vp-open");
     if (b) { e.preventDefault(); vpOpen(b); }
   });
+
+
+  /* ------------------------------------------------------------------
+     Media protection: no right-click save, drag-out or long-press save
+     for photos and videos anywhere on the site
+     ------------------------------------------------------------------ */
+  var MEDIA_SEL = "img, video, picture, svg image, .media-frame, .g-item, .thumb, .vp-open, .lb-stage, .vp-box";
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target.closest && e.target.closest(MEDIA_SEL)) e.preventDefault();
+  });
+  document.addEventListener("dragstart", function (e) {
+    if (e.target.closest && e.target.closest("img, video, picture, .media-frame, .g-item, .thumb")) e.preventDefault();
+  });
+  function protectMedia(root) {
+    $$("img", root || document).forEach(function (im) { im.setAttribute("draggable", "false"); });
+    $$("video", root || document).forEach(function (v) {
+      v.setAttribute("controlslist", "nodownload noremoteplayback noplaybackrate");
+      v.setAttribute("disablepictureinpicture", "");
+      v.setAttribute("disableremoteplayback", "");
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) protectMedia(n.tagName === "IMG" || n.tagName === "VIDEO" ? n.parentNode : n); }); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  document.addEventListener("DOMContentLoaded", function () { protectMedia(); });
+  protectMedia();
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
