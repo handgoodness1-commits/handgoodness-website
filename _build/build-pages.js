@@ -34,7 +34,7 @@ function pageHero({ eyebrow, title, lead, img, back, extra = "" }) {
   <div class="container">
     ${back ? `<a class="back-link" href="${back[0]}">${I("arrow-left", "flip")}${L(back[1], back[2])}</a>` : ""}
     <div class="reveal">
-    ${eyebrow ? `<span class="eyebrow">${L(eyebrow[0], eyebrow[1])}</span>` : ""}
+    ${"" /* no small label above the page title (removed at Dina's request) */}
     <h1>${L(title[0], title[1])}</h1>
     ${ALT(title[0], title[1])}
     ${lead ? P(lead[0], lead[1], "lead") : ""}
