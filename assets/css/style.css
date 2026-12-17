@@ -1817,3 +1817,6 @@ html[dir="rtl"] .vp-cta .i { margin-inline-start: 0; margin-inline-end: 4px; tra
   .vplayer, .vp-box, .vp-top, .vp-bar, .vp-big { transition: none; }
   .vp-spin { animation-duration: 2s; }
 }
+/* About: rounded corners on the approval document, like the video frame */
+.approval :is(.ap-light, .ap-dark) { border-radius: var(--radius-lg); overflow: hidden; }
+.approval :is(.ap-light, .ap-dark) img { border-radius: var(--radius-lg); }
