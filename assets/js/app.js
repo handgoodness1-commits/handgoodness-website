@@ -2019,7 +2019,7 @@
     // rule 2: two lines with a short second line -> split the two lines evenly
     items.forEach(function (el) {
       var tops = lfLines(el);
-      if (tops.length === 2 && lfLastRatio(el, tops) < 0.42) {
+      if (tops.length === 2 && lfLastRatio(el, tops) < 0.42 && !el.closest(".sec-head")) {
         el.style.textWrap = "balance"; el.style.textAlign = "start"; el.setAttribute("data-lf", (el.getAttribute("data-lf") || "") + " even");
       }
     });
