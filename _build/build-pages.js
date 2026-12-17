@@ -115,6 +115,13 @@ const ICONS = {
   "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>',
   "x-logo": '<path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78Zm-1.08 16.2h1.7L7.4 4.73H5.57Z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  rewind: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="M10.5 9.5v5"/><path d="M13.5 9.5h2.5v5h-2.5z"/>',
+  forward: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/><path d="M8.5 9.5v5"/><path d="M11.5 9.5H14v5h-2.5z"/>',
+  volume: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+  "volume-x": '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+  settings: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
 };
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(ICONS)
   .map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")}</defs></svg>`;
@@ -465,8 +472,8 @@ ${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about
     </div>` })}
 
 <section class="section bg-soft">
-  <div class="container split story-split">
-    <div class="reveal">
+  <div class="container split top story-split">
+    <div class="reveal sticky-text">
       <div class="icon-box">${I("leaf")}</div>
       <h2>${L("بداية القصة", "How It Began")}</h2>
       ${ALT("بداية القصة", "How It Began")}
@@ -477,16 +484,20 @@ ${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about
       </div>
     </div>
     <div class="reveal">
-      <div class="frame-accent story-video"><div class="media-frame">
-        <video src="assets/video/about-story.mp4" poster="assets/img/photos/about-story-cover.jpg" controls playsinline preload="none" ${attr("aria-label", "بداية قصة هاند چودنس", "How Hand Goodness began")}></video>
-      </div></div>
+      <div class="frame-accent story-video">
+        <button type="button" class="media-frame vp-open" data-vp-base="/assets/video/about-story-" data-vp-q="1080,720,480" data-vp-poster="assets/img/photos/about-story-cover.jpg" ${attr("aria-label", "تشغيل فيديو بداية القصة", "Play the story video")}>
+          <img src="assets/img/photos/about-story-cover.jpg" alt="" width="720" height="1280" loading="lazy">
+          <span class="vp-cta" aria-hidden="true">${I("play")}</span>
+          <span class="vp-len" aria-hidden="true" dir="ltr">${I("film")}0:38</span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="container split top">
-    <div class="reveal">
+  <div class="container split top acc-split">
+    <div class="reveal sticky-text">
       <div class="icon-box">${I("shield")}</div>
       <h2>${L("المساءلة وبناء الثقة", "Accountability and Trust")}</h2>
       ${ALT("المساءلة وبناء الثقة", "Accountability and Trust")}

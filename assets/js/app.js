@@ -2209,6 +2209,199 @@
     });
   }
 
+
+  /* ------------------------------------------------------------------
+     Vertical video player: opens over the page in its own window
+     Trigger: <button class="vp-open" data-vp-base="/assets/video/x-" data-vp-q="1080,720,480" data-vp-poster="...">
+     Files:   x-1080.mp4, x-720.mp4, x-480.mp4
+     ------------------------------------------------------------------ */
+  var VP = { el: null, v: null, last: null, base: "", qs: [], q: "", hideT: 0, seeking: false };
+  function vpFmt(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+  }
+  function vpBtn(cls, ar, en, inner) {
+    return '<button type="button" class="vp-btn ' + cls + '" data-ar-aria-label="' + ar + '" data-en-aria-label="' + en + '" aria-label="' + tr(ar, en) + '">' + inner + "</button>";
+  }
+  function vpBuild() {
+    if (VP.el) return;
+    var d = document.createElement("div");
+    d.className = "vplayer";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.innerHTML =
+      '<div class="vp-box">' +
+        '<video class="vp-video" playsinline preload="metadata"></video>' +
+        '<div class="vp-spin" aria-hidden="true"></div>' +
+        '<button type="button" class="vp-big" tabindex="-1" aria-hidden="true">' + icon("play") + "</button>" +
+        '<div class="vp-top">' +
+          '<span class="vp-brand">' + L("هاند چودنس", "Hand Goodness") + "</span>" +
+          vpBtn("vp-close", "إغلاق", "Close", icon("x")) +
+        "</div>" +
+        '<div class="vp-bar">' +
+          '<div class="vp-progress"><input type="range" class="vp-seek" min="0" max="1000" value="0" step="1" data-ar-aria-label="تقدّم الفيديو" data-en-aria-label="Video progress" aria-label="' + tr("تقدّم الفيديو", "Video progress") + '"><span class="vp-fill"></span><span class="vp-buf"></span></div>' +
+          '<div class="vp-row">' +
+            vpBtn("vp-play", "تشغيل", "Play", icon("play", "vp-i-play") + icon("pause", "vp-i-pause")) +
+            vpBtn("vp-back", "رجوع 10 ثوانٍ", "Back 10 seconds", icon("rewind")) +
+            vpBtn("vp-fwd", "تقديم 10 ثوانٍ", "Forward 10 seconds", icon("forward")) +
+            '<span class="vp-time" dir="ltr"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></span>' +
+            '<span class="vp-sp"></span>' +
+            '<div class="vp-vol">' +
+              vpBtn("vp-mute", "كتم الصوت", "Mute", icon("volume", "vp-i-vol") + icon("volume-x", "vp-i-muted")) +
+              '<input type="range" class="vp-volr" min="0" max="1" step="0.05" value="1" data-ar-aria-label="مستوى الصوت" data-en-aria-label="Volume" aria-label="' + tr("مستوى الصوت", "Volume") + '">' +
+            "</div>" +
+            '<div class="vp-qwrap">' +
+              vpBtn("vp-qbtn", "الجودة", "Quality", icon("settings") + '<span class="vp-qtag"></span>') +
+              '<div class="vp-qmenu" role="menu"></div>' +
+            "</div>" +
+            vpBtn("vp-fs", "ملء الشاشة", "Full screen", icon("maximize", "vp-i-max") + icon("minimize", "vp-i-min")) +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(d);
+    VP.el = d; VP.v = $(".vp-video", d);
+    var v = VP.v, box = $(".vp-box", d);
+
+    function toggle() { if (v.paused || v.ended) v.play().catch(function () {}); else v.pause(); }
+    function poke() {
+      d.classList.add("vp-show");
+      clearTimeout(VP.hideT);
+      VP.hideT = setTimeout(function () { if (!v.paused && !d.querySelector(".vp-qwrap.is-open")) d.classList.remove("vp-show"); }, 2600);
+    }
+    function sync() {
+      var p = !v.paused && !v.ended;
+      d.classList.toggle("is-playing", p);
+      var b = $(".vp-play", d), a = p ? ["إيقاف مؤقت", "Pause"] : ["تشغيل", "Play"];
+      b.setAttribute("data-ar-aria-label", a[0]); b.setAttribute("data-en-aria-label", a[1]); b.setAttribute("aria-label", tr(a[0], a[1]));
+      if (!p) d.classList.add("vp-show"); else poke();
+    }
+    function time() {
+      var dur = v.duration || 0;
+      $(".vp-cur", d).textContent = vpFmt(v.currentTime);
+      $(".vp-dur", d).textContent = vpFmt(dur);
+      var r = dur ? v.currentTime / dur : 0;
+      if (!VP.seeking) $(".vp-seek", d).value = Math.round(r * 1000);
+      $(".vp-fill", d).style.width = (r * 100) + "%";
+      try { if (v.buffered.length && dur) $(".vp-buf", d).style.width = (v.buffered.end(v.buffered.length - 1) / dur * 100) + "%"; } catch (e) {}
+    }
+    function vol() {
+      d.classList.toggle("is-muted", v.muted || v.volume === 0);
+      $(".vp-volr", d).value = v.muted ? 0 : v.volume;
+      var m = $(".vp-mute", d), a = (v.muted || v.volume === 0) ? ["تشغيل الصوت", "Unmute"] : ["كتم الصوت", "Mute"];
+      m.setAttribute("data-ar-aria-label", a[0]); m.setAttribute("data-en-aria-label", a[1]); m.setAttribute("aria-label", tr(a[0], a[1]));
+    }
+    function isFs() { return (document.fullscreenElement || document.webkitFullscreenElement) === box; }
+    function fs() {
+      if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      var req = box.requestFullscreen || box.webkitRequestFullscreen;
+      if (req) {
+        var r = req.call(box);
+        var lock = function () { try { screen.orientation.lock("portrait").catch(function () {}); } catch (e) {} };
+        if (r && r.then) r.then(lock, function () {}); else lock();
+      } else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone: native portrait player
+    }
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
+      document.addEventListener(ev, function () { d.classList.toggle("is-fs", isFs()); });
+    });
+
+    v.addEventListener("play", sync); v.addEventListener("pause", sync); v.addEventListener("ended", sync);
+    v.addEventListener("timeupdate", time); v.addEventListener("loadedmetadata", time); v.addEventListener("progress", time);
+    v.addEventListener("volumechange", vol);
+    v.addEventListener("waiting", function () { d.classList.add("is-wait"); });
+    ["playing", "canplay", "pause"].forEach(function (ev) { v.addEventListener(ev, function () { d.classList.remove("is-wait"); }); });
+    v.addEventListener("click", toggle);
+    v.addEventListener("dblclick", fs);
+    $(".vp-big", d).addEventListener("click", toggle);
+    $(".vp-play", d).addEventListener("click", toggle);
+    $(".vp-back", d).addEventListener("click", function () { v.currentTime = Math.max(0, v.currentTime - 10); poke(); });
+    $(".vp-fwd", d).addEventListener("click", function () { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); poke(); });
+    $(".vp-mute", d).addEventListener("click", function () { if (v.volume === 0) v.volume = 1; v.muted = !v.muted; });
+    $(".vp-volr", d).addEventListener("input", function () { v.volume = +this.value; v.muted = +this.value === 0; });
+    $(".vp-fs", d).addEventListener("click", fs);
+    $(".vp-close", d).addEventListener("click", function () { vpClose(); });
+    var seek = $(".vp-seek", d);
+    seek.addEventListener("input", function () { VP.seeking = true; if (v.duration) { v.currentTime = seek.value / 1000 * v.duration; time(); } });
+    seek.addEventListener("change", function () { VP.seeking = false; });
+    var qw = $(".vp-qwrap", d);
+    $(".vp-qbtn", d).addEventListener("click", function (e) { e.stopPropagation(); qw.classList.toggle("is-open"); poke(); });
+    $(".vp-qmenu", d).addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]"); if (!b) return;
+      vpSetQ(b.getAttribute("data-q")); qw.classList.remove("is-open");
+    });
+    d.addEventListener("click", function (e) {
+      if (!e.target.closest(".vp-qwrap")) qw.classList.remove("is-open");
+      if (e.target === d) vpClose(); // click on the dim backdrop
+    });
+    d.addEventListener("pointermove", poke);
+    d.addEventListener("touchstart", poke, { passive: true });
+    d.addEventListener("keydown", function (e) {
+      var k = e.key;
+      if (k === "Escape") { if (qw.classList.contains("is-open")) qw.classList.remove("is-open"); else if (!isFs()) vpClose(); return; }
+      if (e.target.matches && e.target.matches("input[type=range]") && /Arrow/.test(k)) return;
+      if (k === " " || k === "k") { if (e.target.tagName === "BUTTON" && k === " ") return; e.preventDefault(); toggle(); }
+      else if (k === "m") v.muted = !v.muted;
+      else if (k === "f") fs();
+      else if (k === "ArrowRight") { v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); poke(); }
+      else if (k === "ArrowLeft") { v.currentTime = Math.max(0, v.currentTime - 5); poke(); }
+      else if (k === "Tab") { // keep focus inside the player
+        var f = $$("button:not([tabindex='-1']), input", d).filter(function (x) { return x.offsetParent !== null; });
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+  }
+  function vpSetQ(q) {
+    var v = VP.v, t = v.currentTime, play = !v.paused && !v.ended;
+    VP.q = q;
+    v.src = VP.base + q + ".mp4";
+    if (t) v.addEventListener("loadedmetadata", function once() { v.removeEventListener("loadedmetadata", once); v.currentTime = t; }, { once: true });
+    if (play) v.play().catch(function () {});
+    $(".vp-qtag", VP.el).textContent = q >= 1080 ? "HD" : q + "p";
+    $(".vp-qmenu", VP.el).innerHTML = VP.qs.map(function (x) {
+      var lab = x >= 1080 ? x + "p HD" : x + "p";
+      return '<button type="button" role="menuitemradio" aria-checked="' + (x === q) + '" data-q="' + x + '">' + (x === q ? icon("check") : '<span class="vp-ck"></span>') + "<span dir=\"ltr\">" + lab + "</span></button>";
+    }).join("");
+    try { localStorage.setItem("hg-vp-q", q); } catch (e) {}
+  }
+  function vpOpen(btn) {
+    vpBuild();
+    var d = VP.el, v = VP.v;
+    VP.last = btn;
+    VP.base = btn.getAttribute("data-vp-base");
+    VP.qs = (btn.getAttribute("data-vp-q") || "720").split(",");
+    v.poster = btn.getAttribute("data-vp-poster") || "";
+    var saved = ""; try { saved = localStorage.getItem("hg-vp-q") || ""; } catch (e) {}
+    var c = navigator.connection || {}, slow = c.saveData || /2g/.test(c.effectiveType || "");
+    var want = VP.qs.indexOf(saved) > -1 ? saved : (slow ? VP.qs[VP.qs.length - 1] : (Math.max(screen.height, screen.width) * (window.devicePixelRatio || 1) >= 1800 ? VP.qs[0] : (VP.qs.indexOf("720") > -1 ? "720" : VP.qs[0])));
+    v.removeAttribute("src"); v.load();
+    vpSetQ(want);
+    v.currentTime = 0;
+    if (history.state === null || history.state.hgLayer !== "vplayer") history.pushState({ hgLayer: "vplayer" }, "");
+    d.classList.add("is-open", "vp-show");
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { d.classList.add("is-in"); });
+    v.play().catch(function () {}); // opened by a tap, so sound is allowed
+    $(".vp-close", d).focus({ preventScroll: true });
+  }
+  function vpClose(fromBack) {
+    var d = VP.el;
+    if (!d || !d.classList.contains("is-open")) return;
+    if ((document.fullscreenElement || document.webkitFullscreenElement)) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+    if (fromBack !== true && history.state && history.state.hgLayer === "vplayer") history.back();
+    VP.v.pause();
+    d.classList.remove("is-in", "is-open", "is-playing", "vp-show");
+    $(".vp-qwrap", d).classList.remove("is-open");
+    VP.v.removeAttribute("src"); VP.v.load();
+    document.body.style.overflow = "";
+    if (VP.last && VP.last.focus) VP.last.focus({ preventScroll: true });
+  }
+  window.addEventListener("popstate", function () { if (VP.el && VP.el.classList.contains("is-open")) vpClose(true); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".vp-open");
+    if (b) { e.preventDefault(); vpOpen(b); }
+  });
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
