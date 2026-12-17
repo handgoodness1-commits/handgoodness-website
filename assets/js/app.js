@@ -1144,7 +1144,7 @@
     if (!form) return;
     // subject list in the visitor's language; the sheet always gets the Arabic name
     var SUBJECTS = [["استفسار عام", "General question"], ["التبرع", "Donations"], ["شراكة أو تعاون", "Partnership"],
-      ["التطوع", "Volunteering"], ["ملاحظة أو شكوى", "Feedback or complaint"], ["الإعلام والصحافة", "Media & press"], ["غير ذلك", "Other"]];
+      ["ملاحظة أو شكوى", "Feedback or complaint"], ["الإعلام والصحافة", "Media & press"], ["غير ذلك", "Other"]];
     var subj = $("#c-subject");
     var fillSubjects = function () {
       if (!subj) return;
@@ -1750,7 +1750,6 @@
         var name = document.title.split(" | ")[0].trim();
         if (name) msg =tr("مرحباً، عندي سؤال عن حملة: ", "Hello, I have a question about the campaign: ") + name;
       } else if (page === "donate") msg = tr("مرحباً، بدي أتبرع وعندي سؤال.", "Hello, I would like to donate and have a question.");
-      else if (page === "volunteer") msg = tr("مرحباً، بدي أتطوع معكم.", "Hello, I would like to volunteer with you.");
       else msg = tr("مرحباً هاند چودنس، ", "Hello Hand of Goodness, ");
       b.href = wa(msg);
     };
@@ -2023,7 +2022,7 @@
     window.addEventListener("online", back);
     if (!window.caches) return;
     var NAMES = { "/": ["الرئيسية", "Home", "home"], "/donate": ["تبرع الآن", "Donate", "heart"], "/campaigns/": ["الحملات", "Campaigns", "layers"],
-      "/contact": ["تواصل معنا", "Contact", "mail"], "/volunteer": ["تطوع معنا", "Volunteer", "hand-heart"], "/about": ["من نحن", "About", "users"],
+      "/contact": ["تواصل معنا", "Contact", "mail"], "/about": ["من نحن", "About", "users"],
       "/gallery": ["معرض الأعمال", "Gallery", "image"], "/reviews": ["آراء الناس", "Reviews", "message-circle"] };
     caches.keys().then(function (keys) {
       var k = keys.filter(function (x) { return /-pages$/.test(x); })[0];

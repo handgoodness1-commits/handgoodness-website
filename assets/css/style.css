@@ -1474,3 +1474,10 @@ main p:not(.eyebrow):not(.pp-title), main li, .desc, figcaption, .site-footer p 
 
 /* one language per version: the small other-language subtitle under headings is not shown */
 .alt-title { display: none; }
+
+/* partners: five past contributors in one row on wide screens; on phones the odd last tile sits centred, same size */
+.pp-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp-list > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - .6rem) / 2); }
+}

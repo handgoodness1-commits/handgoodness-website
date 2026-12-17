@@ -131,15 +131,7 @@ const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-la
 function header(active) {
   const links = NAV.map(([href, ar, en, key]) => `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${L(ar, en)}</a>`).join("\n      ");
   const mlinks = NAV.map(([href, ar, en, key]) => `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${L(ar, en)}${I("chevron-left", "flip")}</a>`).join("\n    ");
-  return `<div class="announce" role="region" ${attr("aria-label", "إعلان", "Announcement")}>
-  <div class="container">
-    <span class="dot" aria-hidden="true"></span>
-    <span>${L("يداً بيد، نعيد الأمل والكرامة إلى عائلات غزة.", "Hand in hand, we restore hope and dignity to Gaza's families.")}</span>
-    <a href="campaigns.html">${L("اكتشف حملاتنا", "Explore our campaigns")}</a>
-    <button class="announce-close" type="button" ${attr("aria-label", "إغلاق الشريط", "Close announcement")}>${I("x")}</button>
-  </div>
-</div>
-<header class="site-header">
+  return `<header class="site-header">
   <div class="container header-bar">
     ${BRAND()}
     <nav class="main-nav" ${attr("aria-label", "التنقل الرئيسي", "Main navigation")}>
@@ -154,7 +146,6 @@ function header(active) {
   </div>
   <nav class="mobile-nav" id="mobile-nav" ${attr("aria-label", "التنقل الرئيسي", "Main navigation")}>
     ${mlinks}
-    <a href="volunteer.html">${L("كن متطوعاً معنا", "Become a volunteer")}${I("chevron-left", "flip")}</a>
     <a href="reviews.html">${L("آراء الداعمين", "Testimonials")}${I("chevron-left", "flip")}</a>
     <a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
   </nav>
@@ -197,7 +188,6 @@ const footer = `<footer class="site-footer">
           <li><a href="about.html">${L("من نحن", "About Us")}</a></li>
           <li><a href="campaigns.html">${L("الحملات", "Campaigns")}</a></li>
           <li><a href="donate.html">${L("تبرع", "Make a Donation")}</a></li>
-          <li><a href="volunteer.html">${L("كن متطوعاً معنا", "Become a volunteer")}</a></li>
           <li><a href="reviews.html">${L("آراء الداعمين", "Testimonials")}</a></li>
           <li><a href="gallery.html">${L("معرض الأعمال", "Gallery")}</a></li>
           <li><a href="contact.html">${L("تواصل معنا", "Contact Us")}</a></li>
@@ -355,7 +345,6 @@ const QUICK = [
   ["campaigns.html", "layers", "حملاتنا", "Our Campaigns", "جميع مبادراتنا الإنسانية", "All our humanitarian initiatives"],
   ["gallery.html", "image", "معرض الأعمال", "Gallery", "صور وفيديوهات من الميدان", "Photos & videos from the field"],
   ["donate.html", "heart", "تبرع", "Donate", "طرق التبرع المتاحة", "Ways to give"],
-  ["volunteer.html", "hand-heart", "كن متطوعاً معنا", "Volunteer", "قدّم طلب التطوع", "Apply to volunteer"],
   ["reviews.html", "quote", "آراء الداعمين", "Testimonials", "ماذا يقول الناس عنّا", "What people say about us"],
   ["contact.html", "mail", "تواصل معنا", "Contact Us", "البريد وواتساب", "Email & WhatsApp"],
 ];
@@ -416,166 +405,11 @@ ${stats}
   </div>
 </section>
 
-<section class="section bg-soft" id="campaigns">
-  <div class="container">
-    ${secHead({ eyebrow: ["مبادرات تصنع أثراً", "Local action, lasting impact"], title: ["مبادراتنا وحملاتنا", "Our Initiatives &amp; Campaigns"], lead: ["ساعدنا في حملاتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة", "Support our humanitarian campaigns for displaced families in Gaza"] })}
-    <div class="grid grid-4" id="home-campaigns"></div>
-    <div class="btn-row center" style="margin-top:2.5rem">
-      <a class="btn btn-outline btn-lg" href="campaigns.html">${L("عرض جميع الحملات", "View all campaigns")}${I("arrow-right", "flip")}</a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="impact">
-  <div class="container">
-    ${secHead({ eyebrow: ["أثر عطائكم", "Your impact"], title: ["أثر عطائكم", "The Impact of Your Giving"] })}
-    <div class="grid grid-3">
-      ${impact.map(([ic, ta, te, da, de]) => `<div class="card hover reveal"><div class="icon-box">${I(ic)}</div><h3>${L(ta, te)}</h3>${P(da, de)}</div>`).join("\n      ")}
-      <div class="card card-ink reveal" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem">
-        <p style="color:var(--text);font-size:1.1rem;font-weight:500">${L("نلتزم بتقديم مساعداتنا بأقصى درجات المسؤولية، واضعين سلامة الإنسان وكرامته فوق كل اعتبار.", "Support is delivered responsibly, with care for safety and dignity.")}</p>
-        <a class="btn btn-primary" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section bg-soft" id="about">
-  <div class="container">
-    <div class="split">
-      <div class="frame-accent reveal">
-        <div class="media-frame" style="aspect-ratio:4/5"><img src="assets/img/photos/gaza-team-volunteers.jpg" alt="" loading="lazy"></div>
-      </div>
-      <div>
-        <div class="sec-head reveal" style="margin-bottom:2rem">
-          <span class="eyebrow">${L("قصتنا وأثرنا", "Our story and impact")}</span>
-          <h2>${L("عن هاند چودنس", "About Hand of Goodness")}</h2>
-          ${ALT("عن هاند چودنس", "About Hand of Goodness")}
-          ${P("وُلدت من قلب غزة في يوليو 2024، نحوّل الألم إلى أمل بالرحمة والفعل.", "From Gaza, July 2024: turning pain into hope with mercy and action.", "lead")}
-        </div>
-        <div class="stack">
-          <div class="feature-row reveal">
-            <div class="icon-box">${I("heart")}</div>
-            <div><h3>${L("دعمكم يُحدث فرقاً", "Why Your Support Matters")}</h3>
-            ${P("لولا مؤازرتكم لما رأى هذا العمل النور. عطاؤكم يحوّل النوايا إلى أفعال، والآمال إلى واقعٍ ملموس.", "Without you, this work would never exist. Your giving turns intentions into deeds and hopes into reality.")}
-            ${P("ما انطلق يوماً كمبادرة متواضعة، كبُر واتسع بفضل وقوفكم معنا. واليوم، نمضي معاً في مسيرتنا، نلبي النداء، ونشدُّ أزر أهلنا في غزة.", "A modest start grew because you stood with us. Today we go on together, answering the call for our people in Gaza.")}</div>
-          </div>
-          <div class="feature-row reveal">
-            <div class="icon-box ink">${I("quote", "i-fill")}</div>
-            <div><h3>${L("رسالتنا", "Our Mission")}</h3>
-            ${P("نُحيي الأمل ونصون كرامة العائلات والأطفال في غزة، من خلال إغاثةٍ إنسانية وبرامج تعليمية ودعمٍ مجتمعيّ، نرتكز فيه على أسمى معايير الشفافية، والرعاية، والاحترام.", "We revive hope and protect the dignity of Gaza's families and children through relief, education and community support, built on transparency, care and respect.")}
-            ${P("نؤمنُ يقيناً أن العطاء الحقيقي هو ما يصون عزة النفس ويسمو بالإنسان، لا ما ينالُ منه. لذا، نجعل من الكرامة والثقة المتبادلة حجر الزاوية في كل يدٍ نمدّها، وفي كل استجابةٍ نقدمها.", "We firmly believe true giving protects self-respect and lifts people up. So dignity and trust are the cornerstone of every hand we offer and every response we give.")}</div>
-          </div>
-        </div>
-        <div class="btn-row reveal" style="margin-top:1.8rem">
-          <a class="btn btn-dark btn-lg" href="donate.html">${I("heart")}${L("تبرّع الآن", "Donate Now")}</a>
-          <a class="link-arrow" href="about.html">${L("انضم إلينا في صنع الفرق.", "Join us in making a difference.")}${I("arrow-right", "flip")}</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container split">
-    <div>
-      ${secHead({ eyebrow: ["منهجيتنا", "Our approach"], title: ["طريقة عملنا", "How We Work"], center: false })}
-      <div class="feature-list">
-        ${how.map(([ic, ta, te, da, de]) => `<div class="feature-row reveal"><div class="icon-box">${I(ic)}</div><div><h3>${L(ta, te)}</h3>${P(da, de)}</div></div>`).join("\n        ")}
-      </div>
-    </div>
-    <div class="frame-accent reveal">
-      <div class="media-frame" style="aspect-ratio:4/5"><img src="assets/img/photos/gaza-food-aid.jpg" alt="" loading="lazy"></div>
-    </div>
-  </div>
-</section>
-
-<section class="video-band">
-  <img src="assets/img/photos/children-supplies.jpg" alt="" loading="lazy">
-  <div class="container reveal">
-    <h2>${L("شاهد أثرنا في غزة", "Witness Our Impact in Gaza")}</h2>
-    ${P("كل تبرع يخلق تغييراً حقيقياً. شاهد كيف يحوّل دعمك الحياة ويجلب الأمل للعائلات في غزة.", "Every gift makes real change. See how your support changes lives and brings hope.")}
-    <div class="btn-row center" style="margin-top:1.6rem"><a class="btn btn-primary btn-lg" href="gallery.html">${I("play", "i-fill")}${L("اكتشف أعمالنا", "See Our Work")}</a></div>
-  </div>
-</section>
-
-<section class="section" id="gallery">
-  <div class="container">
-    ${secHead({ eyebrow: ["من الميدان", "From the field"], title: ["معرض الأعمال", "Work Gallery"], lead: ["شاهد أعمالنا الإنسانية في غزة من خلال الصور والفيديوهات التي توثق تأثيرنا والأمل الذي نجلبه للعائلات", "See our humanitarian work in Gaza through photos and videos of our impact and the hope we bring to families"] })}
-    ${galleryFilters("home-gallery-filters")}
-    <div class="gallery-grid" id="home-gallery"></div>
-    <div class="btn-row center" style="margin-top:2rem"><a class="btn btn-outline btn-lg" href="gallery.html">${I("external")}${L("عرض المعرض الكامل", "View full gallery")}</a></div>
-  </div>
-</section>
-
-<section class="section bg-soft" id="testimonials">
-  <div class="container">
-    ${secHead({ eyebrow: ["آراء", "Testimonials"], title: ["ماذا يقول الناس عنّا", "What people say about us"], lead: ["أصوات من الداعمين والمتطوعين والمستفيدين من حول العالم.", "Voices of supporters, volunteers and beneficiaries worldwide."] })}
-    <div class="grid grid-3" id="home-reviews"></div>
-    <div class="btn-row center" style="margin-top:2rem">
-      <a class="link-arrow" href="reviews.html">${L("اقرأ جميع الآراء", "Read all reviews")}</a>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container grid grid-2" style="align-items:stretch">
-    <div class="cta-panel brand reveal">
-      <img class="deco" src="assets/img/brand/logo.png" alt="">
-      <span class="eyebrow" style="color:var(--ink)">${L("بادر الآن", "Take Action")}</span>
-      <h2>${L("ساند غزة، كن شريك الأثر", "Help Gaza, share the impact")}</h2>
-      ${P("الاحتياجات هائلة، لكن قوتنا في تكاتفنا تفوق كل التحديات.", "The needs are huge, but our strength together is greater.", "lead")}
-      ${P("يمكنك أن تضع بصمتك وتكون جزءاً من هذا العطاء عبر:", "You can leave your mark and be part of this giving through:")}
-      <ul class="ways">
-        <li><span class="num">1</span>${L("الدعم المادي: لتمويل مشاريعنا التي تحفظ كرامة الإنسان.", "Donating to support dignity-first projects")}</li>
-        <li><span class="num">2</span>${L("المناصرة والتطوع: عبر نشر الرسالة أو تسخير مهاراتك لخدمة القضية.", "Advocacy and volunteering: share the message or your skills.")}</li>
-        <li><span class="num">3</span>${L("عقد الشراكات: لنتعاون معاً في توسيع نطاق العمل الإنساني وتعميق أثره.", "Partnerships: let's work together to grow humanitarian impact.")}</li>
-      </ul>
-      <p style="font-weight:700">${L("بجهودكم نصنع الفرق، وبعطائكم نحيي الأمل.", "Your effort makes the difference; your giving revives hope.")}</p>
-      <a class="btn btn-dark btn-lg" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
-    </div>
-    <div class="cta-panel ink reveal" style="display:flex;flex-direction:column;justify-content:center">
-      <img class="deco" src="assets/img/brand/logo.png" alt="">
-      ${I("quote", "i-fill")}
-      <h2 style="color:inherit;margin-top:1rem">${L("معاً، نستمر في العطاء", "Together, we keep giving")}</h2>
-      ${ALT("معاً، نستمر في العطاء", "Together, we keep giving")}
-      ${P("نشأت مؤسسة هاند چودنس بفضل إيمانكم بجدوى التكاتف، وهو مستمر بوقفتكم معنا. لسنا أبطالاً ولا مجرد مشاهدين. نحن شركاء في عمل الخير. بدعمكم، يواصل هذا العمل مسيره، بكل مسؤولية وأمل لا ينقطع.", "Hand of Goodness was born from your belief in standing together, and it lives on through your support. We are not heroes or bystanders. We are partners in doing good. With you, this work goes on, responsibly and with hope.", "lead")}
-    </div>
-  </div>
-</section>
-
 <section class="section bg-soft" id="partners">
   <div class="container">
     ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة، وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع وتعمل لأجله.", "We work with select local and international partners to coordinate and widen our reach, while staying a local initiative rooted in our community."] })}
     <div id="home-partners"></div>
     ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
-  </div>
-</section>
-
-<section class="section bg-ink" id="join">
-  <div class="container split">
-    <div class="reveal">
-      <span class="eyebrow">${I("sparkles")} ${L("انضم إلى الحركة", "Join the movement")}</span>
-      <h2>${L('كن <span class="hl">متطوعاً</span> معنا', 'Become a <span class="hl">volunteer</span> with us')}</h2>
-      ${ALT("كن متطوعاً معنا", "Volunteer with us")}
-      ${P("امنحنا وقتك ومهاراتك وقلبك لقضية تمسّ الحياة. حدّثنا قليلاً عنك وكيف تودّ المساعدة — وسيتواصل فريقنا معك عبر البريد أو واتساب لمناقشة طلبك.", "Give your time, skills and heart to a cause that touches lives. Tell us about you and how you'd like to help; we'll contact you by email or WhatsApp.", "lead")}
-      <ul class="check-list" style="margin:1.6rem 0 2rem">
-        <li>${I("check")}<span><strong>${L("اصنع أثراً حقيقياً", "Make real impact")}</strong> — ${L("كل مساهمة تساعد في إيصال العون إلى حيث تشتدّ الحاجة إليه.", "every gift brings aid where it's needed most.")}</span></li>
-        <li>${I("check")}<span><strong>${L("انضم إلى فريق عالمي", "Join a global team")}</strong> — ${L("متطوعون من جميع أنحاء العالم يدعمون مهامنا.", "volunteers worldwide support our work.")}</span></li>
-        <li>${I("check")}<span><strong>${L("التزام مرن", "Flexible commitment")}</strong> — ${L("ساهم بالطريقة وبالقدر من الوقت الذي يناسبك.", "help in the way and time that suits you.")}</span></li>
-      </ul>
-      <div class="btn-row">
-        <a class="btn btn-primary btn-lg" href="volunteer.html">${L("قدّم طلبك الآن", "Apply now")}${I("arrow-right", "flip")}</a>
-        <a class="link-arrow" href="about.html">${L("تعرّف علينا أكثر", "Learn more about us")}</a>
-      </div>
-    </div>
-    <div class="card card-ink reveal">
-      <div class="member-head" style="margin-bottom:1.4rem"><div class="icon-box" style="margin:0">${I("hand-heart")}</div><div><p style="margin:0;color:var(--muted);font-size:.9rem">${L("كيف يعمل ذلك", "How it works")}</p><h3 style="margin:0">${L("ثلاث خطوات بسيطة", "Three simple steps")}</h3></div></div>
-      <ol class="steps">
-        <li class="step"><span class="n">1</span><div><h4>${L("املأ النموذج", "Fill out the form")}</h4><p>${L("أخبرنا من أنت وما خلفيتك وكيف تودّ المساعدة.", "Tell us who you are, your background and how you'd like to help.")}</p></div></li>
-        <li class="step"><span class="n">2</span><div><h4>${L("نحن نتواصل معك", "We get in touch")}</h4><p>${L("سيتواصل فريقنا معك عبر البريد أو واتساب لمعرفة المزيد.", "Our team will contact you by email or WhatsApp.")}</p></div></li>
-        <li class="step"><span class="n">3</span><div><h4>${L("ابدأ صنع الأثر", "Start making impact")}</h4><p>${L("بعد انضمامك، ستشارك في مهامنا وفريقنا.", "Once you join, you'll be part of our team.")}</p></div></li>
-      </ol>
-    </div>
   </div>
 </section>
 
@@ -959,71 +793,6 @@ ${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["معر
 });
 
 /* ======================================================================
-   VOLUNTEER
-   ====================================================================== */
-layout({
-  file: "volunteer.html", page: "volunteer", active: "",
-  titleAr: "كن متطوعاً معنا | هاند چودنس", titleEn: "Become a Volunteer | Hand of Goodness",
-  descAr: "قدّم طلب التطوع مع هاند چودنس وكن جزءاً من فريق يصنع أثراً حقيقياً في غزة.",
-  descEn: "Apply to volunteer with Hand of Goodness and join a team making real impact in Gaza.",
-  body: `
-${pageHero({ eyebrow: ["طلب التطوع", "Volunteer application"], title: ["كن متطوعاً معنا", "Volunteer with us"], back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
-  lead: ["املأ النموذج أدناه وسيعود فريقنا إليك عبر البريد أو واتساب. تبقى معلوماتك سرّية.", "Fill in the form below and our team will reply by email or WhatsApp. Your details stay private."] })}
-<section class="section-tight">
-  <div class="container">
-    <div class="donate-layout">
-      <div>
-        <div class="card success-box" id="volunteer-success" hidden>
-          <div class="ok">${I("check")}</div>
-          <h2>${L("شكراً لتقديم طلبك!", "Thank you for applying!")}</h2>
-          ${P("لقد استلمنا طلبك وسيتواصل معك فريقنا قريباً عبر البريد أو واتساب. نتطلع لمعرفة المزيد عنك.", "We received your application; our team will contact you soon by email or WhatsApp. We look forward to knowing you.", "lead")}
-          <div class="btn-row center"><a class="btn btn-outline" href="index.html">${L("العودة إلى الرئيسية", "Back to home")}</a><button class="btn btn-primary" type="button" id="volunteer-again">${L("إرسال طلب آخر", "Submit another application")}</button></div>
-          <div class="follow-us"><p class="muted">${L("تابعونا عشان تشوفوا أثر مساعدتكم أول بأول:", "Follow us to see your impact as it happens:")}</p><div class="social">${socialLinks()}</div></div>
-        </div>
-        <form class="form-card" id="volunteer-form" novalidate>
-          <div id="volunteer-alert"></div>
-          <div class="step-head"><span class="n">${I("hand-heart")}</span><div><h2>${L("عنك", "About you")}</h2><p>${L("ساعدنا على التعرّف عليك", "Help us get to know you")}</p></div></div>
-          <div class="form-grid">
-            ${fld("name", L("الاسم الكامل", "Full name"), `<input class="input" id="v-name" autocomplete="name" dir="auto">`, { id: "v-name", req: true })}
-            ${fld("email", L("البريد الإلكتروني", "Email"), `<input class="input" id="v-email" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com">`, { id: "v-email", req: true })}
-            ${fld("phone", L("الهاتف / واتساب", "Phone / WhatsApp"), `<input class="input" id="v-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+1 555 000 0000">`, { id: "v-phone", req: true, hint: L("أضف رمز البلد، مثلاً +212 6 12 34 56 78", "Add the country code, e.g. +212 6 12 34 56 78") })}
-            ${fld("country", L("البلد", "Country"), `<select class="select" id="v-country" autocomplete="country"></select>`, { id: "v-country", req: true })}
-            ${fld("address", L("العنوان", "Address"), `<input class="input" id="v-address" autocomplete="street-address" dir="auto">`, { id: "v-address", full: true, hint: L("المدينة، المنطقة، البلد — كل ما يساعدنا على تحديد موقعك للمهام القريبة.", "City, area, country: anything that helps us place you for nearby tasks.") })}
-            ${fld("about", L("نبذة عنك", "About you"), `<textarea class="textarea" id="v-about" rows="4" maxlength="2000" dir="auto"></textarea>`, { id: "v-about", req: true, full: true, hint: L("نبذة قصيرة: من أنت، خلفيتك، مهاراتك.", "A short bio: who you are, background, skills.") })}
-          </div>
-          <div class="step-head" style="margin-top:2rem"><span class="n">${I("sparkles")}</span><div><h2>${L("دوافعك", "Your motivation")}</h2><p>${L("أخبرنا لماذا وكيف ترغب في المساعدة", "Tell us why and how you want to help")}</p></div></div>
-          <div class="form-grid">
-            ${fld("why", L("لماذا تودّ الانضمام إلينا؟", "Why do you want to join us?"), `<textarea class="textarea" id="v-why" rows="4" maxlength="2000" dir="auto"></textarea>`, { id: "v-why", req: true, full: true })}
-            ${fld("how", L("كيف يمكنك مساعدتنا؟", "How can you help us?"), `<textarea class="textarea" id="v-how" rows="4" maxlength="2000" dir="auto"></textarea>`, { id: "v-how", req: true, full: true, hint: L("اللغات، المهارات، الساعات المتاحة، إجراءات محددة", "Languages, skills, available hours, specific tasks") })}
-          </div>
-          <p class="form-note" style="margin-top:1.2rem">${L("بإرسال هذا النموذج، فإنك توافق على أن يتواصل فريقنا معك عبر البريد أو واتساب.", "By sending this form, you agree that our team may contact you by email or WhatsApp.")}</p>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">${L("أرسل طلبي", "Submit my application")}</button>
-        </form>
-      </div>
-      <aside class="summary">
-        <div class="card">
-          <h2 style="font-size:1.2rem">${L("ثلاث خطوات بسيطة", "Three simple steps")}</h2>
-          <ol class="steps" style="margin-top:1rem">
-            <li class="step"><span class="n">1</span><div><h4>${L("املأ النموذج", "Fill out the form")}</h4><p>${L("أخبرنا من أنت وما خلفيتك وكيف تودّ المساعدة.", "Tell us who you are, your background and how you'd like to help.")}</p></div></li>
-            <li class="step"><span class="n">2</span><div><h4>${L("نحن نتواصل معك", "We get in touch")}</h4><p>${L("سيتواصل فريقنا معك عبر البريد أو واتساب لمعرفة المزيد.", "Our team will contact you by email or WhatsApp.")}</p></div></li>
-            <li class="step"><span class="n">3</span><div><h4>${L("ابدأ صنع الأثر", "Start making impact")}</h4><p>${L("بعد انضمامك، ستشارك في مهامنا وفريقنا.", "Once you join, you'll be part of our team.")}</p></div></li>
-          </ol>
-        </div>
-        <div class="card" style="margin-top:1rem">
-          <ul class="check-list">
-            <li>${I("check")}<span><strong>${L("اصنع أثراً حقيقياً", "Make real impact")}</strong></span></li>
-            <li>${I("check")}<span><strong>${L("انضم إلى فريق عالمي", "Join a global team")}</strong></span></li>
-            <li>${I("check")}<span><strong>${L("التزام مرن", "Flexible commitment")}</strong></span></li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </div>
-</section>
-`,
-});
-
-/* ======================================================================
    REVIEWS
    ====================================================================== */
 layout({
@@ -1153,7 +922,7 @@ layout({
 });
 
 /* sitemap.xml */
-const urls = ["/", "/about", "/campaigns/", ...CAMPAIGN_SLUGS.map((s) => "/campaigns/" + s), "/gallery", "/donate", "/volunteer", "/reviews", "/contact"];
+const urls = ["/", "/about", "/campaigns/", ...CAMPAIGN_SLUGS.map((s) => "/campaigns/" + s), "/gallery", "/donate", "/reviews", "/contact"];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>https://handgoodness.org${u}</loc></url>`).join("\n") + `\n</urlset>\n`);
