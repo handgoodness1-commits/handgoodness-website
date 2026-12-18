@@ -1475,11 +1475,11 @@ main p:not(.eyebrow):not(.pp-title), main li, .desc, figcaption, .site-footer p 
 /* one language per version: the small other-language subtitle under headings is not shown */
 .alt-title { display: none; }
 
-/* partners: five past contributors in one row on wide screens; on phones the odd last tile sits centred, same size */
+/* partners: five past contributors in one row on wide screens; on phones the odd last tile spans the full row */
 .pp-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 640px) {
   .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pp-list > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - .6rem) / 2); }
+  .pp-list > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: stretch; width: auto; }
 }
 
 /* header menu: six pages now; keep every item on one line and tighten on smaller laptops */
@@ -1854,3 +1854,16 @@ html[dir="rtl"] .reels::before { inset: 16% 14% 12% -5%; transform: rotate(3deg)
 /* Media protection: no drag-out, long-press save or text-select on photos and videos */
 img, video { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .vplayer { z-index: 2000; }
+
+/* Home hero on phones and tablets, light mode: same layout as dark mode, with one even white veil over the whole photo (no one-sided fade) */
+@media (max-width: 1100px) {
+  html:not([data-theme="dark"]):is([dir], :not([dir])) .hero::before { background: rgb(255 255 255 / .7); }
+  html:not([data-theme="dark"]) .hero .lead, html:not([data-theme="dark"]) .hero .hero-values { color: #1c1c1a; }
+  html:not([data-theme="dark"]) .hero .hero-tag { background: #fff; }
+  html:not([data-theme="dark"]) .hero .btn-ghost-light { --btn-bg: rgb(255 255 255 / .85); }
+}
+/* Partners title: always one line on phones */
+@media (max-width: 640px) {
+  #partners .sec-head h2 { white-space: nowrap; font-size: min(1.7rem, calc((100vw - 2rem) / 13.9)); }
+  html[dir="ltr"] #partners .sec-head h2 { font-size: min(1.7rem, calc((100vw - 2rem) / 16)); }
+}

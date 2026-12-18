@@ -416,7 +416,7 @@ ${stats}
 
 <section class="section bg-soft" id="partners">
   <div class="container">
-    ${secHead({ eyebrow: ["شركاؤنا", "Partners"], title: ["شراكات موثوقة، وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع \"الغزي\" وتعمل لأجله.", "We work with select local and international partners to coordinate and widen our reach, while staying a local initiative rooted in and serving the \"Gazan\" community."] })}
+    ${secHead({ title: ["شراكات موثوقة، وأثر يتجاوز الحدود", "Trusted Partners &amp; Collaborations"], lead: ["نتعاون مع نخبة من الشركاء المحليين والدوليين لتعزيز التنسيق وتوسيع نطاق الأثر، مع تمسكنا بهويتنا كمبادرة محلية تنبع من قلب المجتمع \"الغزي\" وتعمل لأجله.", "We work with select local and international partners to coordinate and widen our reach, while staying a local initiative rooted in and serving the \"Gazan\" community."] })}
     <div id="home-partners"></div>
     ${P("إنّ سخاء متبرعينا هو الضمانة الحقيقية لاستدامة عملنا في الميدان واستمرار عطائنا.", "Donor generosity sustains our work on the ground.", "center muted reveal")}
   </div>
