@@ -1867,3 +1867,31 @@ img, video { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: no
   #partners .sec-head h2 { white-space: nowrap; font-size: min(1.7rem, calc((100vw - 2rem) / 13.9)); }
   html[dir="ltr"] #partners .sec-head h2 { font-size: min(1.7rem, calc((100vw - 2rem) / 16)); }
 }
+
+/* Header "Donate Now": a soft, repeating heartbeat and glow to draw the eye (stops on hover and for reduced motion) */
+@keyframes hdPulse {
+  0%, 62%, 100% { box-shadow: 0 0 0 0 rgb(244 228 0 / 0); }
+  10% { box-shadow: 0 0 0 0 rgb(244 228 0 / .55); }
+  48% { box-shadow: 0 0 0 10px rgb(244 228 0 / 0); }
+}
+@keyframes hdBeat {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 26% { transform: scale(1.2); }
+  18% { transform: scale(1.04); }
+}
+.header-donate { animation: hdPulse 2.8s ease-out infinite; }
+.header-donate .i { animation: hdBeat 2.8s ease-in-out infinite; transform-origin: center; }
+.header-donate:hover, .header-donate:focus-visible, .header-donate:hover .i, .header-donate:focus-visible .i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .header-donate, .header-donate .i { animation: none; } }
+
+/* Mobile menu "Donate Now": a real button, not a menu row */
+.mobile-nav a.btn { justify-content: center; gap: .6rem; padding: .95rem 1.5rem; border-bottom: 0; font-size: 1.1rem; font-weight: 700; margin-top: 1.75rem; }
+.mobile-nav a.btn .i { width: 21px; height: 21px; }
+
+/* "Install the site": clearer, with a yellow icon chip, still a quiet outline pill */
+.install-app { gap: .55rem; padding: .35rem .4rem .35rem 1.05rem; border: 1.5px solid var(--brand); background: rgb(244 228 0 / .08); color: #fff; font-weight: 700; font-size: .92rem; opacity: 1; }
+html[dir="ltr"] .install-app { padding: .35rem 1.05rem .35rem .4rem; }
+html:not([data-theme="dark"]) .install-app { color: var(--text); background: rgb(244 228 0 / .14); }
+.install-app .i { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--brand); color: var(--ink); box-sizing: border-box; flex: none; }
+.install-app:hover { background: var(--brand); color: var(--ink); }
+.install-app:hover .i { background: var(--ink); color: var(--brand); }
