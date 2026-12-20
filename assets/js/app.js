@@ -590,6 +590,38 @@
     }, { rootMargin: "0px 0px -140px 0px" }).observe(foot);
   }
 
+  // 5b. home: the hero "Donate Now" scrolls away as usual; the moment it is gone, a copy drops down from the top
+  // (where it left) and waits just under the header, and it goes the moment the original shows again
+  function initFloatDonate() {
+    var src = $(".hero-donate"), hd = $(".site-header");
+    if (!src) return;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var fl = src.cloneNode(true), on = false;
+    fl.classList.remove("hero-donate"); fl.classList.add("float-donate"); fl.setAttribute("aria-hidden", "true"); fl.tabIndex = -1;
+    document.body.appendChild(fl);
+    function place() {
+      // where the header is heading (not where it is mid-slide), so the copy moves once, smoothly
+      var r = src.getBoundingClientRect(), slid = hd && hd.classList.contains("is-hidden") && getComputedStyle(hd).transform !== "none" && !reduce;
+      var edge = !hd || slid ? 0 : hd.offsetHeight;
+      fl.style.width = r.width + "px"; fl.style.top = (edge + 12) + "px";
+      // same column as the original (a left scrollbar on right-to-left pages shifts fixed boxes, so line it up exactly)
+      var dx = fl.getBoundingClientRect().left - r.left;
+      if (Math.abs(dx) > .5) fl.style.left = ((parseFloat(fl.style.left) || 0) - dx) + "px";
+      return { r: r, edge: edge };
+    }
+    function tick() {
+      var p = place(), now = p.r.bottom <= p.edge; // fully out of sight, up behind the header
+      if (now === on) return; on = now;
+      fl.classList.toggle("is-on", on);
+      fl.tabIndex = on ? 0 : -1; if (on) fl.removeAttribute("aria-hidden"); else fl.setAttribute("aria-hidden", "true");
+    }
+    window.addEventListener("scroll", tick, { passive: true });
+    window.addEventListener("resize", function () { requestAnimationFrame(tick); });
+    // the header slides in and out while scrolling: follow it at the same moment
+    if (hd && "MutationObserver" in window) new MutationObserver(function () { place(); }).observe(hd, { attributes: true, attributeFilter: ["class"] });
+    tick();
+  }
+
   function donateLink(c, cls, inner) {
     return '<a class="' + cls + '" href="/donate" data-campaign="' + esc(c.id) + '">' + inner + "</a>";
   }
@@ -1684,6 +1716,7 @@
     initScrollMemory();
     initVideoPause();
     initInstall();
+    initFloatDonate();
     initGazaClock();
     initContact();
     markExternal();

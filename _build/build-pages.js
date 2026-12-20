@@ -375,7 +375,7 @@ layout({
         <h1>${L('يداً بيد، نُعيد لغزة <span class="hl">الأمل</span>', 'Hand in Hand, Let\'s Restore <span class="hl">Hope</span> in Gaza')}</h1>
         ${P('<span class="ln">بيد واحدة نبدأ، وبأيديكم نعيد الأمل لغزة.</span><br><span class="ln">ادعم مساعدات إنسانية تصل العائلات بكرامة وتمنح الأطفال الرعاية التي يستحقونها.</span>', '<span class="ln">With one hand we begin, and with yours we bring hope back to Gaza.</span><br><span class="ln">Support aid that reaches families with dignity and gives children the care they deserve.</span>', "lead hero-lead")}
         <div class="btn-row" style="margin-top:1.8rem">
-          <a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("تبرّع الآن", "Donate Now")}</a>
+          <a class="btn btn-primary btn-lg hero-donate" href="donate.html">${I("heart")}${L("تبرّع الآن", "Donate Now")}</a>
           <a class="btn btn-ghost-light btn-lg" href="#campaigns">${L("تصفّح المشاريع", "Browse Projects")}${I("arrow-right", "flip")}</a>
         </div>
       </div>

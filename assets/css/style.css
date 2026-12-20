@@ -1895,3 +1895,32 @@ html:not([data-theme="dark"]) .install-app { color: var(--text); background: rgb
 .install-app .i { width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--brand); color: var(--ink); box-sizing: border-box; flex: none; }
 .install-app:hover { background: var(--brand); color: var(--ink); }
 .install-app:hover .i { background: var(--ink); color: var(--brand); }
+
+/* Home hero "Donate Now": same soft pulse as the header button */
+.hero-donate { animation: hdPulse 2.8s ease-out infinite; }
+.hero-donate .i, .float-donate .i { transform-origin: center; }
+.hero-donate .i { animation: hdBeat 2.8s ease-in-out infinite; }
+.hero-donate:hover, .hero-donate:hover .i, .float-donate:hover, .float-donate:hover .i { animation: none; }
+
+/* ...and once it has scrolled out of sight, a copy drops down from the top and waits under the header (top/left set in app.js) */
+/* one smooth drop (the slight settle is in the easing curve, not in extra steps), then a glow that grows out of the resting shadow, so nothing jumps */
+@keyframes fdDrop {
+  from { transform: translateY(calc(-100% - 80px)); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fdGlow {
+  0%, 62%, 100% { box-shadow: 0 12px 28px -10px rgb(0 0 0 / .45), 0 0 0 0 rgb(244 228 0 / 0); }
+  10% { box-shadow: 0 12px 28px -10px rgb(0 0 0 / .45), 0 0 0 0 rgb(244 228 0 / .55); }
+  48% { box-shadow: 0 12px 28px -10px rgb(0 0 0 / .45), 0 0 0 10px rgb(244 228 0 / 0); }
+}
+.float-donate { position: fixed; z-index: 91; margin: 0; visibility: hidden; pointer-events: none; animation: none; transition: top .35s var(--ease); will-change: transform; } /* same timing as the header slide */
+.float-donate .i { animation: none; }
+.float-donate.is-on { visibility: visible; pointer-events: auto; box-shadow: 0 12px 28px -10px rgb(0 0 0 / .45), 0 0 0 0 rgb(244 228 0 / 0);
+  animation: fdDrop .75s cubic-bezier(.2, 1.25, .35, 1) both, fdGlow 2.8s ease-in-out .9s infinite; }
+.float-donate.is-on .i { animation: hdBeat 2.8s ease-in-out .9s infinite; }
+.float-donate.is-on:hover { animation: fdDrop 0s both; }
+.float-donate.is-on:hover .i { animation: none; }
+body.menu-open .float-donate { visibility: hidden !important; }
+@media (prefers-reduced-motion: reduce) { .hero-donate, .hero-donate .i, .float-donate.is-on, .float-donate.is-on .i { animation: none; } .float-donate { transition: none; } }
+@media print { .float-donate { display: none !important; } }
