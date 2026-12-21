@@ -762,6 +762,7 @@ ${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["أعم
    ====================================================================== */
 layout({
   file: "reviews.html", page: "reviews", active: "reviews",
+  og: { title: "آراء من دعموا هاند چودنس", desc: "ماذا قال أهل الخير والداعمين لمساندة المحتاجين في غزة", img: "reviews-testimonials", w: 1200, h: 800 },
   titleAr: "جميع الآراء | هاند چودنس", titleEn: "All Reviews | Hand Goodness",
   descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
   descEn: "Real stories from people who have walked with Hand Goodness.",
