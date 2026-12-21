@@ -3,7 +3,7 @@
  * ------------------------------------------------------
  * Replaces the old dashboard + API. The website sends its forms here:
  *   • donations          → sheet "التبرعات"        + email with the receipt attached
- *   • volunteer requests → sheet "طلبات التطوع"    + email
+ *   (volunteer requests were removed from the website: setup() deletes their sheet when it is empty)
  *   • newsletter         → sheet "النشرة البريدية" + a welcome email to the new subscriber
  *   • contact messages   → sheet "رسائل التواصل"     + email (reply goes straight to the sender)
  *                          + an automatic "we got your message" email to the sender
@@ -15,7 +15,7 @@
  */
 
 // ===== Settings =====
-var SCRIPT_VERSION = "2026-12-21 contact-reply";
+var SCRIPT_VERSION = "2026-12-21 contact-sheet";
 var NOTIFY_EMAIL = "handgoodness1@gmail.com";
 var DRIVE_FOLDER = "Hand Goodness — الإيصالات وصور الآراء";
 var MAX_RECEIPT_MB = 10;
@@ -26,11 +26,6 @@ var SHEETS = {
     name: "التبرعات",
     headers: ["التاريخ", "الاسم الكامل", "البريد الإلكتروني", "واتساب", "البلد", "الحملة", "زكاة", "المبلغ (USD)", "طريقة الدفع", "الإيصال", "الحالة", "ملاحظات"],
     status: { col: 11, values: ["معلّق", "مقبول", "مرفوض"] }
-  },
-  volunteer: {
-    name: "طلبات التطوع",
-    headers: ["التاريخ", "الاسم الكامل", "البريد الإلكتروني", "الهاتف / واتساب", "البلد", "العنوان", "نبذة", "لماذا يريد الانضمام", "كيف يمكنه المساعدة", "الحالة", "ملاحظات"],
-    status: { col: 10, values: ["جديد", "تم التواصل", "مقبول", "غير مناسب"] }
   },
   newsletter: {
     name: "النشرة البريدية",
@@ -57,7 +52,6 @@ function doPost(e) {
     lock.waitLock(20000);
     try {
       if (type === "donation") handleDonation_(data);
-      else if (type === "volunteer") handleVolunteer_(data);
       else if (type === "newsletter") extra.welcome = handleNewsletter_(data);
       else if (type === "contact") extra.reply = handleContact_(data);
     } finally {
@@ -81,7 +75,11 @@ function setup() {
   folder_();
   var first = SpreadsheetApp.getActive().getSheetByName("Sheet1") || SpreadsheetApp.getActive().getSheetByName("الورقة1");
   if (first && first.getLastRow() === 0 && SpreadsheetApp.getActive().getSheets().length > 1) SpreadsheetApp.getActive().deleteSheet(first);
+  // the volunteer form was removed from the website: drop its sheet if it never got a request
+  var old = SpreadsheetApp.getActive().getSheetByName("طلبات التطوع");
+  if (old && old.getLastRow() <= 1) SpreadsheetApp.getActive().deleteSheet(old);
   MailApp.getRemainingDailyQuota(); // triggers the email permission prompt
+  return "sheets ready: " + SpreadsheetApp.getActive().getSheets().map(function (s) { return s.getName(); }).join(", ");
 }
 
 // ===== Handlers =====
@@ -99,15 +97,6 @@ function handleDonation_(d) {
     ["الحملة", campaign], ["المبلغ", "$" + d.amount + " USD"], ["طريقة الدفع", d.payment_method],
     ["الإيصال", receipt ? '<a href="' + receipt.url + '">فتح على Drive</a> (مرفق أيضًا)' : "—"]
   ], d.email, receipt ? [receipt.blob] : []);
-}
-
-function handleVolunteer_(d) {
-  req_(d.full_name, "full_name"); req_(d.email, "email"); req_(d.phone, "phone");
-  append_("volunteer", [new Date(), d.full_name, d.email, d.phone, d.country, d.address, d.about, d.why_join, d.how_help, "جديد", ""]);
-  mail_("طلب تطوع جديد — " + d.full_name, [
-    ["الاسم", d.full_name], ["البريد", d.email], ["الهاتف", d.phone], ["البلد", d.country], ["العنوان", d.address],
-    ["نبذة", d.about], ["لماذا يريد الانضمام", d.why_join], ["كيف يمكنه المساعدة", d.how_help]
-  ], d.email, []);
 }
 
 function handleNewsletter_(d) {
