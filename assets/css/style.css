@@ -1931,7 +1931,75 @@ body[data-page="reviews"] .page-hero .hero-bg { object-position: 22% center; }
   /* reviews page: title and description each stay on one line on phones (size follows the screen width) */
   body[data-page="reviews"] .page-hero :is(h1, .lead) { white-space: nowrap; text-align: start; text-align-last: auto; max-width: none; }
   body[data-page="reviews"] .page-hero h1 { font-size: min(1.75rem, calc((100vw - 2rem) / 11.6)); }
-  body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 20.6)); }
+  body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 21.6)); }
   html[lang="en"] body[data-page="reviews"] .page-hero h1 { font-size: min(1.75rem, calc((100vw - 2rem) / 18)); }
-  html[lang="en"] body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 24)); }
+  html[lang="en"] body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 25.2)); }
 }
+
+/* Light mode, every page, phone and laptop: a lighter, even white veil so the photos show through,
+   and no yellow glow over the photos (the glow stays in dark mode) */
+html:not([data-theme="dark"]):is([dir], :not([dir])) :is(.hero, .page-hero.has-img, .detail-hero, .video-band)::before { background: rgb(255 255 255 / .55); }
+html:not([data-theme="dark"]) .page-hero::after { display: none; }
+
+/* ===== Light mode, every page: yellow that sits on a white/light surface becomes the site black (#121212).
+   Yellow stays where the surface is dark (black bands, footer-less dark panels, photos, video player) and in dark mode. ===== */
+/* thin accents: icons, stars, quote marks, lines, bars, dots, underlines */
+html:not([data-theme="dark"]) :is(.stars, .review-card .stars, .review-card .q, .review-card .country .i, .statement .i, .footer-contact .i, .crumbs [aria-current], .photo-count .i) { color: var(--ink); }
+html:not([data-theme="dark"]) .eyebrow::before,
+html:not([data-theme="dark"]) .main-nav a[aria-current="page"]::after,
+html:not([data-theme="dark"]) .hero-tag::before,
+html:not([data-theme="dark"]) .progress > span,
+html:not([data-theme="dark"]) .form-progress .fp-bar span,
+html:not([data-theme="dark"]) .review-card::before,
+html:not([data-theme="dark"]) .frame-accent::before,
+html:not([data-theme="dark"]) .reels::before,
+html:not([data-theme="dark"]) .site-header::after { background: var(--ink); }
+html:not([data-theme="dark"]) .link-arrow { border-bottom-color: var(--ink); }
+html:not([data-theme="dark"]) .mobile-nav a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--ink); }
+html:not([data-theme="dark"])[dir="rtl"] .mobile-nav a[aria-current="page"] { box-shadow: inset -4px 0 0 var(--ink); }
+html:not([data-theme="dark"]) .to-top .ring circle { stroke: var(--ink); }
+html:not([data-theme="dark"]) .email-hint { border-inline-start-color: var(--ink); }
+html:not([data-theme="dark"]) .page-hero .hero-more { border-inline-start-color: var(--ink); }
+html:not([data-theme="dark"]) .site-footer a:hover { text-decoration-color: var(--ink); }
+html:not([data-theme="dark"]) .site-footer .footer-links a:hover { border-color: var(--ink); color: var(--ink); }
+html:not([data-theme="dark"]) :is(.camp-search input:focus) { border-color: var(--ink); box-shadow: 0 0 0 4px rgb(18 18 18 / .12); }
+html:not([data-theme="dark"]) .input:focus, html:not([data-theme="dark"]) .select:focus, html:not([data-theme="dark"]) .textarea:focus { box-shadow: 0 0 0 4px rgb(18 18 18 / .12); }
+html:not([data-theme="dark"]) :is(.recent-pill:hover, .camp-pager .pg:hover) { border-color: var(--ink); }
+/* small yellow chips with a black sign inside: black chip with the yellow sign (no yellow on white) */
+html:not([data-theme="dark"]) :is(.icon-box, .check-list .i, .step .n, .stage-head .n, .success-box .ok, .quick-link .ql-icon, .review-card .avatar, .install-app .i, .badge:not(.dark, .urgent, .outline)) { background: var(--ink); color: var(--brand); }
+html:not([data-theme="dark"]) .review-card .avatar { color: var(--brand); }
+/* selected states and hovers that filled yellow */
+html:not([data-theme="dark"]) .method[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+html:not([data-theme="dark"]) .method[aria-pressed="true"] .mi { background: var(--brand); color: var(--ink); }
+html:not([data-theme="dark"]) .amount-chips .chip.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+html:not([data-theme="dark"]) :is(.social a:hover, .copy-btn:hover, .lb-btn:hover, .share-btn.copied, .camp-search .camp-clear:hover) { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* pale-yellow boxes become the soft grey surface */
+html:not([data-theme="dark"]) :is(.raised-pill, .alert.info, .trust) { background: var(--bg-soft); }
+/* install button in the (light) footer */
+html:not([data-theme="dark"]) .install-app { border-color: var(--ink); background: transparent; }
+html:not([data-theme="dark"]) .install-app:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+html:not([data-theme="dark"]) .install-app:hover .i { background: var(--brand); color: var(--ink); }
+
+/* ===== Light mode, every page: banner descriptions read clearer over the photo
+   (no box, no shadow): full site black and a touch bolder ===== */
+html:not([data-theme="dark"]) :is(.page-hero .lead, .hero .hero-lead, .hero .lead, .detail-hero .container > p) {
+  color: var(--ink); font-weight: 500;
+}
+
+/* Page titles: one key word gets the yellow marker, like "الأمل" on the home page, in light mode
+   (dark mode shows the word in yellow; the small other-language line under the title never gets it) */
+html[data-theme="dark"] .page-hero h1 .hl.hl-x { background: none; color: var(--brand); } /* dark mode: the key word is yellow, no marker */
+.page-hero .alt-title .hl { background: none !important; color: inherit !important; padding: 0; }
+
+/* Campaign pages, light mode: the "Home / Campaigns / ..." trail on the photo is black, not white */
+html:not([data-theme="dark"]) .detail-hero .crumbs li,
+html:not([data-theme="dark"]) .detail-hero .crumbs a,
+html:not([data-theme="dark"]) .detail-hero .crumbs [aria-current] { color: var(--ink); }
+html:not([data-theme="dark"]) .detail-hero .crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Light mode: the title highlight on every inner page draws itself in, the same way as "الأمل" on the home page */
+html:not([data-theme="dark"]) .page-hero h1 .hl { background-size: 0% 100%; background-repeat: no-repeat; background-position: right; }
+/* starts once the title has faded in, so the sweep is seen */
+html:not([data-theme="dark"]) .page-hero :is(.reveal.is-in, .no-js .reveal) h1 .hl { animation: hlSweep .7s .55s var(--ease) forwards; }
+html[dir="ltr"]:not([data-theme="dark"]) .page-hero h1 .hl { background-position: left; }
+@media (prefers-reduced-motion: reduce) { html:not([data-theme="dark"]) .page-hero h1 .hl { animation: none; background-size: 100% 100%; } }

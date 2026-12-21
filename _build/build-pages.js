@@ -465,7 +465,7 @@ layout({
   descEn: "Meet Hand Goodness: a registered, community-led humanitarian organization from Gaza working since July 2024 with dignity, transparency and responsibility.",
   og: { img: "about-who", w: 1200, h: 800 },
   body: `
-${pageHero({ title: ["من نحن", "Who We Are"], img: "assets/img/photos/about-banner.jpg",
+${pageHero({ title: ["من <span class='hl hl-x'>نحن</span>", "Who <span class='hl hl-x'>We Are</span>"], img: "assets/img/photos/about-banner.jpg",
   lead: ["هاند چودنس – مؤسسة غير ربحية محلية تنبض بروح المجتمع وتستمد قوتها من تكاتفه، انطلقت في يوليو 2024 من قلب المعاناة وسط الحرب على غزة، كمبادرةٍ ولدت من رحم المعاناة لكي تمد يد العون للأطفال والعائلات، بقيمٍ ترتكز على الكرامة والمسؤولية والاحترام التام.", "Hand Goodness is a local nonprofit organization that beats with the spirit of its community and draws its strength from its solidarity. It began in July 2024 from the heart of suffering during the war on Gaza, as an initiative born of hardship to extend a helping hand to children and families, with values rooted in dignity, responsibility and full respect."], extra: `<div class="hero-more">
     ${P("نحن مؤسسة مسجلة قانونياً لدى الدوائر الرسمية في رام الله، ونعتمد في عملنا نهجاً ميدانياً يضع الاحتياجات الفعلية لأهلنا على رأس الأولويات، مع الالتزام بأخلاقيات العمل الإنساني ومعايير الشفافية.", "We are a legally registered organization with the official authorities in Ramallah. We work in the field, putting our people's real needs first, while upholding humanitarian ethics and standards of transparency.", "lead")}
     ${P('<span class="hl">ينطلق عملنا من إيمانٍ راسخٍ بأن العطاءَ الحقيقي هو ما يصون عزة النفس ولا ينال منها</span>، وأن التغيير المنشود يُبنى بجسور الثقة وفعل الخير المشترك.', 'Our work rests on a firm belief: <span class="hl">true giving protects dignity and never takes from it</span>, and the change we seek is built on bridges of trust and shared good deeds.', "lead")}
@@ -547,7 +547,7 @@ layout({
   descAr: "استكشف جميع مبادرات هاند چودنس الإنسانية لمساعدة العائلات النازحة في غزة: المأوى، الغذاء، المياه، التعليم، والدعم النفسي.",
   descEn: "Explore all Hand Goodness humanitarian initiatives helping displaced families in Gaza: shelter, food, water, education and psychosocial support.",
   body: `
-${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع الحملات الإنسانية", "All relief campaigns"], img: "assets/img/photos/water-distribution.jpg",
+${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع الحملات <span class='hl hl-x'>الإنسانية</span>", "All <span class='hl hl-x'>relief</span> campaigns"], img: "assets/img/photos/water-distribution.jpg",
   lead: ["استكشف جميع مبادراتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة. كل حملة مصممة لتلبية احتياجات حرجة وجلب الأمل لمن هم في محنة.", "Explore all our humanitarian initiatives for displaced families in Gaza. Each campaign meets urgent needs and brings hope to those in hardship."] })}
 
 <section class="stats-band">
@@ -665,7 +665,7 @@ layout({
   descAr: "تبرع لحملات هاند چودنس في غزة عبر بنك فلسطين، البطاقة، العملات المشفرة، جوال باي وغيرها. 100% من التبرعات تذهب لإغاثة غزة.",
   descEn: "Donate to Hand Goodness campaigns in Gaza via Bank of Palestine, card, crypto, Jawwal Pay and more. 100% of donations go to Gaza relief.",
   body: `
-${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع لغزة الآن", "Donate to Gaza"], lead: ["اختر الحملة التي تود دعمها وطريقة التبرع الأنسب لك.", "Choose the campaign you want to support and the payment method that suits you."] })}
+${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع <span class='hl hl-x'>لغزة</span> الآن", "Donate to <span class='hl hl-x'>Gaza</span>"], lead: ["اختر الحملة التي تود دعمها وطريقة التبرع الأنسب لك.", "Choose the campaign you want to support and the payment method that suits you."] })}
 
 <section class="section-tight">
   <div class="container">
@@ -742,7 +742,7 @@ layout({
   descAr: "صور وفيديوهات توثق رحلة هاند چودنس الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.",
   descEn: "Photos and videos documenting Hand Goodness's humanitarian journey in Gaza. Every image tells a story of hope and resilience.",
   body: `
-${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["أعمالنا", "Our Work"], img: "assets/img/photos/gaza-children-aid.jpg",
+${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["<span class='hl hl-x'>أعمالنا</span>", "Our <span class='hl hl-x'>Work</span>"], img: "assets/img/photos/gaza-children-aid.jpg",
   lead: ["استكشف صورنا وفيديوهاتنا التي توثق رحلتنا الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.", "Explore our photos and videos of our humanitarian journey in Gaza. Every picture tells a story of hope and resilience."] })}
 <section class="section">
   <div class="container">
@@ -767,7 +767,7 @@ layout({
   descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
   descEn: "Real stories from people who have walked with Hand Goodness.",
   body: `
-${pageHero({ title: ["آراء من دعموا هاند چودنس", "Voices of Hand Goodness Supporters"], img: "assets/img/photos/reviews-banner.jpg", back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
+${pageHero({ title: ["آراء من دعموا <span class='hl hl-x'>هاند چودنس</span>", "Voices of <span class='hl hl-x'>Hand Goodness</span> Supporters"], img: "assets/img/photos/reviews-banner.jpg", back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
   lead: ["ماذا قال أهل الخير والداعمين لمساندة المحتاجين في غزة", "What supporters say about helping people in Gaza"] })}
 <section class="section-tight">
   <div class="container">
@@ -786,7 +786,7 @@ layout({
   descAr: "تواصل مع هاند چودنس عبر البريد الإلكتروني أو واتساب للاستفسارات والتبرعات والشراكات.",
   descEn: "Contact Hand Goodness by email or WhatsApp for questions, donations and partnerships.",
   body: `
-${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"], title: ["تواصل معنا", "Contact Us"],
+${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"], title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contact <span class='hl hl-x'>Us</span>"],
   lead: ["نؤمن أن التغيير الحقيقي يبدأ بفتح آفاق الحوار والتعاون. نسعد باستفساراتكم، ودعمكم، وكافة فرص الشراكة الإنسانية.", "Real change starts with dialogue and cooperation. We welcome your questions, your support and every chance to partner."] })}
 <section class="section-tight">
   <div class="container">
