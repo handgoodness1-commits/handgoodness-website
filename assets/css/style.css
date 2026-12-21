@@ -1924,3 +1924,14 @@ html:not([data-theme="dark"]) .install-app { color: var(--text); background: rgb
 body.menu-open .float-donate { visibility: hidden !important; }
 @media (prefers-reduced-motion: reduce) { .hero-donate, .hero-donate .i, .float-donate.is-on, .float-donate.is-on .i { animation: none; } .float-donate { transition: none; } }
 @media print { .float-donate { display: none !important; } }
+
+/* reviews page banner: keep the supporter (left side of the photo) in frame on narrow screens */
+body[data-page="reviews"] .page-hero .hero-bg { object-position: 22% center; }
+@media (max-width: 640px) {
+  /* reviews page: title and description each stay on one line on phones (size follows the screen width) */
+  body[data-page="reviews"] .page-hero :is(h1, .lead) { white-space: nowrap; text-align: start; text-align-last: auto; max-width: none; }
+  body[data-page="reviews"] .page-hero h1 { font-size: min(1.75rem, calc((100vw - 2rem) / 11.6)); }
+  body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 20.6)); }
+  html[lang="en"] body[data-page="reviews"] .page-hero h1 { font-size: min(1.75rem, calc((100vw - 2rem) / 18)); }
+  html[lang="en"] body[data-page="reviews"] .page-hero .lead { font-size: min(1.08rem, calc((100vw - 2rem) / 24)); }
+}

@@ -766,8 +766,8 @@ layout({
   descAr: "قصص حقيقية من أشخاص رافقوا هاند چودنس في طريقها.",
   descEn: "Real stories from people who have walked with Hand Goodness.",
   body: `
-${pageHero({ eyebrow: ["آراء", "Testimonials"], title: ["جميع الآراء", "All reviews"], back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
-  lead: ["قصص حقيقية من أشخاص رافقونا في طريقنا.", "Real stories from people who walked with us."] })}
+${pageHero({ title: ["آراء من دعموا هاند چودنس", "Voices of Hand Goodness Supporters"], img: "assets/img/photos/reviews-banner.jpg", back: ["index.html", "العودة إلى الرئيسية", "Back to home"],
+  lead: ["ماذا قال أهل الخير والداعمين لمساندة المحتاجين في غزة", "What supporters say about helping people in Gaza"] })}
 <section class="section-tight">
   <div class="container">
     <div class="reviews-wall" id="reviews-list"></div>
