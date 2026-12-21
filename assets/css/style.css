@@ -2020,3 +2020,4 @@ body[data-page="contact"] .contact-follow { padding-bottom: clamp(2.2rem, 5vw, 3
 .contact-send .err-count { grid-column: 1 / -1; margin: 0; }
 main .contact-follow p:not(.eyebrow):not(.pp-title) { text-align: center; text-align-last: center; }
 #contact-form .form-grid { row-gap: 1.2rem; column-gap: 1.2rem; align-items: start; }
+body[data-page="contact"] .page-hero .hero-bg { object-position: 18% center; }

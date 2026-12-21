@@ -782,11 +782,12 @@ ${pageHero({ title: ["آراء من دعموا <span class='hl hl-x'>هاند چ
    ====================================================================== */
 layout({
   file: "contact.html", page: "contact", active: "contact",
+  og: { title: "تواصل معنا | هاند چودنس", desc: "تواصلك معنا ممكن يكون محط اهتمام وتغيير للأفضل لمساعدة أهلنا النازحين والمنكوبين في غزة.", img: "contact-us", w: 1200, h: 800 },
   titleAr: "تواصل معنا | هاند چودنس", titleEn: "Contact Us | Hand Goodness",
   descAr: "تواصلك معنا ممكن يكون محط اهتمام وتغيير للأفضل لمساعدة أهلنا النازحين والمنكوبين في غزة.",
   descEn: "Contact Hand Goodness by email or WhatsApp for questions, donations and partnerships.",
   body: `
-${pageHero({ title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contact <span class='hl hl-x'>Us</span>"],
+${pageHero({ title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contact <span class='hl hl-x'>Us</span>"], img: "assets/img/photos/contact-banner.jpg",
   lead: ["تواصلك معنا ممكن يكون محط اهتمام وتغيير للأفضل لمساعدة أهلنا النازحين والمنكوبين في غزة.", "Reaching out to us can spark real change for displaced and affected families in Gaza."] })}
 <section class="section-tight" id="message">
   <div class="container contact-form-wrap">
@@ -813,7 +814,7 @@ ${pageHero({ title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contac
     </form>
     <div class="contact-info reveal">
       <p class="gaza-time" id="gaza-time" aria-live="off"></p>
-      <div class="alert info">${I("clock")}<div>${L("زمن الاستجابة: يلتزم فريقنا بالرد على جميع المراسلات خلال 3 إلى 5 أيام عمل.", "Response time: We aim to reply within 3 to 5 business days.")}</div></div>
+      <div class="alert info">${I("clock")}<div>${L("زمن الإستجابة: نبذل قصارى جهدنا للرد على رسائلكم في أقرب وقت ممكن.", "Response time: We do our very best to reply to your messages as soon as possible.")}</div></div>
     </div>
   </div>
 </section>
