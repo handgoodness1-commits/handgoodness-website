@@ -484,7 +484,7 @@ ${pageHero({ title: ["من <span class='hl hl-x'>نحن</span>", "Who <span clas
       </div>
     </div>
     <div class="reveal">
-      <div class="reels">
+      <div class="reels" data-vp-list>
         <figure class="reel reel-a">
           <button type="button" class="vp-open reel-btn" data-vp-base="/assets/video/about-story-" data-vp-q="1080,720,480" data-vp-poster="assets/img/photos/story-cover-whoweare.jpg" ${attr("aria-label", "تشغيل فيديو: من نحن؟", "Play video: Who We Are")}>
             <img src="assets/img/photos/story-cover-whoweare.jpg" alt="" width="720" height="1280" loading="lazy">

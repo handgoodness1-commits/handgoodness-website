@@ -2298,7 +2298,7 @@
             vpBtn("vp-fs", "ملء الشاشة", "Full screen", icon("maximize", "vp-i-max") + icon("minimize", "vp-i-min")) +
           "</div>" +
         "</div>" +
-        '<div class="vp-hint" aria-hidden="true">' + L("اسحب لفوق للفيديو التالي", "Swipe up for the next video") + "</div>" +
+        '<div class="vp-hint" aria-hidden="true">' + L("اسحب يميناً أو يساراً للتنقل بين الفيديوهات", "Swipe left or right to move between videos") + "</div>" +
       "</div>" +
       vpBtn("vp-nav vp-prev", "الفيديو السابق", "Previous video", icon("chevron-right")) +
       vpBtn("vp-nav vp-next", "الفيديو التالي", "Next video", icon("chevron-left"));
@@ -2353,7 +2353,7 @@
     v.addEventListener("volumechange", vol);
     v.addEventListener("waiting", function () { d.classList.add("is-wait"); });
     ["playing", "canplay", "pause"].forEach(function (ev) { v.addEventListener(ev, function () { d.classList.remove("is-wait"); }); });
-    // Lists of videos (data-vp-list): arrows on wide screens, swipe up / down on phones
+    // Lists of videos (data-vp-list): side arrows on every screen, swipe left / right (or up / down) on phones
     $(".vp-prev", d).addEventListener("click", function () { vpGo(-1); });
     $(".vp-next", d).addEventListener("click", function () { vpGo(1); });
     v.addEventListener("loadedmetadata", function () { d.classList.toggle("is-wide", v.videoWidth > v.videoHeight); });
@@ -2366,9 +2366,9 @@
       if (!swiping) return;
       swiping = false;
       var t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;
-      if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.5 || VP.list.length < 2) return;
-      e.preventDefault();
-      vpGo(dy < 0 ? 1 : -1);
+      if (VP.list.length < 2) return;
+      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { e.preventDefault(); vpGo((dx < 0) !== (root.dir === "rtl") ? 1 : -1); }
+      else if (Math.abs(dy) >= 60 && Math.abs(dy) > Math.abs(dx) * 1.5) { e.preventDefault(); vpGo(dy < 0 ? 1 : -1); }
     });
     v.addEventListener("click", toggle);
     v.addEventListener("dblclick", fs);

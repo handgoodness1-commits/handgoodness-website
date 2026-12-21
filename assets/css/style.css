@@ -2056,8 +2056,14 @@ body[data-page="gallery"] .page-hero .hero-bg { object-position: 22% center; }
 html[lang="en"] .vplayer .vp-nav .i { transform: scaleX(-1); }
 .vp-prev { inset-inline-start: clamp(1rem, 6vw, 6rem); }
 .vp-next { inset-inline-end: clamp(1rem, 6vw, 6rem); }
+.vplayer.has-list .vp-nav { display: inline-grid; }
+@media (max-width: 600px) {
+  .vp-nav { width: 42px; height: 42px; background: rgb(0 0 0 / .5); box-shadow: 0 0 0 1px rgb(255 255 255 / .25); z-index: 2; }
+  .vplayer .vp-nav .i { width: 22px; height: 22px; }
+  .vp-prev { inset-inline-start: .55rem; }
+  .vp-next { inset-inline-end: .55rem; }
+}
 @media (min-width: 601px) {
-  .vplayer.has-list .vp-nav { display: inline-grid; }
   .vplayer.is-wide .vp-box { aspect-ratio: 16/9; height: auto; width: min(78vw, 1100px); }
 }
 .vplayer.has-list .vp-box { touch-action: none; }
