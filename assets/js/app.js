@@ -2256,7 +2256,7 @@
      Trigger: <button class="vp-open" data-vp-base="/assets/video/x-" data-vp-q="1080,720,480" data-vp-poster="...">
      Files:   x-1080.mp4, x-720.mp4, x-480.mp4
      ------------------------------------------------------------------ */
-  var VP = { el: null, v: null, last: null, base: "", qs: [], q: "", hideT: 0, seeking: false };
+  var VP = { el: null, v: null, last: null, list: [], hinted: false, base: "", qs: [], q: "", hideT: 0, seeking: false };
   function vpFmt(t) {
     t = Math.max(0, Math.floor(t || 0));
     return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
@@ -2276,7 +2276,7 @@
         '<div class="vp-spin" aria-hidden="true"></div>' +
         '<button type="button" class="vp-big" tabindex="-1" aria-hidden="true">' + icon("play") + "</button>" +
         '<div class="vp-top">' +
-          '<span class="vp-brand">' + L("هاند چودنس", "Hand Goodness") + "</span>" +
+          '<span class="vp-brand">' + L("هاند چودنس", "Hand Goodness") + '</span><span class="vp-title"></span>' +
           vpBtn("vp-close", "إغلاق", "Close", icon("x")) +
         "</div>" +
         '<div class="vp-bar">' +
@@ -2298,7 +2298,10 @@
             vpBtn("vp-fs", "ملء الشاشة", "Full screen", icon("maximize", "vp-i-max") + icon("minimize", "vp-i-min")) +
           "</div>" +
         "</div>" +
-      "</div>";
+        '<div class="vp-hint" aria-hidden="true">' + L("اسحب لفوق للفيديو التالي", "Swipe up for the next video") + "</div>" +
+      "</div>" +
+      vpBtn("vp-nav vp-prev", "الفيديو السابق", "Previous video", icon("chevron-right")) +
+      vpBtn("vp-nav vp-next", "الفيديو التالي", "Next video", icon("chevron-left"));
     document.body.appendChild(d);
     VP.el = d; VP.v = $(".vp-video", d);
     var v = VP.v, box = $(".vp-box", d);
@@ -2350,6 +2353,23 @@
     v.addEventListener("volumechange", vol);
     v.addEventListener("waiting", function () { d.classList.add("is-wait"); });
     ["playing", "canplay", "pause"].forEach(function (ev) { v.addEventListener(ev, function () { d.classList.remove("is-wait"); }); });
+    // Lists of videos (data-vp-list): arrows on wide screens, swipe up / down on phones
+    $(".vp-prev", d).addEventListener("click", function () { vpGo(-1); });
+    $(".vp-next", d).addEventListener("click", function () { vpGo(1); });
+    v.addEventListener("loadedmetadata", function () { d.classList.toggle("is-wide", v.videoWidth > v.videoHeight); });
+    var sx = 0, sy = 0, swiping = false;
+    box.addEventListener("touchstart", function (e) {
+      swiping = e.touches.length === 1 && !e.target.closest(".vp-row, .vp-progress, .vp-close");
+      if (swiping) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (!swiping) return;
+      swiping = false;
+      var t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;
+      if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.5 || VP.list.length < 2) return;
+      e.preventDefault();
+      vpGo(dy < 0 ? 1 : -1);
+    });
     v.addEventListener("click", toggle);
     v.addEventListener("dblclick", fs);
     $(".vp-big", d).addEventListener("click", toggle);
@@ -2382,6 +2402,7 @@
       if (k === " " || k === "k") { if (e.target.tagName === "BUTTON" && k === " ") return; e.preventDefault(); toggle(); }
       else if (k === "m") v.muted = !v.muted;
       else if (k === "f") fs();
+      else if ((k === "ArrowDown" || k === "ArrowUp") && VP.list.length > 1) { e.preventDefault(); vpGo(k === "ArrowDown" ? 1 : -1); }
       else if (k === "ArrowRight") { v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); poke(); }
       else if (k === "ArrowLeft") { v.currentTime = Math.max(0, v.currentTime - 5); poke(); }
       else if (k === "Tab") { // keep focus inside the player
@@ -2405,9 +2426,24 @@
     }).join("");
     try { localStorage.setItem("hg-vp-q", q); } catch (e) {}
   }
-  function vpOpen(btn) {
+  function vpGo(step) {
+    var n = VP.list.length, i = VP.list.indexOf(VP.last);
+    if (n < 2 || i < 0) return;
+    vpOpen(VP.list[(i + step + n) % n], true);
+  }
+  function vpOpen(btn, moving) {
     vpBuild();
-    var d = VP.el, v = VP.v;
+    var d = VP.el, v = VP.v, group = btn.closest("[data-vp-list]");
+    VP.list = group ? $$(".vp-open", group) : [];
+    d.classList.toggle("has-list", VP.list.length > 1);
+    d.classList.toggle("has-title", !!btn.getAttribute("data-vp-ar"));
+    d.classList.remove("is-wide");
+    $(".vp-title", d).innerHTML = L(esc(btn.getAttribute("data-vp-ar") || ""), esc(btn.getAttribute("data-vp-en") || ""));
+    if (VP.list.length > 1 && !VP.hinted) {
+      VP.hinted = true; d.classList.add("vp-hinting");
+      setTimeout(function () { d.classList.remove("vp-hinting"); }, 3200);
+    }
+    if (moving) btn.scrollIntoView({ block: "nearest", behavior: "instant" });
     VP.last = btn;
     VP.base = btn.getAttribute("data-vp-base");
     VP.qs = (btn.getAttribute("data-vp-q") || "720").split(",");
@@ -2423,7 +2459,7 @@
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { d.classList.add("is-in"); });
     v.play().catch(function () {}); // opened by a tap, so sound is allowed
-    $(".vp-close", d).focus({ preventScroll: true });
+    if (!moving) $(".vp-close", d).focus({ preventScroll: true });
   }
   function vpClose(fromBack) {
     var d = VP.el;

@@ -2021,3 +2021,49 @@ body[data-page="contact"] .contact-follow { padding-bottom: clamp(2.2rem, 5vw, 3
 main .contact-follow p:not(.eyebrow):not(.pp-title) { text-align: center; text-align-last: center; }
 #contact-form .form-grid { row-gap: 1.2rem; column-gap: 1.2rem; align-items: start; }
 body[data-page="contact"] .page-hero .hero-bg { object-position: 18% center; }
+
+/* Our work (2026-12-21): one large card and four beside it, then the feedback row; and moving between videos in the player */
+body[data-page="gallery"] .page-hero .hero-bg { object-position: 22% center; }
+.work-grid, .work-voices ul { list-style: none; margin: 0; padding: 0; }
+.work-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.8rem, 1.6vw, 1.4rem); }
+.work-grid li, .work-voices li { margin: 0; padding: 0; min-width: 0; }
+.work-grid .is-big { grid-column: span 2; grid-row: span 2; }
+.work-grid .is-big .work-btn { height: 100%; aspect-ratio: auto; }
+.work-grid .is-big .vp-cta { width: 84px; height: 84px; }
+.work-btn { box-shadow: 0 10px 24px rgb(0 0 0 / .18); }
+.work-btn::after { display: none; }
+.work-btn .vp-len { top: .7rem; bottom: auto; }
+.work-voices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: clamp(.8rem, 1.6vw, 1.4rem); align-items: center; margin-top: clamp(1.8rem, 4vw, 3rem); }
+.work-voices ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: inherit; }
+.work-voices-head :is(h2, p) { margin: 0; }
+@media (max-width: 640px) {
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .work-grid .is-big { grid-row: auto; }
+  .work-grid .is-big .work-btn { height: auto; aspect-ratio: 9/13; }
+  .work-grid .is-big .vp-cta { width: 64px; height: 64px; }
+  .work-btn .vp-len { top: .5rem; bottom: auto; }
+  .work-voices { grid-template-columns: minmax(0, 1fr); }
+  .work-voices ul { display: flex; gap: .7rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1rem; padding: .2rem 1rem 1.2rem; scroll-padding-inline: 1rem; }
+  .work-voices ul::-webkit-scrollbar { display: none; }
+  .work-voices li { flex: 0 0 43%; scroll-snap-align: start; }
+}
+.vp-title { display: none; font-weight: 700; font-size: .95rem; line-height: 1.5; padding-inline-end: .6rem; }
+.vplayer.has-title .vp-title { display: block; }
+.vplayer.has-title .vp-brand { display: none; }
+.vp-nav { display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 54px; height: 54px; background: rgb(255 255 255 / .14); }
+.vp-nav:hover, .vp-nav:focus-visible { background: var(--brand); color: var(--ink); }
+.vplayer .vp-nav .i { width: 26px; height: 26px; transform: none; }
+html[lang="en"] .vplayer .vp-nav .i { transform: scaleX(-1); }
+.vp-prev { inset-inline-start: clamp(1rem, 6vw, 6rem); }
+.vp-next { inset-inline-end: clamp(1rem, 6vw, 6rem); }
+@media (min-width: 601px) {
+  .vplayer.has-list .vp-nav { display: inline-grid; }
+  .vplayer.is-wide .vp-box { aspect-ratio: 16/9; height: auto; width: min(78vw, 1100px); }
+}
+.vplayer.has-list .vp-box { touch-action: none; }
+.vp-hint { display: none; }
+@media (max-width: 600px) {
+  .vp-hint { display: block; position: absolute; inset-inline: 0; bottom: 7.5rem; margin-inline: auto; width: max-content; padding: .45rem .9rem; border-radius: 999px; background: rgb(0 0 0 / .65); color: #fff; font-size: .88rem; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  .vplayer.vp-hinting .vp-hint { opacity: 1; }
+}
+@media (max-width: 640px) { body[data-page="gallery"] .page-hero .hero-bg { object-position: 47% center; } }

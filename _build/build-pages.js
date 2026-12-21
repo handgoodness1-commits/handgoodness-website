@@ -736,22 +736,48 @@ ${pageHero({ eyebrow: ["تبرّع", "Donate"], title: ["تبرع <span class='h
 /* ======================================================================
    GALLERY
    ====================================================================== */
+// Videos on /work, in display order. Files: assets/video/work/<id>-720.mp4 and <id>-480.mp4,
+// cover: assets/img/work/<id>.jpg (9:16). len = "m:ss". The first one is the large card.
+const WORK_VIDEOS = [
+  { id: "01", ar: "التمكين الاقتصادي", en: "Economic Empowerment", len: "1:34" },
+  { id: "02", ar: "سقيا الماء", en: "Clean Drinking Water", len: "1:26" },
+  { id: "03", ar: "القسائم الشرائية 1", en: "Shopping Vouchers 1", len: "1:16" },
+  { id: "04", ar: "القسائم الشرائية: مشروع أهل القرآن", en: "Shopping Vouchers: People of the Quran", len: "1:21" },
+  { id: "05", ar: "القسائم الشرائية 2", en: "Shopping Vouchers 2", len: "1:10" },
+];
+const WORK_FEEDBACK = [
+  { id: "06", ar: "ماذا قالوا عنا؟ 1", en: "What they said about us 1", len: "0:17" },
+  { id: "07", ar: "ماذا قالوا عنا؟ 2", en: "What they said about us 2", len: "0:17" },
+  { id: "08", ar: "ماذا قالوا عنا؟ 3", en: "What they said about us 3", len: "0:55" },
+];
+// Only videos listed in _build/work-ready.txt are shown, so the page can go live while the rest are still being prepared
+const WORK_READY = fs.readFileSync(path.join(__dirname, "work-ready.txt"), "utf8").split(/\s+/).filter(Boolean);
+const workMain = WORK_VIDEOS.filter((v) => WORK_READY.includes(v.id)), workVoices = WORK_FEEDBACK.filter((v) => WORK_READY.includes(v.id));
+const workCard = (v, big) => `<li${big === true ? ' class="is-big"' : ""}><button type="button" class="vp-open reel-btn work-btn" data-vp-base="/assets/video/work/${v.id}-" data-vp-q="720,480" data-vp-poster="assets/img/work/${v.id}.jpg" data-vp-ar="${v.ar}" data-vp-en="${v.en}" ${attr("aria-label", "تشغيل فيديو: " + v.ar, "Play video: " + v.en)}>
+        <img src="assets/img/work/${v.id}.jpg" alt="" width="720" height="1280"${big === true ? "" : ' loading="lazy"'}>
+        <span class="vp-cta" aria-hidden="true">${I("play")}</span>
+        <span class="vp-len" aria-hidden="true" dir="ltr">${v.len}</span>
+      </button></li>`;
 layout({
   file: "work.html", page: "gallery", active: "gallery",
+  og: { title: "أعمالنا | هاند چودنس", desc: "جزء يسير من أعمالنا الإغاثية، كل مشهد يروي قصة أمل وصمود.", img: "our-work", w: 1200, h: 800 },
   titleAr: "أعمالنا | هاند چودنس", titleEn: "Our Work | Hand Goodness",
-  descAr: "صور وفيديوهات توثق رحلة هاند چودنس الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.",
-  descEn: "Photos and videos documenting Hand Goodness's humanitarian journey in Gaza. Every image tells a story of hope and resilience.",
+  descAr: "جزء يسير من أعمالنا الإغاثية، كل مشهد يروي قصة أمل وصمود.",
+  descEn: "A small part of our relief work. Every scene tells a story of hope and resilience.",
   body: `
-${pageHero({ eyebrow: ["من الميدان", "From the field"], title: ["<span class='hl hl-x'>أعمالنا</span>", "Our <span class='hl hl-x'>Work</span>"], img: "assets/img/photos/gaza-children-aid.jpg",
-  lead: ["استكشف صورنا وفيديوهاتنا التي توثق رحلتنا الإنسانية في غزة. كل صورة تحكي قصة أمل وصمود.", "Explore our photos and videos of our humanitarian journey in Gaza. Every picture tells a story of hope and resilience."] })}
-<section class="section">
-  <div class="container">
-    <div class="filters" id="gallery-filters" role="group" ${attr("aria-label", "تصفية المعرض", "Filter gallery")}>
-      <button type="button" class="chip" data-filter="ALL" aria-pressed="true">${I("grid")}${L("الكل", "All")} <span class="count" data-count-of="ALL"></span></button>
-      <button type="button" class="chip" data-filter="IMAGE" aria-pressed="false">${I("image")}${L("صور", "Photos")} <span class="count" data-count-of="IMAGE"></span></button>
-      <button type="button" class="chip" data-filter="VIDEO" aria-pressed="false">${I("film")}${L("فيديوهات", "Videos")} <span class="count" data-count-of="VIDEO"></span></button>
+${pageHero({ title: ["<span class='hl hl-x'>أعمالنا</span>", "Our <span class='hl hl-x'>Work</span>"], img: "assets/img/photos/work-banner.jpg",
+  lead: ["جزء يسير من أعمالنا الإغاثية، كل مشهد يروي قصة أمل وصمود.", "A small part of our relief work. Every scene tells a story of hope and resilience."] })}
+<section class="section-tight">
+  <div class="container" data-vp-list>
+    <ul class="work-grid">
+      ${workMain.map((v, k) => workCard(v, k === 0 && workMain.length === WORK_VIDEOS.length)).join("\n      ")}
+    </ul>
+    <div class="work-voices">
+      <div class="work-voices-head"><h2>${L("ماذا قالوا عنا؟", "What they said about us")}</h2>${P("أصوات من الميدان", "Voices from the field")}</div>
+      <ul>
+      ${workVoices.map((v) => workCard(v)).join("\n      ")}
+      </ul>
     </div>
-    <div class="gallery-grid" id="gallery-grid"></div>
   </div>
 </section>
 `,
