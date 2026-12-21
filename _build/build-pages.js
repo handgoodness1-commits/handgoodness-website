@@ -783,70 +783,48 @@ ${pageHero({ title: ["آراء من دعموا <span class='hl hl-x'>هاند چ
 layout({
   file: "contact.html", page: "contact", active: "contact",
   titleAr: "تواصل معنا | هاند چودنس", titleEn: "Contact Us | Hand Goodness",
-  descAr: "تواصل مع هاند چودنس عبر البريد الإلكتروني أو واتساب للاستفسارات والتبرعات والشراكات.",
+  descAr: "تواصلك معنا ممكن يكون محط اهتمام وتغيير للأفضل لمساعدة أهلنا النازحين والمنكوبين في غزة.",
   descEn: "Contact Hand Goodness by email or WhatsApp for questions, donations and partnerships.",
   body: `
-${pageHero({ eyebrow: ["نسعد بتواصلكم", "We'd love to hear from you"], title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contact <span class='hl hl-x'>Us</span>"],
-  lead: ["نؤمن أن التغيير الحقيقي يبدأ بفتح آفاق الحوار والتعاون. نسعد باستفساراتكم، ودعمكم، وكافة فرص الشراكة الإنسانية.", "Real change starts with dialogue and cooperation. We welcome your questions, your support and every chance to partner."] })}
-<section class="section-tight">
-  <div class="container">
-    <div class="grid grid-3">
-      <a class="card hover contact-card reveal" href="mailto:handgoodness1@gmail.com"><div class="icon-box">${I("mail")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("البريد الإلكتروني", "Email")}</h2><span class="value">handgoodness1@gmail.com</span><span class="go">${L("انقر للإرسال", "Click to send")}${I("arrow-right", "flip")}</span></a>
-      <a class="card hover contact-card reveal" href="https://wa.me/972567090719" target="_blank" rel="noopener"><div class="icon-box">${I("whatsapp")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("واتساب", "WhatsApp")}</h2><span class="value">+972 56-709-0719</span><span class="go">${L("افتح واتساب", "Open WhatsApp")}${I("arrow-right", "flip")}</span></a>
-      <div class="card contact-card reveal"><div class="icon-box">${I("map-pin")}</div><h2 class="h3" style="font-size:1.1rem;margin:0">${L("الموقع الميداني", "Location")}</h2><span class="value" style="direction:inherit">${L("غزة، فلسطين", "Gaza, Palestine")}</span></div>
-    </div>
-  </div>
-</section>
+${pageHero({ title: ["تواصل <span class='hl hl-x'>معنا</span>", "Contact <span class='hl hl-x'>Us</span>"],
+  lead: ["تواصلك معنا ممكن يكون محط اهتمام وتغيير للأفضل لمساعدة أهلنا النازحين والمنكوبين في غزة.", "Reaching out to us can spark real change for displaced and affected families in Gaza."] })}
 <section class="section-tight" id="message">
   <div class="container contact-form-wrap">
     <div class="card success-box" id="contact-success" hidden>
       <div class="ok">${I("check")}</div>
       <h2>${L("وصلتنا رسالتك، شكراً لك!", "We got your message, thank you!")}</h2>
-      ${P("فريقنا رح يرد عليك على بريدك الإلكتروني أو واتساب خلال 3 إلى 5 أيام عمل.", "Our team will reply by email or WhatsApp within 3 to 5 working days.")}
+      ${P("سيرد عليك فريقنا عبر بريدك الإلكتروني أو الواتساب في أقرب وقت، وأرسلنا لك رسالة تأكيد على بريدك.", "Our team will reply by email or WhatsApp as soon as possible. We also sent a confirmation to your email.")}
       <div class="btn-row center"><a class="btn btn-outline" href="index.html">${L("العودة إلى الرئيسية", "Back to home")}</a><button class="btn btn-primary" type="button" id="contact-again">${L("إرسال رسالة أخرى", "Send another message")}</button></div>
-      <div class="follow-us"><p class="muted">${L("تابعونا عشان تشوفوا أثر مساعدتكم أول بأول:", "Follow us to see your impact as it happens:")}</p><div class="social">${socialLinks()}</div></div>
     </div>
     <form class="form-card reveal" id="contact-form" novalidate>
       <div id="contact-alert"></div>
-      <div class="step-head"><span class="n">${I("send")}</span><div><h2>${L("أرسل لنا رسالة", "Send us a message")}</h2><p>${L("اكتب لنا هون مباشرة، ورسالتك بتوصل للفريق.", "Write to us here; your message goes straight to the team.")}</p></div></div>
+      <div class="step-head"><span class="n">${I("send")}</span><div><h2>${L("أرسل لنا رسالة", "Send us a message")}</h2><p>${L("اكتب رسالتك، واختر إرسالها عبر البريد الإلكتروني أو الواتساب.", "Write your message, then send it by email or WhatsApp.")}</p></div></div>
       <div class="form-grid">
-        ${fld("name", L("الاسم الكامل", "Full name"), `<input class="input" id="c-name" autocomplete="name" dir="auto">`, { id: "c-name", req: true })}
+        ${fld("name", L("الاسم كاملاً", "Full name"), `<input class="input" id="c-name" autocomplete="name" dir="auto">`, { id: "c-name", req: true })}
         ${fld("email", L("البريد الإلكتروني", "Email"), `<input class="input" id="c-email" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com">`, { id: "c-email", req: true })}
-        ${fld("phone", L("الهاتف / واتساب", "Phone / WhatsApp"), `<input class="input" id="c-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+1 555 000 0000">`, { id: "c-phone", hint: L("اختياري", "Optional") })}
-        ${fld("subject", L("الموضوع", "Subject"), `<select class="select" id="c-subject"></select>`, { id: "c-subject" })}
+        ${fld("phone", L("رقم الواتساب مع المقدمة", "WhatsApp number with country code"), `<input class="input" id="c-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+970 59 000 0000">`, { id: "c-phone", req: true })}
+        ${fld("subject", L("الموضوع (اختياري)", "Subject (optional)"), `<input class="input" id="c-subject" maxlength="150" dir="auto">`, { id: "c-subject" })}
         ${fld("message", L("رسالتك", "Your message"), `<textarea class="textarea" id="c-message" rows="5" maxlength="3000" dir="auto"></textarea>`, { id: "c-message", req: true, full: true })}
       </div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:1.2rem">${I("send")}${L("أرسل الرسالة", "Send message")}</button>
+      <div class="contact-send">
+        <button class="btn btn-primary btn-lg" type="submit">${I("mail")}${L("إرسال عبر البريد الإلكتروني", "Send by email")}</button>
+        <button class="btn btn-dark btn-lg" type="button" id="contact-wa">${I("whatsapp")}${L("إرسال عبر واتساب", "Send on WhatsApp")}</button>
+      </div>
     </form>
-  </div>
-</section>
-<section class="section-tight">
-  <div class="container grid grid-2" style="align-items:stretch">
-    <div class="cta-panel brand reveal">
-      <div class="icon-box ink">${I("heart")}</div>
-      <h2>${L("الشراكات والعمل الإنساني", "Donations &amp; Partnerships")}</h2>
-      ${ALT("الشراكات والعمل الإنساني", "Donations &amp; Partnerships")}
-      ${P("نرحب بكافة المبادرات الداعمة وفرص التعاون مع الأفراد والمؤسسات. للاستفسار عن طرق التبرع أو بناء شراكات إستراتيجية، يُرجى التواصل معنا عبر القنوات المذكورة أعلاه، وسيقوم فريقنا بتزويدكم بكافة التفاصيل اللازمة.", "We welcome every supporting initiative and partnership with individuals and organizations. To ask about donating or partnerships, contact us through the channels above and our team will share the details.")}
-      <a class="btn btn-dark btn-lg" href="donate.html" style="margin-top:1rem">${I("heart")}${L("تبرع الآن", "Donate Now")}</a>
-    </div>
-    <div class="card reveal" style="padding:clamp(2rem,5vw,3.5rem);border-radius:var(--radius-lg)">
-      <div class="icon-box ink">${I("whatsapp")}</div>
-      <h2>${L("المساءلة والشفافية (الملاحظات والشكاوى)", "Accountability (feedback & complaints)")}</h2>
-      ${ALT("المساءلة والشفافية (الملاحظات والشكاوى)", "Accountability (feedback & complaints)")}
-      ${P("التزاماً منا بمبدأ النزاهة، خصصنا قناةً سرّية لتلقي الملاحظات والشكاوى عبر البريد الإلكتروني أو الواتساب. نضمن لكم التعامل مع رسائلكم بمنتهى الجدية والخصوصية لضمان تحسين جودة خدماتنا وتعزيز تواصلنا المسؤول.", "Committed to integrity, we run a confidential channel for feedback and complaints by email or WhatsApp. We treat your messages seriously and privately, to improve our services.")}
+    <div class="contact-info reveal">
       <p class="gaza-time" id="gaza-time" aria-live="off"></p>
-      <div class="alert info">${I("clock")}<div>${L("زمن الاستجابة: يلتزم فريقنا بالرد على جميع المراسلات خلال 3 إلى 5 أيام عمل.", "Response time: We aim to reply within 3–5 business days.")}</div></div>
+      <div class="alert info">${I("clock")}<div>${L("زمن الاستجابة: يلتزم فريقنا بالرد على جميع المراسلات خلال 3 إلى 5 أيام عمل.", "Response time: We aim to reply within 3 to 5 business days.")}</div></div>
     </div>
   </div>
 </section>
-<section class="section center">
+<section class="section-tight center contact-follow">
   <div class="container reveal">
     <h2>${L("تابعونا", "Follow Us")}</h2>
-    <div class="social" style="margin:1.2rem 0">
+    ${P("تواصل معنا عبر قنواتنا الاجتماعية أو الواتساب.", "Contact us on social media or WhatsApp.", "muted")}
+    <div class="social">
       ${socialLinks()}
       <a href="https://wa.me/972567090719" target="_blank" rel="noopener" aria-label="WhatsApp">${I("whatsapp")}</a>
     </div>
-    ${P("تواصل معنا عبر قنواتنا الاجتماعية أو الواتساب.", "Contact us on social media or WhatsApp.", "muted")}
   </div>
 </section>
 `,

@@ -2003,3 +2003,20 @@ html:not([data-theme="dark"]) .page-hero h1 .hl { background-size: 0% 100%; back
 html:not([data-theme="dark"]) .page-hero :is(.reveal.is-in, .no-js .reveal) h1 .hl { animation: hlSweep .7s .55s var(--ease) forwards; }
 html[dir="ltr"]:not([data-theme="dark"]) .page-hero h1 .hl { background-position: left; }
 @media (prefers-reduced-motion: reduce) { html:not([data-theme="dark"]) .page-hero h1 .hl { animation: none; background-size: 100% 100%; } }
+
+/* Contact page (2026-12-21): two send buttons, info lines under the form, tighter spacing */
+.contact-send { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.2rem; }
+.contact-send .btn { justify-content: center; width: 100%; }
+@media (max-width: 640px) { .contact-send { grid-template-columns: 1fr; } }
+.contact-info { margin-top: 1.2rem; display: grid; gap: .8rem; }
+.contact-info .gaza-time { margin: 0; }
+body[data-page="contact"] .section-tight { padding-block: clamp(1.4rem, 3vw, 2rem); }
+body[data-page="contact"] .page-hero + .section-tight { padding-top: clamp(1.8rem, 4vw, 2.6rem); }
+body[data-page="contact"] .contact-follow { padding-bottom: clamp(2.2rem, 5vw, 3.2rem); }
+.contact-follow h2 { margin-bottom: .35rem; }
+.contact-follow .muted { margin: 0 0 1.1rem; }
+.contact-follow .social { justify-content: center; }
+.contact-follow :is(h2, p) { text-align: center; text-align-last: center; }
+.contact-send .err-count { grid-column: 1 / -1; margin: 0; }
+main .contact-follow p:not(.eyebrow):not(.pp-title) { text-align: center; text-align-last: center; }
+#contact-form .form-grid { row-gap: 1.2rem; column-gap: 1.2rem; align-items: start; }

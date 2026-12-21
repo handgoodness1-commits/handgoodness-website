@@ -1195,32 +1195,26 @@
   function initContact() {
     var form = $("#contact-form");
     if (!form) return;
-    // subject list in the visitor's language; the sheet always gets the Arabic name
-    var SUBJECTS = [["استفسار عام", "General question"], ["التبرع", "Donations"], ["شراكة أو تعاون", "Partnership"],
-      ["ملاحظة أو شكوى", "Feedback or complaint"], ["الإعلام والصحافة", "Media & press"], ["غير ذلك", "Other"]];
-    var subj = $("#c-subject");
-    var fillSubjects = function () {
-      if (!subj) return;
-      var keep = subj.value;
-      subj.innerHTML = SUBJECTS.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(tr(x[0], x[1])) + "</option>"; }).join("");
-      if (keep) subj.value = keep;
-    };
-    fillSubjects();
-    document.addEventListener("hg:lang", fillSubjects);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+    var v = function (id) { var el = $("#" + id); return el ? (el.value || "").trim() : ""; };
+    var check = function () {
       clearErrors(form);
-      var v = function (id) { return ($("#" + id).value || "").trim(); };
       var ok = true;
       if (!v("c-name")) { fieldError(form, "name", MSG.required()); ok = false; }
       if (!v("c-email")) { fieldError(form, "email", MSG.required()); ok = false; }
       else if (!EMAIL_RE.test(v("c-email"))) { fieldError(form, "email", MSG.email()); ok = false; }
+      var ph = v("c-phone").replace(/[\s().-]/g, "");
+      if (!ph) { fieldError(form, "phone", MSG.required()); ok = false; }
+      else if (!/^(\+|00)\d{7,15}$/.test(ph)) { fieldError(form, "phone", tr("اكتب الرقم مع المقدمة، مثل +970591234567", "Include the country code, e.g. +970591234567")); ok = false; }
       if (v("c-message").length < 10) { fieldError(form, "message", v("c-message") ? MSG.min(10) : MSG.required()); ok = false; }
-      if (!ok) { focusFirstError(form); return; }
-      var sel = $("#c-subject");
+      if (!ok) focusFirstError(form);
+      return ok;
+    };
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!check()) return;
       var body = {
         full_name: v("c-name"), email: v("c-email"), phone: v("c-phone"),
-        subject: sel ? sel.value : "", message: v("c-message"), locale: lang(), website: honeypot(form)
+        subject: v("c-subject"), message: v("c-message"), locale: lang(), website: honeypot(form)
       };
       var btn = $("button[type=submit]", form), box = $("#contact-alert");
       busy(btn, true);
@@ -1231,6 +1225,20 @@
       }).catch(function () {
         showAlert(box, fallbackHtml("رسالة — Message\n" + body.full_name + "\n" + body.email + (body.phone ? "\n" + body.phone : "") + "\n" + body.subject + "\n\n" + body.message));
       }).then(function () { busy(btn, false); });
+    });
+    // WhatsApp: opens a chat with the foundation, the message already written
+    var wa = $("#contact-wa");
+    if (wa) wa.addEventListener("click", function () {
+      if (!check()) return;
+      var ar = lang() === "ar", now = new Date(), when;
+      try {
+        when = now.toLocaleString(ar ? "ar-PS-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).replace(/[\u200e\u200f]/g, "");
+      } catch (err) { when = now.toString(); }
+      var text = (ar ? "المرسل: " : "From: ") + v("c-name") + "\n" +
+        (ar ? "الموضوع: " : "Subject: ") + (v("c-subject") || (ar ? "بدون موضوع" : "No subject")) + "\n\n" +
+        (ar ? "الرسالة: " : "Message: ") + v("c-message") + "\n\n" +
+        (ar ? "تاريخ التسليم: " : "Sent on: ") + when;
+      window.open("https://wa.me/972567090719?text=" + encodeURIComponent(text), "_blank", "noopener");
     });
     var again = $("#contact-again");
     if (again) again.addEventListener("click", function () { form.reset(); form.hidden = false; $("#contact-success").hidden = true; $("#c-name").focus(); });

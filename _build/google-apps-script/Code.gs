@@ -6,6 +6,7 @@
  *   • volunteer requests → sheet "طلبات التطوع"    + email
  *   • newsletter         → sheet "النشرة البريدية" + a welcome email to the new subscriber
  *   • contact messages   → sheet "رسائل التواصل"     + email (reply goes straight to the sender)
+ *                          + an automatic "we got your message" email to the sender
  * Receipts are saved privately in Google Drive. Nothing is public.
  * (Visitor reviews were removed: the website shows only the reviews written into assets/js/data.js.
  *  Old rows in the sheet "الآراء" are kept but no longer read or written.)
@@ -14,7 +15,7 @@
  */
 
 // ===== Settings =====
-var SCRIPT_VERSION = "2026-12-18 brevo-ready";
+var SCRIPT_VERSION = "2026-12-21 contact-reply";
 var NOTIFY_EMAIL = "handgoodness1@gmail.com";
 var DRIVE_FOLDER = "Hand Goodness — الإيصالات وصور الآراء";
 var MAX_RECEIPT_MB = 10;
@@ -37,7 +38,7 @@ var SHEETS = {
   },
   contact: {
     name: "رسائل التواصل",
-    headers: ["التاريخ", "الاسم", "البريد الإلكتروني", "الهاتف / واتساب", "الموضوع", "الرسالة", "اللغة", "الحالة", "ملاحظات"],
+    headers: ["التاريخ", "الاسم", "البريد الإلكتروني", "واتساب", "الموضوع", "الرسالة", "اللغة", "الحالة", "ملاحظات"],
     status: { col: 8, values: ["جديد", "تم الرد", "مغلق"] }
   }
 };
@@ -58,7 +59,7 @@ function doPost(e) {
       if (type === "donation") handleDonation_(data);
       else if (type === "volunteer") handleVolunteer_(data);
       else if (type === "newsletter") extra.welcome = handleNewsletter_(data);
-      else if (type === "contact") handleContact_(data);
+      else if (type === "contact") extra.reply = handleContact_(data);
     } finally {
       lock.releaseLock();
     }
@@ -136,23 +137,33 @@ function sendWelcome_(email, name, locale) {
   return sendMail_(msg);
 }
 function welcomeHtml_(name, en) {
+  return brandedHtml_(name, en, en ? {
+    title: "Welcome to the Hand Goodness family",
+    p1: "Thank you for subscribing to our newsletter. From today, you will receive the latest news about our campaigns and their impact in Gaza.",
+    p2: "Every act of giving brings hope to a family. Thank you for being part of it.",
+    note: "To unsubscribe, simply reply to this email."
+  } : {
+    title: "أهلاً بك في عائلة هاند چودنس",
+    p1: "شكراً لاشتراكك في نشرتنا البريدية. من اليوم ستصلك آخر أخبار حملاتنا وأثرها في غزة.",
+    p2: "كل عطاء يزرع أملاً في بيت عائلة. شكراً لأنك جزء من هذا الأثر.",
+    note: "لإلغاء الاشتراك، يكفي أن ترد على هذه الرسالة."
+  });
+}
+
+/** The branded email layout (logo, yellow title band, two buttons, social links). C = { title, p1, p2, note } */
+function brandedHtml_(name, en, C) {
   var dir = en ? "ltr" : "rtl", align = en ? "left" : "right";
   var who = name && String(name).trim() ? esc_(String(name).trim()) : "";
   var T = en ? {
     hello: who ? "Hello " + who + "," : "Hello,",
-    title: "Welcome to the Hand Goodness family",
-    p1: "Thank you for subscribing to our newsletter. From today, you will receive the latest news about our campaigns and their impact in Gaza.",
-    p2: "Every act of giving brings hope to a family. Thank you for being part of it.",
     cta: "Browse our campaigns", donate: "Donate now", follow: "Follow us",
-    foot: "Hand Goodness Foundation - Non-profit organization", unsub: "To unsubscribe, simply reply to this email."
+    foot: "Hand Goodness Foundation - Non-profit organization"
   } : {
     hello: who ? "أهلاً " + who + "،" : "أهلاً بك،",
-    title: "أهلاً بك في عائلة هاند چودنس",
-    p1: "شكراً لاشتراكك في نشرتنا البريدية. من اليوم ستصلك آخر أخبار حملاتنا وأثرها في غزة.",
-    p2: "كل عطاء يزرع أملاً في بيت عائلة. شكراً لأنك جزء من هذا الأثر.",
     cta: "تصفّح حملاتنا", donate: "تبرّع الآن", follow: "تابعنا",
-    foot: "مؤسسة هاند چودنس - منظمة غير ربحية", unsub: "لإلغاء الاشتراك، يكفي أن ترد على هذه الرسالة."
+    foot: "مؤسسة هاند چودنس - منظمة غير ربحية"
   };
+  T.title = C.title; T.p1 = C.p1; T.p2 = C.p2; T.unsub = C.note;
   var social = [["Instagram", "https://www.instagram.com/handgoodness1"], ["X", "https://x.com/handgoodness1"],
     ["TikTok", "https://www.tiktok.com/@handgoodness1"], ["YouTube", "https://www.youtube.com/@handgoodness1"],
     ["LinkedIn", "https://www.linkedin.com/company/handgoodness1"], ["Telegram", "https://t.me/handgoodness"]];
@@ -226,12 +237,41 @@ function sendMail_(m) {
 function testWelcome() { sendWelcome_(NOTIFY_EMAIL, "هاند چودنس", "ar"); sendWelcome_(NOTIFY_EMAIL, "Hand Goodness", "en"); }
 
 function handleContact_(d) {
-  req_(d.full_name, "full_name"); req_(d.email, "email"); req_(d.message, "message");
+  req_(d.full_name, "full_name"); req_(d.email, "email"); req_(d.phone, "phone"); req_(d.message, "message");
   append_("contact", [new Date(), d.full_name, d.email, d.phone, d.subject, d.message, d.locale, "جديد", ""]);
   mail_("رسالة جديدة من الموقع: " + (d.subject || "تواصل") + " — " + d.full_name, [
-    ["الاسم", d.full_name], ["البريد", d.email], ["الهاتف / واتساب", d.phone], ["الموضوع", d.subject], ["الرسالة", d.message]
+    ["الاسم", d.full_name], ["البريد", d.email], ["واتساب", d.phone], ["الموضوع", d.subject], ["الرسالة", d.message]
   ], d.email, []);
+  try { return sendContactReply_(String(d.email).trim(), d.full_name, d.locale) || "sent"; } catch (err) { console.error("contact reply: " + err); return "error: " + (err && err.message || err); }
 }
+
+/** Automatic reply to whoever sent a message from the contact page (same design as the welcome email). */
+function sendContactReply_(email, name, locale) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+  var en = String(locale || "").toLowerCase().indexOf("en") === 0;
+  var C = en ? {
+    title: "We received your message",
+    p1: "Thank you for contacting Hand Goodness. Your message has reached our team, and we will get back to you by email or on your WhatsApp number as soon as possible.",
+    p2: "We truly value your care for the families of Gaza.",
+    note: "This is an automatic confirmation. You do not need to reply."
+  } : {
+    title: "وصلتنا رسالتك",
+    p1: "شكراً لتواصلك مع هاند چودنس. وصلت رسالتك إلى فريقنا، وسنرد عليك عبر بريدك الإلكتروني أو رقم الواتساب الخاص بك في أقرب وقت.",
+    p2: "نقدّر اهتمامك بأهلنا في غزة، وشكراً لثقتك بنا.",
+    note: "هذه رسالة تأكيد تلقائية، لا حاجة للرد عليها."
+  };
+  return sendMail_({
+    to: email,
+    subject: en ? "We received your message | Hand Goodness" : "وصلتنا رسالتك | هاند چودنس",
+    htmlBody: brandedHtml_(name, en, C),
+    body: C.p1 + " " + SITE,
+    name: en ? "Hand Goodness" : "هاند چودنس",
+    replyTo: NOTIFY_EMAIL
+  });
+}
+
+/** Run once from the editor to see the contact auto-reply in your own inbox. */
+function testContactReply() { sendContactReply_(NOTIFY_EMAIL, "هاند چودنس", "ar"); sendContactReply_(NOTIFY_EMAIL, "Hand Goodness", "en"); }
 
 // ===== Helpers =====
 
