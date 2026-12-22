@@ -78,104 +78,12 @@ var n=d.getAttribute("data-title-"+l);if(n)document.title=n;d.classList.remove("
   </nav>
 </header>
 <main id="main">
-
-<section class="page-hero has-img">
-  <img class="hero-bg" src="/assets/img/photos/water-distribution.jpg" alt="" fetchpriority="high">
-  <div class="container">
-    
-    <div class="reveal">
-    
-    <h1><span data-l="ar">جميع الحملات <span class='hl hl-x'>الإنسانية</span></span><span data-l="en">All <span class='hl hl-x'>relief</span> campaigns</span></h1>
-    <span class="alt-title"><span data-l="ar" lang="en">All <span class='hl hl-x'>relief</span> campaigns</span><span data-l="en" lang="ar">جميع الحملات <span class='hl hl-x'>الإنسانية</span></span></span>
-    <p data-l="ar" class="lead">استكشف جميع مبادراتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة. كل حملة مصممة لتلبية احتياجات حرجة وجلب الأمل لمن هم في محنة.</p><p data-l="en" class="lead">Explore all our humanitarian initiatives for displaced families in Gaza. Each campaign meets urgent needs and brings hope to those in hardship.</p>
-    
-    </div>
-  </div>
-</section>
-
-<section class="stats-band">
-  <div class="container stats" style="grid-template-columns:repeat(3,1fr)">
-    <div class="stat"><div class="stat-num" id="stat-campaigns" data-count="13">13</div><div class="stat-label"><span data-l="ar">حملات نشطة</span><span data-l="en">Active Campaigns</span></div></div>
-    <div class="stat"><div class="stat-num" data-count="22000" data-suffix="+">22,000+</div><div class="stat-label"><span data-l="ar">مستفيد</span><span data-l="en">Beneficiaries</span></div></div>
-    <div class="stat"><div class="stat-num" data-count="50" data-suffix="+">50+</div><div class="stat-label"><span data-l="ar">متطوع</span><span data-l="en">Volunteers</span></div></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="sec-head reveal">
-  
-  <h2><span data-l="ar">تصفح حملاتنا</span><span data-l="en">Browse Our Campaigns</span></h2>
-  <span class="alt-title"><span data-l="ar" lang="en">Browse Our Campaigns</span><span data-l="en" lang="ar">تصفح حملاتنا</span></span>
-  <p data-l="ar" class="lead">انقر على أي حملة لمعرفة المزيد وتقديم تبرع</p><p data-l="en" class="lead">Tap any campaign to learn more and donate</p>
-</div>
-    <div class="camp-search" role="search">
-      <label class="sr-only" for="camp-q"><span data-l="ar">ابحث في الحملات</span><span data-l="en">Search campaigns</span></label>
-      <svg class="i ic-search " aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="camp-q" autocomplete="off" placeholder="ابحث عن حملة: ماء، أيتام، طعام" data-ar-placeholder="ابحث عن حملة: ماء، أيتام، طعام" data-en-placeholder="Search: water, orphans, food…">
-      <span class="camp-count muted" id="camp-count" aria-live="polite"></span>
-      <button type="button" class="camp-clear" id="camp-clear" hidden aria-label="مسح البحث" data-ar-aria-label="مسح البحث" data-en-aria-label="Clear search"><svg class="i ic-x " aria-hidden="true"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="grid grid-3" id="campaigns-grid"></div>
-    <p class="empty" id="camp-none" hidden><span data-l="ar">ما في حملة بهالاسم. جرّب كلمة ثانية.</span><span data-l="en">No campaign by that name. Try another word.</span></p>
-  </div>
-</section>
-
-<section class="section bg-soft">
-  <div class="container">
-    <div class="sec-head center reveal">
-  <span class="eyebrow"><span data-l="ar">مجالات عملنا</span><span data-l="en">Where we work</span></span>
-  <h2><span data-l="ar">فئات الحملات</span><span data-l="en">Campaign Categories</span></h2>
-  <span class="alt-title"><span data-l="ar" lang="en">Campaign Categories</span><span data-l="en" lang="ar">فئات الحملات</span></span>
-  
-</div>
-    <div class="grid grid-3">
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-baby " aria-hidden="true"><use href="#i-baby"/></svg></div><h3><span data-l="ar">رعاية الأم والطفل</span><span data-l="en">Mother &amp; Child Care</span></h3><p data-l="ar">دعم مخصص للأمهات والحوامل والأطفال بالمستلزمات الأساسية والدعم الغذائي.</p><p data-l="en">Support for mothers, pregnant women and children with basic supplies and nutrition.</p></div>
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-utensils " aria-hidden="true"><use href="#i-utensils"/></svg></div><h3><span data-l="ar">الغذاء والتغذية</span><span data-l="en">Food &amp; Nutrition</span></h3><p data-l="ar">برامج شاملة لتوزيع الطعام تشمل المواد الخام والوجبات المطبوخة للعائلات النازحة.</p><p data-l="en">Food distribution programs with raw supplies and cooked meals for displaced families.</p></div>
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-droplets " aria-hidden="true"><use href="#i-droplets"/></svg></div><h3><span data-l="ar">المياه والصرف الصحي</span><span data-l="en">Water &amp; Sanitation</span></h3><p data-l="ar">ضمان الحصول على المياه النظيفة وموارد الصرف الصحي الأساسية لجميع العائلات.</p><p data-l="en">Ensuring access to clean water and essential sanitation resources for all families.</p></div>
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-heart " aria-hidden="true"><use href="#i-heart"/></svg></div><h3><span data-l="ar">الاحتياجات الأساسية</span><span data-l="en">Basic Necessities</span></h3><p data-l="ar">توزيع المواد الأساسية مثل الخبز والدقيق ومواد الطبخ لضمان الأمن الغذائي.</p><p data-l="en">Handing out staples like bread, flour and cooking supplies for food security.</p></div>
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-graduation-cap " aria-hidden="true"><use href="#i-graduation-cap"/></svg></div><h3><span data-l="ar">التعليم والتنمية</span><span data-l="en">Education &amp; Development</span></h3><p data-l="ar">دعم استمرار التعليم من خلال المستلزمات التعليمية والخيام والدروس الخصوصية للطلاب.</p><p data-l="en">Keeping education going with school supplies, tents and private lessons for students.</p></div>
-      <div class="card hover reveal"><div class="icon-box"><svg class="i ic-shield " aria-hidden="true"><use href="#i-shield"/></svg></div><h3><span data-l="ar">الإغاثة الطارئة</span><span data-l="en">Emergency Relief</span></h3><p data-l="ar">استجابة سريعة للأزمات الإنسانية الفورية وحالات الطوارئ في غزة.</p><p data-l="en">Rapid response to immediate humanitarian crises and emergency situations in Gaza.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="video-band">
-  <img src="/assets/img/photos/children-supplies.jpg" alt="" loading="lazy">
-  <div class="container reveal">
-    <h2><span data-l="ar">شاهد أثرنا في غزة</span><span data-l="en">Witness Our Impact in Gaza</span></h2>
-    <p data-l="ar">كل تبرع يخلق تغييراً حقيقياً. شاهد كيف يحوّل دعمك الحياة ويجلب الأمل للعائلات في غزة.</p><p data-l="en">Every gift makes real change. See how your support changes lives and brings hope.</p>
-    <div class="btn-row center" style="margin-top:1.6rem"><a class="btn btn-primary btn-lg" href="/work"><svg class="i ic-play i-fill" aria-hidden="true"><use href="#i-play"/></svg><span data-l="ar">اكتشف أعمالنا</span><span data-l="en">See Our Work</span></a></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container split">
-    <div class="reveal">
-      <div class="icon-box"><svg class="i ic-trending-up " aria-hidden="true"><use href="#i-trending-up"/></svg></div>
-      <h2><span data-l="ar">أثرنا الجماعي</span><span data-l="en">Our Collective Impact</span></h2>
-      <span class="alt-title"><span data-l="ar" lang="en">Our Collective Impact</span><span data-l="en" lang="ar">أثرنا الجماعي</span></span>
-      <p data-l="ar" class="lead">من خلال حملاتنا، أحدثت هاند چودنس فرقاً ملموساً في حياة آلاف الأشخاص في جميع أنحاء غزة. كل حملة مصممة بهدف محدد، تلبي احتياجات حقيقية يحددها فريقنا على الأرض.</p><p data-l="en" class="lead">Through our campaigns, Hand Goodness has made a real difference to thousands of lives across Gaza. Each campaign has a clear goal, meeting real needs identified by our field team.</p>
-    </div>
-    <ul class="check-list reveal">
-      <li><svg class="i ic-check " aria-hidden="true"><use href="#i-check"/></svg><span><span data-l="ar">نهج شامل للمساعدات الإنسانية يغطي الغذاء والماء والرعاية الصحية والتعليم والإغاثة الطارئة</span><span data-l="en">Full approach to aid: food, water, health care, education and emergency relief</span></span></li>
-      <li><svg class="i ic-check " aria-hidden="true"><use href="#i-check"/></svg><span><span data-l="ar">التواصل المباشر مع المجتمعات لضمان وصول المساعدات لمن هم في أمس الحاجة إليها</span><span data-l="en">Working directly with communities so aid reaches those in greatest need</span></span></li>
-      <li><svg class="i ic-check " aria-hidden="true"><use href="#i-check"/></svg><span><span data-l="ar">تقارير شفافة ومساءلة في كل مبادرة</span><span data-l="en">Transparency and accountability</span></span></li>
-      <li><svg class="i ic-check " aria-hidden="true"><use href="#i-check"/></svg><span><span data-l="ar">دعم مستمر وتكيف بناءً على الاحتياجات المتغيرة</span><span data-l="en">Ongoing support that adapts to needs</span></span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section-tight">
-  <div class="container">
-    <div class="cta-panel brand center reveal">
-      <img class="deco" src="/assets/img/brand/logo.png" alt="">
-      <h2><span data-l="ar">أحدث فرقاً اليوم</span><span data-l="en">Make a Difference Today</span></h2>
-      <p data-l="ar" class="lead">اختر حملة تلامس قلبك وتبرع لمساعدة المحتاجين.</p><p data-l="en" class="lead">Choose a campaign that touches your heart and donate.</p>
-      <div class="btn-row center" style="margin-top:1.4rem"><a class="btn btn-dark btn-lg" href="/donate"><svg class="i ic-heart " aria-hidden="true"><use href="#i-heart"/></svg><span data-l="ar">تبرع الآن</span><span data-l="en">Donate Now</span></a></div>
-    </div>
-  </div>
-</section>
-
+<section class="section notfound offline-page"><div class="container">
+  <div class="off-icon" style="margin-inline:0"><svg class="i ic-clock " aria-hidden="true"><use href="#i-clock"/></svg></div>
+  <h1 style="font-size:2rem"><span data-l="ar">نعتذر، هذه الصفحة قيد التعديل</span><span data-l="en">Sorry, this page is being updated</span></h1>
+  <p data-l="ar" class="lead">نعمل حالياً على تحديث صفحة حملاتنا، وستعود قريباً. يمكنك التبرع الآن أو مشاهدة أعمالنا.</p><p data-l="en" class="lead">We are updating our campaigns page and it will be back soon. You can still donate now or see our work.</p>
+  <div class="btn-row center" style="margin-top:1.5rem"><a class="btn btn-primary btn-lg" href="/donate"><svg class="i ic-heart " aria-hidden="true"><use href="#i-heart"/></svg><span data-l="ar">تبرع الآن</span><span data-l="en">Donate Now</span></a><a class="btn btn-outline btn-lg" href="/work"><span data-l="ar">أعمالنا</span><span data-l="en">Our Work</span></a></div>
+</div></section>
 </main>
 <nav class="page-end" aria-label="العودة للرئيسية" data-ar-aria-label="العودة للرئيسية" data-en-aria-label="Back to home">
   <div class="container"><a class="btn btn-outline home-btn" href="/"><svg class="i ic-home " aria-hidden="true"><use href="#i-home"/></svg><span data-l="ar">الرئيسية</span><span data-l="en">Home</span></a></div>

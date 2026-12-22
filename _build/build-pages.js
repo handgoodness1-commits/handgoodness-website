@@ -541,12 +541,21 @@ const cats = [
   ["graduation-cap", "التعليم والتنمية", "Education &amp; Development", "دعم استمرار التعليم من خلال المستلزمات التعليمية والخيام والدروس الخصوصية للطلاب.", "Keeping education going with school supplies, tents and private lessons for students."],
   ["shield", "الإغاثة الطارئة", "Emergency Relief", "استجابة سريعة للأزمات الإنسانية الفورية وحالات الطوارئ في غزة.", "Rapid response to immediate humanitarian crises and emergency situations in Gaza."],
 ];
+// TEMPORARY: true = /campaigns/ shows an "under update" apology; false = the full page comes back.
+// The single campaign pages (/campaigns/<slug>) and donations are not affected.
+const CAMPAIGNS_PAUSED = true;
+const campaignsPausedBody = `<section class="section notfound offline-page"><div class="container">
+  <div class="off-icon" style="margin-inline:0">${I("clock")}</div>
+  <h1 style="font-size:2rem">${L("نعتذر، هذه الصفحة قيد التعديل", "Sorry, this page is being updated")}</h1>
+  ${P("نعمل حالياً على تحديث صفحة حملاتنا، وستعود قريباً. يمكنك التبرع الآن أو مشاهدة أعمالنا.", "We are updating our campaigns page and it will be back soon. You can still donate now or see our work.", "lead")}
+  <div class="btn-row center" style="margin-top:1.5rem"><a class="btn btn-primary btn-lg" href="donate.html">${I("heart")}${L("تبرع الآن", "Donate Now")}</a><a class="btn btn-outline btn-lg" href="work.html">${L("أعمالنا", "Our Work")}</a></div>
+</div></section>`;
 layout({
   file: "campaigns/index.html", page: "campaigns", active: "campaigns",
   titleAr: "جميع الحملات الإنسانية | هاند چودنس", titleEn: "All relief campaigns | Hand Goodness",
   descAr: "استكشف جميع مبادرات هاند چودنس الإنسانية لمساعدة العائلات النازحة في غزة: المأوى، الغذاء، المياه، التعليم، والدعم النفسي.",
   descEn: "Explore all Hand Goodness humanitarian initiatives helping displaced families in Gaza: shelter, food, water, education and psychosocial support.",
-  body: `
+  body: CAMPAIGNS_PAUSED ? campaignsPausedBody : `
 ${pageHero({ eyebrow: ["حملاتنا", "Our campaigns"], title: ["جميع الحملات <span class='hl hl-x'>الإنسانية</span>", "All <span class='hl hl-x'>relief</span> campaigns"], img: "assets/img/photos/water-distribution.jpg",
   lead: ["استكشف جميع مبادراتنا الإنسانية المتخصصة الهادفة لمساعدة العائلات النازحة في غزة. كل حملة مصممة لتلبية احتياجات حرجة وجلب الأمل لمن هم في محنة.", "Explore all our humanitarian initiatives for displaced families in Gaza. Each campaign meets urgent needs and brings hope to those in hardship."] })}
 
