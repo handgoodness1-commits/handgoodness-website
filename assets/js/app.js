@@ -2273,6 +2273,7 @@
     d.innerHTML =
       '<div class="vp-box">' +
         '<video class="vp-video" playsinline preload="metadata" controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback></video>' +
+        '<canvas class="vp-slide vp-out" aria-hidden="true"></canvas><img class="vp-slide vp-inn" alt="" draggable="false">' +
         '<div class="vp-spin" aria-hidden="true"></div>' +
         '<button type="button" class="vp-big" tabindex="-1" aria-hidden="true">' + icon("play") + "</button>" +
         '<div class="vp-top">' +
@@ -2303,7 +2304,7 @@
       vpBtn("vp-nav vp-prev", "الفيديو السابق", "Previous video", icon("chevron-right")) +
       vpBtn("vp-nav vp-next", "الفيديو التالي", "Next video", icon("chevron-left"));
     document.body.appendChild(d);
-    VP.el = d; VP.v = $(".vp-video", d);
+    VP.el = d; VP.v = $(".vp-video", d); VP.out = $(".vp-out", d); VP.inn = $(".vp-inn", d);
     var v = VP.v, box = $(".vp-box", d);
 
     function toggle() { if (v.paused || v.ended) v.play().catch(function () {}); else v.pause(); }
@@ -2353,23 +2354,51 @@
     v.addEventListener("volumechange", vol);
     v.addEventListener("waiting", function () { d.classList.add("is-wait"); });
     ["playing", "canplay", "pause"].forEach(function (ev) { v.addEventListener(ev, function () { d.classList.remove("is-wait"); }); });
-    // Lists of videos (data-vp-list): side arrows on every screen, swipe left / right (or up / down) on phones
+    // Lists of videos (data-vp-list): side arrows on every screen, swipe left / right on phones
     $(".vp-prev", d).addEventListener("click", function () { vpGo(-1); });
     $(".vp-next", d).addEventListener("click", function () { vpGo(1); });
     v.addEventListener("loadedmetadata", function () { d.classList.toggle("is-wide", v.videoWidth > v.videoHeight); });
-    var sx = 0, sy = 0, swiping = false;
+    // The video follows the finger sideways; up / down movement does nothing
+    var sx = 0, sy = 0, st = 0, swiping = false, drag = false;
+    function dragBack() {
+      if (!drag) return;
+      drag = false;
+      var from = VP.side || 1;
+      v.style.transition = VP.inn.style.transition = "transform .22s ease-out";
+      v.style.transform = "translateX(0)";
+      VP.inn.style.transform = "translateX(" + from * 100 + "%)";
+      clearTimeout(VP.slideT);
+      VP.slideT = setTimeout(vpSlideClear, 240);
+    }
     box.addEventListener("touchstart", function (e) {
-      swiping = e.touches.length === 1 && !e.target.closest(".vp-row, .vp-progress, .vp-close");
-      if (swiping) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+      if (e.touches.length !== 1) { swiping = false; dragBack(); return; }
+      swiping = VP.list.length > 1 && !e.target.closest(".vp-row, .vp-progress, .vp-close");
+      if (swiping) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }
+    }, { passive: true });
+    box.addEventListener("touchmove", function (e) {
+      if (!swiping || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!drag) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dy) >= Math.abs(dx)) { swiping = false; return; }
+        vpSlideClear();
+        drag = true; VP.side = 0;
+      }
+      var from = dx > 0 ? -1 : 1;
+      if (from !== VP.side) { VP.side = from; vpSlideCover(vpNeighbour(vpStep(from))); }
+      v.style.transform = "translateX(" + dx + "px)";
+      VP.inn.style.transform = "translateX(" + (dx + from * box.clientWidth) + "px)";
     }, { passive: true });
     box.addEventListener("touchend", function (e) {
-      if (!swiping) return;
       swiping = false;
-      var t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;
-      if (VP.list.length < 2) return;
-      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { e.preventDefault(); vpGo((dx < 0) !== (root.dir === "rtl") ? 1 : -1); }
-      else if (Math.abs(dy) >= 60 && Math.abs(dy) > Math.abs(dx) * 1.5) { e.preventDefault(); vpGo(dy < 0 ? 1 : -1); }
+      if (!drag) return;
+      e.preventDefault(); // a swipe is not a tap
+      var dx = e.changedTouches[0].clientX - sx, far = Math.abs(dx) > box.clientWidth * .22, flick = Math.abs(dx) > 40 && Date.now() - st < 300;
+      if (!far && !flick) { dragBack(); return; }
+      drag = false;
+      vpGo(vpStep(dx > 0 ? -1 : 1), dx);
     });
+    box.addEventListener("touchcancel", function () { swiping = false; dragBack(); }, { passive: true });
     v.addEventListener("click", toggle);
     v.addEventListener("dblclick", fs);
     $(".vp-big", d).addEventListener("click", toggle);
@@ -2426,10 +2455,48 @@
     }).join("");
     try { localStorage.setItem("hg-vp-q", q); } catch (e) {}
   }
-  function vpGo(step) {
+  // Sideways slide between videos. "from" is the side the new video enters from: -1 left, 1 right.
+  // Arabic reads right to left, so the next video comes from the left; in English from the right.
+  function vpStep(from) { return root.dir === "rtl" ? -from : from; }
+  function vpNeighbour(step) {
     var n = VP.list.length, i = VP.list.indexOf(VP.last);
-    if (n < 2 || i < 0) return;
-    vpOpen(VP.list[(i + step + n) % n], true);
+    return n < 2 || i < 0 ? null : VP.list[(i + step + n) % n];
+  }
+  function vpSlideCover(btn) {
+    VP.inn.src = btn && btn.getAttribute("data-vp-poster") || "";
+    VP.inn.style.display = "block";
+  }
+  function vpSlideClear() {
+    clearTimeout(VP.slideT);
+    [VP.v, VP.inn, VP.out].forEach(function (x) { x.style.transition = x.style.transform = ""; });
+    VP.inn.style.display = VP.out.style.display = "none";
+  }
+  function vpGo(step, dx) {
+    var btn = vpNeighbour(step), v = VP.v, out = VP.out, inn = VP.inn;
+    if (!btn) return;
+    var swiped = typeof dx === "number";
+    var slide = (swiped || matchMedia("(max-width: 600px)").matches) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!slide) { vpSlideClear(); vpOpen(btn, true); return; }
+    // Keep the last frame of the current video on screen while the new one loads underneath
+    var last = v.readyState >= 2 ? v : null, w = last ? v.videoWidth : 9, h = last ? v.videoHeight : 16;
+    out.width = w; out.height = h;
+    try {
+      var c = out.getContext("2d");
+      if (last) c.drawImage(v, 0, 0, w, h);
+      else { var p = new Image(); p.src = v.poster; if (p.complete && p.naturalWidth) { out.width = p.naturalWidth; out.height = p.naturalHeight; c.drawImage(p, 0, 0); } }
+    } catch (e) {}
+    vpSlideClear();
+    var from = vpStep(step), W = v.parentNode.clientWidth;
+    vpSlideCover(btn);
+    out.style.display = "block";
+    out.style.transform = "translateX(" + (dx || 0) + "px)";
+    inn.style.transform = "translateX(" + ((dx || 0) + from * W) + "px)";
+    vpOpen(btn, true); // inside the tap / swipe itself, so the phone lets it play with sound
+    void out.offsetWidth;
+    out.style.transition = inn.style.transition = "transform .3s cubic-bezier(.22, .7, .3, 1)";
+    out.style.transform = "translateX(" + -from * W + "px)";
+    inn.style.transform = "translateX(0)";
+    VP.slideT = setTimeout(vpSlideClear, 330);
   }
   function vpOpen(btn, moving) {
     vpBuild();
@@ -2467,6 +2534,7 @@
     if ((document.fullscreenElement || document.webkitFullscreenElement)) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
     if (fromBack !== true && history.state && history.state.hgLayer === "vplayer") history.back();
     VP.v.pause();
+    vpSlideClear();
     d.classList.remove("is-in", "is-open", "is-playing", "vp-show");
     $(".vp-qwrap", d).classList.remove("is-open");
     VP.v.removeAttribute("src"); VP.v.load();
