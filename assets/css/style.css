@@ -1938,8 +1938,11 @@ body[data-page="reviews"] .page-hero .hero-bg { object-position: 22% center; }
 
 /* Light mode, every page, phone and laptop: a lighter, even white veil so the photos show through,
    and no yellow glow over the photos (the glow stays in dark mode) */
-html:not([data-theme="dark"]):is([dir], :not([dir])) :is(.hero, .page-hero.has-img, .detail-hero, .video-band)::before { background: rgb(255 255 255 / .55); }
+html:not([data-theme="dark"]):is([dir], :not([dir])) :is(.hero, .page-hero.has-img, .detail-hero, .video-band)::before { background: rgb(255 255 255 / .46); }
 html:not([data-theme="dark"]) .page-hero::after { display: none; }
+/* light mode banners: a soft-light layer lifts the dark tones evenly over the whole photo, without burning the bright ones */
+html:not([data-theme="dark"]):is([dir], :not([dir])) :is(.hero, .page-hero.has-img, .detail-hero, .video-band)::after { content: ""; display: block; position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: #fff; mix-blend-mode: soft-light; z-index: -1; pointer-events: none; }
+html:not([data-theme="dark"]) :is(.hero-media img, .page-hero .hero-bg, .detail-hero > img, .video-band > img) { filter: saturate(1.6); }
 
 /* ===== Light mode, every page: yellow that sits on a white/light surface becomes the site black (#121212).
    Yellow stays where the surface is dark (black bands, footer-less dark panels, photos, video player) and in dark mode. ===== */
