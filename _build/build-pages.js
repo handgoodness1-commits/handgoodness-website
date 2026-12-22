@@ -138,6 +138,10 @@ const QUICK = [
 ];
 // header and footer show the same pages as the home "browse" buttons, in the same order
 // (the yellow Donate button already stands for "تبرع", so the text menu leaves it out)
+// TEMPORARY: true = /campaigns/ shows an "under update" apology; false = the full page comes back,
+// and the home hero button goes back to "Browse Projects" -> /campaigns/.
+// The single campaign pages (/campaigns/<slug>) and donations are not affected.
+const CAMPAIGNS_PAUSED = true;
 const PAGE_KEY = { "about.html": "about", "campaigns.html": "campaigns", "work.html": "gallery", "reviews.html": "reviews", "contact.html": "contact", "donate.html": "donate" };
 const NAV = [["index.html", "الرئيسية", "Home", "home"], ...QUICK.filter((q) => q[0] !== "donate.html").map(([href, , ar, en]) => [href, ar, en, PAGE_KEY[href]])];
 const BRAND = (tag = "a") => `<a class="brand" href="index.html" ${attr("aria-label", "هاند چودنس — الصفحة الرئيسية", "Hand Goodness — home")}>
@@ -376,7 +380,7 @@ layout({
         ${P('<span class="ln">بيد واحدة نبدأ، وبأيديكم نعيد الأمل لغزة.</span><br><span class="ln">ادعم مساعدات إنسانية تصل العائلات بكرامة وتمنح الأطفال الرعاية التي يستحقونها.</span>', '<span class="ln">With one hand we begin, and with yours we bring hope back to Gaza.</span><br><span class="ln">Support aid that reaches families with dignity and gives children the care they deserve.</span>', "lead hero-lead")}
         <div class="btn-row" style="margin-top:1.8rem">
           <a class="btn btn-primary btn-lg hero-donate" href="donate.html">${I("heart")}${L("تبرّع الآن", "Donate Now")}</a>
-          <a class="btn btn-ghost-light btn-lg" href="#campaigns">${L("تصفّح المشاريع", "Browse Projects")}${I("arrow-right", "flip")}</a>
+          <a class="btn btn-ghost-light btn-lg" href="${CAMPAIGNS_PAUSED ? "work.html" : "#campaigns"}">${CAMPAIGNS_PAUSED ? L("استكشف أعمالنا", "Explore Our Work") : L("تصفّح المشاريع", "Browse Projects")}${I("arrow-right", "flip")}</a>
         </div>
       </div>
       <div class="fc-wrap">
@@ -541,9 +545,6 @@ const cats = [
   ["graduation-cap", "التعليم والتنمية", "Education &amp; Development", "دعم استمرار التعليم من خلال المستلزمات التعليمية والخيام والدروس الخصوصية للطلاب.", "Keeping education going with school supplies, tents and private lessons for students."],
   ["shield", "الإغاثة الطارئة", "Emergency Relief", "استجابة سريعة للأزمات الإنسانية الفورية وحالات الطوارئ في غزة.", "Rapid response to immediate humanitarian crises and emergency situations in Gaza."],
 ];
-// TEMPORARY: true = /campaigns/ shows an "under update" apology; false = the full page comes back.
-// The single campaign pages (/campaigns/<slug>) and donations are not affected.
-const CAMPAIGNS_PAUSED = true;
 const campaignsPausedBody = `<section class="section notfound offline-page"><div class="container">
   <div class="off-icon" style="margin-inline:0">${I("clock")}</div>
   <h1 style="font-size:2rem">${L("نعتذر، هذه الصفحة قيد التعديل", "Sorry, this page is being updated")}</h1>
